@@ -713,6 +713,12 @@ def _run_migrations(conn):
             CONSTRAINT uq_push_subscription_endpoint UNIQUE (endpoint)
         )""",
         "CREATE INDEX IF NOT EXISTS ix_push_subscriptions_user_id ON push_subscriptions(user_id)",
+        # Set-level artwork sweep bookkeeping. Card art TCGdex publishes after a
+        # card was synced is picked up by services/artwork_backfill.py, which
+        # records when each set was last checked and how many consecutive checks
+        # found nothing (backoff).
+        "ALTER TABLE sets ADD COLUMN IF NOT EXISTS artwork_checked_at TIMESTAMP",
+        "ALTER TABLE sets ADD COLUMN IF NOT EXISTS artwork_check_attempts INTEGER DEFAULT 0",
     ]
     for stmt in migrations:
         try:
