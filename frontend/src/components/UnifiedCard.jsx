@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom'
 import { useSettings } from '../contexts/SettingsContext'
 import { getCardVariantEffectClass } from '../utils/cardVariantEffect'
 import { getCardFallbackQuote } from '../utils/prices'
+import { resolveCardArtworkUnderlay } from '../utils/imageUrl'
 import CardImage from './CardImage'
 import HoloEffectOverlay from './HoloEffectOverlay'
 import FallbackBadges from './FallbackBadges'
@@ -127,6 +128,9 @@ export function CardArtworkFrame({
   const kinds = getCardFallbackKinds(card, pricePrimaryField)
   const label = fallbackAriaLabel(t, kinds)
   const resolvedActionLabel = actionLabel || [alt, label].filter(Boolean).join(' · ') || undefined
+  // Derived from the card rather than a caller prop, so every frame that shows
+  // the catalogue large proxy gets the small-scan underlay for free.
+  const underlayImage = resolveCardArtworkUnderlay(card, image)
 
   return (
     <div
@@ -165,6 +169,7 @@ export function CardArtworkFrame({
             alt={alt}
             className={imageClassName}
             loading={loading}
+            underlaySrc={underlayImage}
             onLoadingChange={onLoadingChange}
             onStatusChange={onImageStatusChange}
             compactError={thumbnail}
