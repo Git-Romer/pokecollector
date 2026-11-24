@@ -1,8 +1,10 @@
 import { useState, useRef, useEffect } from 'react'
+import { formatDistanceToNow } from 'date-fns'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Crown, RefreshCw, Download, Upload, Plus, Pencil, Trash2, User, UserCheck, UserX, Copy, Link2, ShieldCheck, Unlink } from 'lucide-react'
 import {
   downloadBackup, restoreBackup, exportCSV,
+  getArtworkStatus, startArtworkRecheck,
   getSetting, setSetting, getTelegramStatus, setAuthMode,
   getUsers, createUser, updateUser, deleteUser, changePassword, changeAvatar, changeUsername,
   getContributors, getSupporters, downloadDebugLog,
@@ -297,6 +299,12 @@ export default function Settings() {
   const [scanDiagnosticsDeleting, setScanDiagnosticsDeleting] = useState(false)
   const [geminiFallbackSaving, setGeminiFallbackSaving] = useState(false)
   const [cardPhotosDeleting, setCardPhotosDeleting] = useState(false)
+  const [sweepPhase, setSweepPhase] = useState('idle')
+  const [sweepError, setSweepError] = useState('')
+  const [sweepResult, setSweepResult] = useState(null)
+  const sweepBaselineRef = useRef(null)
+  const sweepSeenRunningRef = useRef(false)
+  const sweepIdlePollsRef = useRef(0)
 
   // Notification settings
   const [priceAlertsEnabled, setPriceAlertsEnabled] = useState(false)
@@ -339,6 +347,48 @@ export default function Settings() {
     queryKey: ['setting', 'price_alert_threshold'],
     queryFn: () => getSetting('price_alert_threshold').catch(() => ({ value: '10' })),
   })
+
+  const { data: artworkStatus, dataUpdatedAt: artworkStatusUpdatedAt, isLoading: artworkStatusLoading, isError: artworkStatusError } = useQuery({
+    queryKey: ['artwork-status'],
+    queryFn: getArtworkStatus,
+    enabled: user?.role === 'admin',
+    // Poll only while a sweep is active (started here or elsewhere).
+    refetchInterval: (query) => (query.state.data?.running || sweepPhase === 'running' ? 2500 : false),
+  })
+
+  // A sweep runs in the background and only reports `running` plus refreshed
+  // counters, so completion is inferred from the running flag or a new
+  // lastSweepAt timestamp. Four idle polls (~10 s) cover a sweep that finishes
+  // before the first poll observes it.
+  useEffect(() => {
+    if (sweepPhase !== 'running' || !artworkStatus) return
+    if (artworkStatus.running) {
+      sweepSeenRunningRef.current = true
+      sweepIdlePollsRef.current = 0
+      return
+    }
+    const baseline = sweepBaselineRef.current
+    const sweepTimeChanged = Boolean(
+      baseline?.lastSweepAt && artworkStatus.lastSweepAt !== baseline.lastSweepAt,
+    )
+    if (sweepTimeChanged || sweepSeenRunningRef.current) {
+      finishArtworkSweep(artworkStatus)
+      return
+    }
+    sweepIdlePollsRef.current += 1
+    if (sweepIdlePollsRef.current >= 4) finishArtworkSweep(artworkStatus)
+  }, [artworkStatus, artworkStatusUpdatedAt, sweepPhase])
+
+  useEffect(() => {
+    if (!artworkStatusError || sweepPhase !== 'running') return
+    // A transient status failure can recover on the next poll; give the query a
+    // few retries before unlocking the action with an explanation.
+    const timeoutId = setTimeout(() => {
+      setSweepPhase('idle')
+      setSweepError(t('settings.artworkStatusError'))
+    }, 15000)
+    return () => clearTimeout(timeoutId)
+  }, [artworkStatusError, sweepPhase])
 
   // Public profile
   const [profilePublic, setProfilePublic] = useState(false)
@@ -607,6 +657,39 @@ export default function Settings() {
     }
   }
 
+  const finishArtworkSweep = (status) => {
+    const baseline = sweepBaselineRef.current
+    const cardsFixed = baseline && Number.isFinite(baseline.imagelessCards) && Number.isFinite(status.imagelessCards)
+      ? Math.max(0, baseline.imagelessCards - status.imagelessCards)
+      : null
+    setSweepResult({ cardsFixed, imagelessCards: status.imagelessCards ?? null })
+    setSweepPhase('done')
+    sweepBaselineRef.current = null
+  }
+
+  const handleArtworkRecheck = async () => {
+    setSweepError('')
+    setSweepResult(null)
+    sweepBaselineRef.current = artworkStatus
+      ? { imagelessCards: artworkStatus.imagelessCards, lastSweepAt: artworkStatus.lastSweepAt }
+      : null
+    sweepSeenRunningRef.current = false
+    sweepIdlePollsRef.current = 0
+    setSweepPhase('running')
+    try {
+      const data = await startArtworkRecheck()
+      if (!data?.started) {
+        setSweepPhase('idle')
+        setSweepError(data?.reason || t('settings.artworkRecheckBusy'))
+        return
+      }
+      queryClient.invalidateQueries({ queryKey: ['artwork-status'] })
+    } catch (err) {
+      setSweepPhase('idle')
+      setSweepError(err.response?.data?.detail || t('settings.artworkRecheckFailed'))
+    }
+  }
+
   const handleDownloadDebugLog = async () => {
     try {
       await downloadDebugLog()
@@ -774,6 +857,14 @@ export default function Settings() {
   const handleAvatarSelect = (avatarId) => {
     avatarMutation.mutate(avatarId)
   }
+
+  const lastArtworkSweepText = artworkStatus?.lastSweepAt
+    ? formatDistanceToNow(new Date(artworkStatus.lastSweepAt), { addSuffix: true })
+    : t('settings.artworkNeverChecked')
+  const lastArtworkSweepTitle = artworkStatus?.lastSweepAt
+    ? new Date(artworkStatus.lastSweepAt).toLocaleString()
+    : undefined
+  const artworkBusy = sweepPhase === 'running' || Boolean(artworkStatus?.running)
 
   return (
     <div className="space-y-6 py-6">
@@ -1319,6 +1410,104 @@ export default function Settings() {
 
       {activeTab === 'sync' && (
         <>
+          {/* ── CARD ARTWORK ── */}
+          <section className="space-y-1">
+            <SectionHeader title={t('settings.sectionArtwork')} />
+            <SettingsCard>
+              <div className="px-4 py-3.5" style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                {artworkStatusError ? (
+                  <p className="text-xs" style={{ color: '#ef4444' }}>{t('settings.artworkStatusError')}</p>
+                ) : (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                    <div
+                      className="rounded-xl px-3 py-2.5"
+                      style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.05)' }}
+                    >
+                      <p className="text-[10px] font-black uppercase tracking-[0.14em] text-text-muted">
+                        {t('settings.artworkCardsMissing')}
+                      </p>
+                      <p className="text-xl font-black text-text-primary mt-1 tabular-nums">
+                        {artworkStatusLoading ? '—' : (artworkStatus?.imagelessCards ?? '—')}
+                      </p>
+                      <p className="text-[11px] text-text-muted mt-0.5">
+                        {artworkStatus?.imagelessSets != null
+                          ? `${artworkStatus.imagelessSets} ${t('settings.artworkSetsAffected')}`
+                          : '\u00a0'}
+                      </p>
+                    </div>
+                    <div
+                      className="rounded-xl px-3 py-2.5"
+                      style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.05)' }}
+                    >
+                      <p className="text-[10px] font-black uppercase tracking-[0.14em] text-text-muted">
+                        {t('settings.artworkSetsPending')}
+                      </p>
+                      <p className="text-xl font-black text-text-primary mt-1 tabular-nums">
+                        {artworkStatusLoading ? '—' : (artworkStatus?.pendingSets ?? '—')}
+                      </p>
+                      <p className="text-[11px] text-text-muted mt-0.5">
+                        {artworkStatus?.dueSets != null
+                          ? `${artworkStatus.dueSets} ${t('settings.artworkSetsDue')}`
+                          : '\u00a0'}
+                      </p>
+                    </div>
+                    <div
+                      className="col-span-2 sm:col-span-1 rounded-xl px-3 py-2.5"
+                      style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.05)' }}
+                    >
+                      <p className="text-[10px] font-black uppercase tracking-[0.14em] text-text-muted">
+                        {t('settings.artworkLastCheck')}
+                      </p>
+                      <p className="text-base font-bold text-text-primary mt-1.5" title={lastArtworkSweepTitle}>
+                        {artworkStatusLoading ? '—' : lastArtworkSweepText}
+                      </p>
+                    </div>
+                  </div>
+                )}
+                <p className="text-[11px] text-text-muted mt-3 leading-relaxed">
+                  {t('settings.artworkWhyMissing')}
+                </p>
+              </div>
+
+              <SettingsRow label={t('settings.artworkRefresh')} description={t('settings.artworkRefreshDesc')} last>
+                <button
+                  onClick={handleArtworkRecheck}
+                  disabled={artworkBusy}
+                  aria-busy={artworkBusy}
+                  className="flex items-center justify-center gap-1.5 w-full sm:w-auto text-xs font-semibold px-3 py-1.5 rounded-lg transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
+                  style={{ background: 'rgba(227,0,11,0.15)', color: '#e3000b', border: '1px solid rgba(227,0,11,0.3)' }}
+                >
+                  <RefreshCw size={13} className={artworkBusy ? 'animate-spin' : ''} />
+                  {artworkBusy ? t('settings.artworkRefreshBusy') : t('settings.artworkRefresh')}
+                </button>
+              </SettingsRow>
+
+              {(artworkBusy || sweepError || sweepResult) && (
+                <div className="-mt-1 px-4 pb-3.5 text-[11px] leading-relaxed" aria-live="polite">
+                  {sweepError && <p style={{ color: '#ef4444' }}>{sweepError}</p>}
+                  {artworkBusy && (
+                    <p className="flex items-center gap-1.5 text-text-muted">
+                      <RefreshCw size={11} className="animate-spin" />
+                      {t('settings.artworkSweepRunning')}
+                    </p>
+                  )}
+                  {!artworkBusy && sweepResult && (
+                    <p className="text-text-muted">
+                      {sweepResult.cardsFixed == null
+                        ? t('settings.artworkSweepFinished')
+                        : sweepResult.cardsFixed > 0
+                          ? `${sweepResult.cardsFixed} ${sweepResult.cardsFixed === 1 ? t('settings.artworkCardSingular') : t('settings.artworkCardPlural')} ${t('settings.artworkSweepGained')}.`
+                          : t('settings.artworkSweepNoNew')}
+                      {sweepResult.imagelessCards != null && (
+                        <> {`${sweepResult.imagelessCards} ${sweepResult.imagelessCards === 1 ? t('settings.artworkCardSingular') : t('settings.artworkCardPlural')} ${t('settings.artworkStillMissing')}`}</>
+                      )}
+                    </p>
+                  )}
+                </div>
+              )}
+            </SettingsCard>
+          </section>
+
           {/* ── 5. DATEN ── */}
           <section className="space-y-1">
             <SectionHeader title={t('settings.sectionData')} />

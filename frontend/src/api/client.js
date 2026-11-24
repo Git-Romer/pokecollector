@@ -432,6 +432,9 @@ export const downloadBackup = (include = 'full') => {
     window.URL.revokeObjectURL(url)
   })
 }
+export const getArtworkStatus = () => api.get('/sync/artwork-status').then(r => r.data)
+export const startArtworkRecheck = (params = {}) => api.post('/sync/artwork-recheck', params).then(r => r.data)
+
 export const restoreBackup = async (file) => {
   const formData = new FormData()
   await appendUpload(formData, 'file', file)
