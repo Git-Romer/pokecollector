@@ -1,5 +1,6 @@
 // Public-site adapter. Foil profiles and motion are the actual collection implementation.
 import { attachHoloMotion } from './utils/holoMotion'
+import { holoDeviceMotion } from './utils/holoDeviceMotion'
 import './vendor/pokemon-cards-css/scoped.css'
 import './components/HoloEffectOverlay.css'
 import './holo-preview.css'
@@ -19,5 +20,17 @@ export function mount(container, { imageUrl, effect, card, mode = 'subtle', alt 
   }
   art.append(image, layer); rotator.append(art); host.append(rotator); container.replaceChildren(host)
   const dispose = attachHoloMotion(layer, effect, card, mode)
-  return () => { dispose?.(); host.remove() }
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+  let stopMotion
+  const updateMotion = () => {
+    if (effect && !reduced.matches) stopMotion ??= holoDeviceMotion?.start()
+    else { stopMotion?.(); stopMotion = undefined }
+  }
+  reduced.addEventListener('change', updateMotion)
+  updateMotion()
+  return () => {
+    reduced.removeEventListener('change', updateMotion)
+    stopMotion?.(); stopMotion = undefined
+    dispose?.(); host.remove()
+  }
 }
