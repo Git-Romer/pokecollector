@@ -120,6 +120,14 @@ Do not force a genuinely different interaction into the wrong variant. A contrib
 
 Review should focus on whether the idea belongs in the shared system and whether existing consumers remain stable, not on discouraging the proposal.
 
+## Advanced Holo artwork geometry
+
+Approved Holo scans and registration masks use the same 600 × 825 coordinate system. `src/components/HoloGeometry.css` owns this ratio for full cards, compact cards, dialogs, the enlarged viewer and the generated public preview. Keep the image and mask on identical bounds; do not compensate for a differently shaped layout by cropping either layer. Ordinary cards retain their existing layout. Foil textures still move with pointer or device input, independently of the fixed registration mask.
+
+The preview build exports `collection-geometry.css` for the contribution and reviewer previews. Update the canonical source and regenerate rather than maintaining a second copy. The public preview adapter starts the existing shared phone-motion controller while an effect is mounted, respects reduced motion and disposes its subscription on close. This does not change the collection's motion sensitivity or calibration.
+
+Run `npx playwright test --config playwright.holo-geometry.config.js` from `frontend/` for desktop/mobile geometry regressions, and `node --test scripts/holo-preview-build.test.mjs` for the export/provenance contract. The browser fixtures use an explicit synthetic landmark image, not evidence of physical-card accuracy.
+
 ## Contributor checklist
 
 - Use `WindowedCardGrid` for new or changed card grids, including grouped checklists and artwork-led overview tiles. Lazy images and pagination alone do not bound mounted card controllers. Follow the [grid performance contract](FRONTEND.md#card-grid-performance) and explain any intentionally small, fixed-size exception in the pull request.
