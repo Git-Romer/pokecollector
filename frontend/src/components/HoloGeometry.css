@@ -1,0 +1,38 @@
+/* One coordinate system for the validated 600 × 825 scan and mask.
+   Keep foil texture movement in the profile CSS; never crop the registration mask. */
+:root { --pc-holo-aspect: 600 / 825; }
+
+.pc-holo-card[data-holo-artwork] {
+  --card-aspect: var(--pc-holo-aspect);
+  aspect-ratio: var(--pc-holo-aspect);
+  height: auto;
+}
+.pc-holo-card[data-holo-artwork] > img,
+.pc-holo-card[data-holo-artwork] > .unified-card-image,
+.pc-holo-card[data-holo-artwork] > .unified-card-image > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.pc-holo-card[data-holo-artwork].masked .pc-holo-card__shine,
+.pc-holo-card[data-holo-artwork].masked .pc-holo-card__shine::before,
+.pc-holo-card[data-holo-artwork].masked .pc-holo-card__shine::after,
+.pc-holo-card[data-holo-artwork].masked .pc-holo-card__glare,
+.pc-holo-card[data-holo-artwork].masked .pc-holo-card__glare::before,
+.pc-holo-card[data-holo-artwork].masked .pc-holo-card__glare::after {
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* First-party website wrappers consume the same exported geometry stylesheet. */
+.collection-holo-surface,
+.approved-card-surface,
+.preview-stage .card {
+  --card-aspect: var(--pc-holo-aspect);
+  aspect-ratio: var(--pc-holo-aspect);
+}

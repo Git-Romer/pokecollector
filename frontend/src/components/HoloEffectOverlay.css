@@ -1,3 +1,5 @@
+@import './HoloGeometry.css';
+
 /* Layout adapter only: effect-profile math comes from the pinned upstream CSS. */
 .holo-effect-layer { display: contents; pointer-events: none; }
 .pc-holo-card[data-holo-artwork] {
@@ -14,7 +16,6 @@
   --pointer-from-center: 0; --pointer-from-top: .5; --pointer-from-left: .5;
   --background-x: 50%; --background-y: 50%;
 }
-.unified-card-art.pc-holo-card { aspect-ratio: 2.5 / 3.5; }
 /* The verified renderer owns the foil; suppress the old automatic shine sweep. */
 .pc-holo-card[data-holo-artwork]::after { display: none; animation: none; }
 /* The artwork rotates, not its layout host. A painted host leaves a stationary

@@ -15,7 +15,8 @@ await build({ configFile:false, root, publicDir:false, plugins:[{
   transform(source,id) { if (id.endsWith('/vendor/pokemon-cards-css/scoped.css')) return source.replaceAll('/holo-effects/', assetBase+'holo-effects/') },
 }], build:{ outDir, emptyOutDir:true, lib:{entry:path.join(root,'src/holo-preview.js'),name:'HoloCollectionPreview',formats:['iife'],fileName:()=> 'collection-preview.js',cssFileName:'collection-preview'}, sourcemap:false } })
 await fs.cp(path.join(root,'public/holo-effects'),path.join(outDir,'holo-effects'),{recursive:true})
-const sources=['src/holo-preview.js','src/utils/holoMotion.js','src/utils/holoDeviceMotion.js','src/utils/publicCardSearch.js','src/utils/textSearch.js','src/utils/cardNumbers.js','src/components/HoloEffectOverlay.css','src/vendor/pokemon-cards-css/scoped.css']
+await fs.copyFile(path.join(root,'src/components/HoloGeometry.css'),path.join(outDir,'collection-geometry.css'))
+const sources=['src/holo-preview.js','src/holo-preview.css','src/components/HoloGeometry.css','src/utils/holoMotion.js','src/utils/holoDeviceMotion.js','src/utils/publicCardSearch.js','src/utils/textSearch.js','src/utils/cardNumbers.js','src/components/HoloEffectOverlay.css','src/vendor/pokemon-cards-css/scoped.css']
 const provenance={ sources:{}, upstream:JSON.parse(await fs.readFile(path.join(root,'public/holo-effects/source/manifest.json'),'utf8')) }
 for (const file of sources) provenance.sources[file]=crypto.createHash('sha256').update(await fs.readFile(path.join(root,file))).digest('hex')
 await fs.writeFile(path.join(outDir,'provenance.json'),JSON.stringify(provenance,null,2)+'\n')
