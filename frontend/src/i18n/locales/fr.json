@@ -64,7 +64,10 @@
     "imageFrom": "Image récupérée depuis {lang}",
     "priceFrom": "Prix récupéré depuis {lang}",
     "customImage": "Image personnalisée",
-    "customImageDesc": "Image manuelle de remplacement tant que l'API n'en a pas"
+    "customImageDesc": "Image manuelle de remplacement tant que l'API n'en a pas",
+    "dataBorder": "Bordure violette : données de carte de secours",
+    "priceBorder": "Bordure ambre : prix de repli",
+    "imageBorder": "Bordure bleue : image de repli"
   },
   "common": {
     "back": "Retour",
@@ -124,7 +127,16 @@
     "success": "Succès",
     "confirm_delete": "Voulez-vous vraiment supprimer ?",
     "sold": "Vendu",
-    "loss": "Perte"
+    "loss": "Perte",
+    "normalFilters": "Filtres normaux",
+    "advancedFilters": "Filtres avancés",
+    "applyFilters": "Appliquer les filtres",
+    "sortAscending": "Trier par ordre croissant",
+    "sortDescending": "Trier par ordre décroissant",
+    "retry": "Réessayer",
+    "dialog": "Dialogue",
+    "copy": "Copier",
+    "more": "Charger plus"
   },
   "auth": {
     "login": "Connexion",
@@ -137,7 +149,11 @@
     "signingIn": "Connexion en cours...",
     "signInToCollection": "Connectez-vous à votre collection",
     "switchUser": "Changer d'utilisateur",
-    "welcomeBack": "Bon retour"
+    "welcomeBack": "Bon retour",
+    "startingMessage": "Vérification du serveur et de votre session...",
+    "connectionTitle": "Impossible de contacter PokéCollector",
+    "connectionMessage": "Le serveur est en cours de démarrage ou temporairement indisponible. PokéCollector se reconnectera automatiquement.",
+    "retryConnection": "Essayer à nouveau"
   },
   "home": {
     "welcomeBack": "Bon retour",
@@ -159,7 +175,10 @@
     "portfolioValue": "Valeur du portefeuille",
     "portfolioHistory": "Historique du portefeuille",
     "noData": "Aucune donnée pour le moment",
-    "startSyncHint": "Lancez une synchronisation pour créer un instantané du portefeuille"
+    "startSyncHint": "Lancez une synchronisation pour créer un instantané du portefeuille",
+    "capitalInvested": "Capital investi",
+    "portfolioDisplayMode": "Valeur du tableau de bord",
+    "displayModeSaveFailed": "Impossible d'enregistrer les préférences du tableau de bord"
   },
   "dashboard": {
     "title": "Tableau de bord",
@@ -1223,12 +1242,14 @@
     "listHint": "Seules les entrées de cette liste seront supprimées. Votre collection et vos autres listes resteront inchangées.",
     "limit": "Sélectionnez jusqu'à 500 entrées à la fois. Affinez le filtre pour afficher moins d'entrées.",
     "changed": "La sélection a changé lors de la confirmation. Veuillez vérifier les entrées et confirmer à nouveau.",
-    "failed": "La suppression n'a pas pu être confirmée. Veuillez actualiser la page avant de réessayer."
+    "failed": "La suppression n'a pas pu être confirmée. Veuillez actualiser la page avant de réessayer.",
+    "cancelUnlink": "Annuler le lien"
   },
   "cardmarket": {
     "buy": "Achetez sur Cardmarket",
     "openProduct": "Ouvrir le produit exact",
-    "searchFallback": "Aucun identifiant de produit précis n'est enregistré ; cela ouvre une recherche par ensemble et par numéro de collection."
+    "searchFallback": "Aucun identifiant de produit précis n'est enregistré ; cela ouvre une recherche par ensemble et par numéro de collection.",
+    "search": "Rechercher sur Cardmarket"
   },
   "cardTabs": {
     "overview": "Aperçu",
@@ -1238,6 +1259,7 @@
     "wishlist": "Liste de souhaits",
     "manage": "Gérer les copies",
     "binder": "Classeur",
-    "binderHelp": "Choisissez le classeur de collection qui doit recevoir cet exemplaire."
+    "binderHelp": "Choisissez le classeur de collection qui doit recevoir cet exemplaire.",
+    "equivalents": "Impressions équivalentes"
   }
 }
