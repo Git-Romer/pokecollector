@@ -36,3 +36,45 @@
   --card-aspect: var(--pc-holo-aspect);
   aspect-ratio: var(--pc-holo-aspect);
 }
+
+/* Coverage is shared by the app, authoring and review surfaces. Apply strength
+   once per composited layer, not again on that layer's pseudo-elements.
+   Legacy masks remain alpha-based unless their revision declares luminance. */
+.pc-holo-card[data-holo-artwork].masked .pc-holo-card__shine,
+.pc-holo-card[data-holo-artwork].masked .pc-holo-card__glare,
+.preview-stage .card.masked .card__shine,
+.preview-stage .card.masked .card__glare {
+  -webkit-mask-image: var(--mask) !important;
+  mask-image: var(--mask) !important;
+  mask-mode: var(--holo-mask-mode, alpha);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-position: center; mask-position: center;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+}
+.pc-holo-card[data-holo-artwork].masked .pc-holo-card__shine::before,
+.pc-holo-card[data-holo-artwork].masked .pc-holo-card__shine::after,
+.pc-holo-card[data-holo-artwork].masked .pc-holo-card__glare::before,
+.pc-holo-card[data-holo-artwork].masked .pc-holo-card__glare::after,
+.preview-stage .card.masked .card__shine::before,
+.preview-stage .card.masked .card__shine::after,
+.preview-stage .card.masked .card__glare::before,
+.preview-stage .card.masked .card__glare::after {
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+.pc-holo-card[data-holo-artwork].masked .pc-holo-card__shine,
+.pc-holo-card[data-holo-artwork].masked .pc-holo-card__glare,
+.preview-stage .card.masked .card__shine,
+.preview-stage .card.masked .card__glare,
+.pc-holo-card[data-holo-artwork].masked .pc-holo-card__shine::before,
+.pc-holo-card[data-holo-artwork].masked .pc-holo-card__shine::after,
+.pc-holo-card[data-holo-artwork].masked .pc-holo-card__glare::before,
+.pc-holo-card[data-holo-artwork].masked .pc-holo-card__glare::after,
+.preview-stage .card.masked .card__shine::before,
+.preview-stage .card.masked .card__shine::after,
+.preview-stage .card.masked .card__glare::before,
+.preview-stage .card.masked .card__glare::after {
+  -webkit-clip-path: none !important;
+  clip-path: none !important;
+}
