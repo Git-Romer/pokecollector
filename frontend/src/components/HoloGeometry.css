@@ -39,14 +39,14 @@
 
 /* Coverage is shared by the app, authoring and review surfaces. Apply strength
    once per composited layer, not again on that layer's pseudo-elements.
-   Legacy masks remain alpha-based unless their revision declares luminance. */
+   Mask strength is encoded in PNG alpha during asset preparation. */
 .pc-holo-card[data-holo-artwork].masked .pc-holo-card__shine,
 .pc-holo-card[data-holo-artwork].masked .pc-holo-card__glare,
 .preview-stage .card.masked .card__shine,
 .preview-stage .card.masked .card__glare {
   -webkit-mask-image: var(--mask) !important;
   mask-image: var(--mask) !important;
-  mask-mode: var(--holo-mask-mode, alpha);
+  mask-mode: alpha;
   -webkit-mask-size: 100% 100%;
   mask-size: 100% 100%;
   -webkit-mask-position: center; mask-position: center;

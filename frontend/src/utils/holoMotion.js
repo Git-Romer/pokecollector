@@ -31,7 +31,6 @@ export function attachHoloMotion(element, effect, card, mode = 'subtle') {
   art.classList.add('pc-holo-card', 'interactive', 'masked')
   if (trainer) art.classList.add('trainer')
   const previousStyle = art.getAttribute('style')
-  art.style.setProperty('--holo-mask-mode', effect.maskMode === 'luminance' ? 'luminance' : 'alpha')
   art.style.setProperty('--mask', `url("${effect.maskUrl}")`)
   art.style.setProperty('--foil', `url("${effect.foilMapUrl}")`)
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')

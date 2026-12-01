@@ -203,10 +203,6 @@ function validAsset(asset, version, role) {
 
 function validManifest(manifest, design) {
   const keys = ['assets', 'baseImageSha256', 'cardId', 'finish', 'foilProfile', 'language', 'revision', 'schemaVersion', 'version']
-  if (manifest && Object.hasOwn(manifest, 'maskMode')) {
-    if (!['alpha', 'luminance'].includes(manifest.maskMode)) return false
-    keys.push('maskMode'); keys.sort()
-  }
   if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)
       || Object.keys(manifest).sort().join('|') !== keys.join('|')
       || manifest.schemaVersion !== 1
@@ -404,7 +400,6 @@ export async function getHoloEffectForCard(card, {
     return {
       version: published.version,
       foilProfile: design.foilProfile,
-      ...(published.manifest.maskMode === 'luminance' ? { maskMode: 'luminance' } : {}),
       baseImageSha256: fingerprint.sha256,
       maskUrl,
       foilMapUrl,

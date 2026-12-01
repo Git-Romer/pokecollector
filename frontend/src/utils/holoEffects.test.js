@@ -398,11 +398,11 @@ describe('released publisher origin', () => {
   })
 })
 
-// Interpretation is revision metadata, never guessed from image colour.
-it('loads an explicitly declared luminance mask without changing legacy alpha versions', async () => {
+// Masks are prepared as PNG alpha; manifests have no interpretation selector.
+it.each(['alpha', 'luminance', null])('rejects unsupported maskMode metadata %s', async (maskMode) => {
   const base = await fixture()
-  const f = await fixture({ manifest: jsonResponse({...base.manifest,maskMode:'luminance'}) })
-  const result = await getHoloEffectForCard(card,{variant:'Holo',imageUrl,enabled:true,fetchImpl:f.fetchImpl,baseUrl:'https://effects.example',createObjectURL:()=> 'blob:test'})
+  const f = await fixture({ manifest: jsonResponse({ ...base.manifest, maskMode }) })
+  const result = await getHoloEffectForCard(card, { variant: 'Holo', imageUrl, enabled: true, fetchImpl: f.fetchImpl, baseUrl: 'https://effects.example', createObjectURL: () => 'blob:test' })
   expect(f.fetchImpl.mock.calls.some(([url]) => String(url).endsWith('/manifest'))).toBe(true)
-  expect(result?.maskMode).toBe('luminance')
+  expect(result).toBeNull()
 })
