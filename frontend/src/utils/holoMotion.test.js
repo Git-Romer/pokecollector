@@ -23,6 +23,8 @@ it('uses prepared alpha masks and restores the artwork on disposal', () => {
       foilProfile: 'sunpillar', maskUrl: 'blob:mask', foilMapUrl: 'blob:foil',
     }, { category: 'Pokemon' }, 'interactive')
     expect(values.has('--holo-mask-mode')).toBe(false)
+    expect(values.get('--mask')).toBe('url("blob:mask")')
+    expect(values.get('--foil')).toBe('none')
     expect(art.classList.add).toHaveBeenCalledWith('pc-holo-card', 'interactive', 'masked')
     dispose()
     expect(art.setAttribute).toHaveBeenCalledWith('style', 'color: red')

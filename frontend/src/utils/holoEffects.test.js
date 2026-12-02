@@ -31,7 +31,7 @@ async function fixture(overrides = {}, finish = 'holo') {
     cardId,
     language: 'en',
     finish,
-    foilProfile: 'swholo',
+    foilProfile: 'reverse',
     version,
     revision: 2,
     baseImageSha256: baseHash,
@@ -42,7 +42,7 @@ async function fixture(overrides = {}, finish = 'holo') {
     cardId,
     language: 'en',
     finish,
-    foilProfile: 'swholo',
+    foilProfile: 'reverse',
     revision: 2,
     baseImageSha256: baseHash,
     assets: {
@@ -64,7 +64,7 @@ async function fixture(overrides = {}, finish = 'holo') {
     cardId,
     language: 'en',
     finish,
-    foilProfile: 'swholo',
+    foilProfile: 'reverse',
     version,
     revision: 2,
     publishedAt: '2026-11-01T00:00:00.000Z',
@@ -104,6 +104,23 @@ const imageUrl = `/api/images/card/${cardKey}/large`
 beforeEach(() => resetHoloEffectsCache())
 
 describe('dashboard-compatible Holo effects client', () => {
+  for (const [profile, roles] of [['swholo',['mask']], ['trainer-gallery-secret',['foilMap']]]) {
+    it(`loads schema-v2 ${profile} without downloading unused assets`, async () => {
+      const base = await fixture()
+      const manifest = {...base.manifest,schemaVersion:2,foilProfile:profile,assets:Object.fromEntries(roles.map(role => [role,base.manifest.assets[role]]))}
+      const {fetchImpl} = await fixture({
+        list:jsonResponse({schemaVersion:1,entries:[{...base.design,foilProfile:profile}]}),
+        current:jsonResponse({...base.current,foilProfile:profile}),manifest:jsonResponse(manifest),
+      })
+      const result = await getHoloEffectForCard(card,{enabled:true,variant:'Holo',imageUrl,fetchImpl,createObjectURL:()=> 'blob:verified',baseUrl:'https://effects.example'})
+      expect(result?.foilProfile).toBe(profile)
+      for (const role of ['mask','foilMap']) {
+        expect(fetchImpl.mock.calls.some(([url]) => url.endsWith('/assets/'+role))).toBe(roles.includes(role))
+        expect(result[role === 'mask' ? 'maskUrl' : 'foilMapUrl']).toBe(roles.includes(role) ? 'blob:verified' : null)
+      }
+    })
+  }
+
   it('loads only current published designs from the dashboard list route', async () => {
     const { fetchImpl, design } = await fixture()
     const first = await getPublishedHoloDesigns({ fetchImpl, baseUrl: 'https://effects.example' })
@@ -202,12 +219,12 @@ describe('dashboard-compatible Holo effects client', () => {
       baseImageSha256: baseHash,
       maskUrl: `blob:fixture-image/png-${maskBytes.length}`,
       foilMapUrl: `blob:fixture-image/png-${foilBytes.length}`,
-      foilProfile: 'swholo',
+      foilProfile: 'reverse',
     })
     expect(fetchImpl.mock.calls.map(([url]) => String(url))).toEqual([
       `/api/images/card/${cardKey}/fingerprint`,
       'https://effects.example/api/holo/list',
-      `https://effects.example/api/holo/current?cardId=${cardId}&language=en&finish=holo&foilProfile=swholo`,
+      `https://effects.example/api/holo/current?cardId=${cardId}&language=en&finish=holo&foilProfile=reverse`,
       `https://effects.example/api/holo/versions/${version}/manifest`,
       `https://effects.example/api/holo/versions/${version}/assets/mask`,
       `https://effects.example/api/holo/versions/${version}/assets/foilMap`,
@@ -354,7 +371,7 @@ describe('physical finish matching', () => {
     const { fetchImpl } = await fixture({}, finish)
     const result = await getHoloEffectForCard(card, { enabled: true, variant, imageUrl, fetchImpl,
       baseUrl: 'https://effects.example', createObjectURL: () => 'blob:verified' })
-    expect(result?.foilProfile).toBe('swholo')
+    expect(result?.foilProfile).toBe('reverse')
     expect(fetchImpl.mock.calls.some(([url]) => String(url).includes(`finish=${finish}&`))).toBe(true)
   })
   it.each([['Holo', 'reverse'], ['Reverse Holo', 'holo']])('never borrows another finish for %s', async (variant, finish) => {

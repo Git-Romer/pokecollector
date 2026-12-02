@@ -1,3 +1,5 @@
+import { profileAssetRoles } from './holoProfileInputs'
+
 const SHA256_PATTERN = /^[a-f0-9]{64}$/
 const ALLOWED_FINISHES = new Set(['holo', 'reverse'])
 const DESIGN_KEYS = ['baseImageSha256', 'cardId', 'finish', 'foilProfile', 'language', 'revision', 'version']
@@ -205,7 +207,7 @@ function validManifest(manifest, design) {
   const keys = ['assets', 'baseImageSha256', 'cardId', 'finish', 'foilProfile', 'language', 'revision', 'schemaVersion', 'version']
   if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)
       || Object.keys(manifest).sort().join('|') !== keys.join('|')
-      || manifest.schemaVersion !== 1
+      || ![1, 2].includes(manifest.schemaVersion)
       || manifest.version !== design.version
       || manifest.revision !== design.revision
       || manifest.cardId !== design.cardId
@@ -214,9 +216,8 @@ function validManifest(manifest, design) {
       || manifest.foilProfile !== design.foilProfile
       || manifest.baseImageSha256 !== design.baseImageSha256
       || !manifest.assets || typeof manifest.assets !== 'object' || Array.isArray(manifest.assets)
-      || Object.keys(manifest.assets).sort().join('|') !== 'foilMap|mask') return false
-  return validAsset(manifest.assets.mask, manifest.version, 'mask')
-    && validAsset(manifest.assets.foilMap, manifest.version, 'foilMap')
+      || Object.keys(manifest.assets).sort().join('|') !== (manifest.schemaVersion === 1 ? ['mask','foilMap'] : profileAssetRoles(design.foilProfile)).sort().join('|')) return false
+  return Object.entries(manifest.assets).every(([role,asset]) => validAsset(asset,manifest.version,role))
 }
 
 function validCurrent(current, design) {
@@ -392,11 +393,10 @@ export async function getHoloEffectForCard(card, {
     const published = await readPublishedManifest(design, { fetchImpl, origin })
     if (!published) return null
 
-    const [maskUrl, foilMapUrl] = await Promise.all([
-      fetchAsset({ asset: published.manifest.assets.mask, origin, fetchImpl, createObjectURL }),
-      fetchAsset({ asset: published.manifest.assets.foilMap, origin, fetchImpl, createObjectURL }),
-    ])
-    if (!maskUrl || !foilMapUrl) return null
+    const roles = profileAssetRoles(design.foilProfile)
+    const urls = Object.fromEntries(await Promise.all(roles.map(async role => [role, await fetchAsset({asset:published.manifest.assets[role],origin,fetchImpl,createObjectURL})])))
+    if (roles.some(role => !urls[role])) return null
+    const maskUrl = urls.mask || null, foilMapUrl = urls.foilMap || null
     return {
       version: published.version,
       foilProfile: design.foilProfile,

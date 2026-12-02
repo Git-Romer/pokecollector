@@ -1,5 +1,6 @@
 import { useContext, useRef } from 'react'
 import { QueryClient, QueryClientContext, useQuery } from '@tanstack/react-query'
+import { hasProfileAssets } from '../utils/holoProfileInputs'
 import { getHoloEffectForCard } from '../utils/holoEffects'
 import { getCardVariantEffectType } from '../utils/cardVariantEffect'
 import { useSettings } from '../contexts/SettingsContext'
@@ -31,7 +32,7 @@ export default function HoloEffectOverlay({ card, imageUrl, variantSource, mode 
     queryFn: () => getHoloEffectForCard(card, { enabled, variant, imageUrl: largeImage }),
     enabled: eligible, staleTime: 30_000, gcTime: 300_000, retry: false, refetchOnWindowFocus: true,
   }, queryClient)
-  const effect = eligible && data?.maskUrl && data?.foilMapUrl ? data : null
+  const effect = eligible && hasProfileAssets(data) ? data : null
   const ref = useRef(null)
   useHoloMotion(ref, effect, card, mode)
   if (!effect) return null

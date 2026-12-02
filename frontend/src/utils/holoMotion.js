@@ -1,4 +1,5 @@
 import { holoDeviceMotion } from './holoDeviceMotion'
+import { profileAssetRoles } from './holoProfileInputs'
 
 const profiles = {
   swholo: 'rare holo', cosmos: 'rare holo cosmos', reverse: 'rare reverse holo',
@@ -31,8 +32,9 @@ export function attachHoloMotion(element, effect, card, mode = 'subtle') {
   art.classList.add('pc-holo-card', 'interactive', 'masked')
   if (trainer) art.classList.add('trainer')
   const previousStyle = art.getAttribute('style')
-  art.style.setProperty('--mask', `url("${effect.maskUrl}")`)
-  art.style.setProperty('--foil', `url("${effect.foilMapUrl}")`)
+  const roles = profileAssetRoles(profile)
+  art.style.setProperty('--mask', roles.includes('mask') && effect.maskUrl ? `url("${effect.maskUrl}")` : 'none')
+  art.style.setProperty('--foil', roles.includes('foilMap') && effect.foilMapUrl ? `url("${effect.foilMapUrl}")` : 'none')
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
   let frame = 0, visible = false, pointing = false, last = 0, disposed = false
   let pointer = { x: .5, y: .5 }, tiltX = 0, tiltY = 0
