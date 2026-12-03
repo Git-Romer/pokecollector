@@ -154,7 +154,7 @@ export default function DeckEditor() {
 
   return (
     <div className={`space-y-4 ${bulkRemoval.active ? 'pb-48 lg:pb-6' : 'pb-6'}`}>
-      <header className={`space-y-4 ${bulkRemoval.active ? 'lg:sticky lg:top-3 lg:z-30 lg:bg-bg-surface/95 lg:py-2 lg:backdrop-blur' : ''}`}>
+      <header className={`space-y-4 ${bulkRemoval.active ? 'lg:sticky lg:top-3 lg:z-30' : ''}`}>
         <button onClick={() => navigate('/binders')} className="btn-ghost py-1.5 text-sm">
           <ArrowLeft size={14} /> {t('nav.binders')}
         </button>

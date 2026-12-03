@@ -1396,7 +1396,7 @@ export default function Collection() {
         <TabNav tabs={COLLECTION_TABS} />
 
       {/* ─── Header ───────────────────────────────────────────────── */}
-      <header className={`flex items-center justify-between gap-2 mb-4 flex-wrap ${bulkRemoval.active ? 'lg:sticky lg:top-3 lg:z-30 lg:bg-bg-surface/95 lg:py-2 lg:backdrop-blur' : ''}`}>
+      <header className={`flex items-center justify-between gap-2 mb-4 flex-wrap ${bulkRemoval.active ? 'lg:sticky lg:top-3 lg:z-30' : ''}`}>
         <div className="min-w-0">
           <h1 className="text-xl font-bold text-text-primary">{t('collection.title')}</h1>
           <p className="text-sm text-text-secondary mt-1">

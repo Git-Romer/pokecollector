@@ -450,10 +450,26 @@ The Holo query uses `networkMode: 'offlineFirst'`, so a fresh application docume
 ### `pages/CardSearch.jsx`
 
 - Main search UI for locally cached TCGdex cards and matched custom cards
-- Supports select mode for search results
-- Can select the current page or all matching search results
-- Bulk-add sends selected cards to `/api/collection/bulk-add` with default quantity `1`, condition `NM`, no variant, no purchase price, and the card language
+- Uses the shared `SelectionToggle` and `SelectionActions`: **Select cards** replaces the title-row actions with the selection count and bulk controls. The header has no selection-only padding, background or blur; the same horizontal entrance as set selection runs once on entry and respects reduced motion.
+- Restores scanner/custom-card actions on **Cancel selection**. On mobile, the shared action bar stays above navigation with reserved bottom space for the last result.
+- Can select the current page or all matching search results. The all-matching control uses a compact icon/count with a full tooltip and accessible label below the widest desktop breakpoint, keeping the title row stable in English and German.
+- Preserves Clear and shared printing-detail selection.
+- Bulk-add sends selected cards to `/api/collection/bulk-add` with default quantity `1`, condition `NM`, the default available variant, no purchase price, the card language and selected printing-detail tags
 - Bulk-add success toast reports added, updated, and failed counts
+
+### `pages/SetDetail.jsx`: adding several cards
+
+Choose **Select cards** beside the set title, then select individual cards or use **Select filtered** to include every card matching the current ownership and rarity filters, including cards outside the mounted grid window. `SelectionActions` and `SelectionToggle` preserve the binder's selection-mode presentation: clicking Select replaces the usual title-row actions, enables card selection, and makes that title header sticky on desktop without adding padding, a background or backdrop blur; on mobile, the actions sit above navigation with reserved bottom space. The set page opts into a 200 ms horizontal entrance for the counter and first two controls: they start 20 px to the right, briefly pass their final position by 2 px, and settle. The final review action stays anchored. This explicitly reproduces the type of movement visible in the Safari binder recording rather than depending on incidental button-width transitions; other consumers do not opt in, and reduced-motion preferences disable it. Preserve flat action-child positions so React reuses the original buttons and their existing CSS transitions run; nesting the actions in a fragment or synthesizing new keys remounts them and loses that transition. Use the binder's primary-to-ghost action styling and full **Cancel selection** label to retain the responsive row change. Selection survives sorting and filter changes; **Cancel selection** clears it and restores the normal actions, and navigating to another set starts a fresh selection. The usual card dialogs and add-owned-to-binder action remain available outside selection mode. The review dialog shows each card's small proxied catalogue image beside its name, collector number, quantities and condition, using the shared `CardImage` loading/error handling.
+
+**Review selected** opens the shared `BulkCollectionAddReview` dialog. Each card defaults to one copy of its normal/default available finish and Near Mint (`NM`) condition. Enter quantities from 0 to 999 for each available finish, with 0 excluding that finish. For example, enter Normal `2` and Reverse Holo `1` to add both printings of one card. Known Holo-only cards default to Holo, not Normal; if catalogue availability is unknown, the same canonical finish options as the individual card dialog are offered. Condition is chosen per card and applies to its selected finishes. Purchase price is unset and printing-detail tags are empty; use the individual dialog for those details.
+
+This uses the existing authenticated `POST /api/collection/bulk-add` endpoint, so scripts and other clients can perform the same operation without the frontend:
+
+```json
+{"items":[{"card_id":"<exact checklist card ID>","quantity":2,"condition":"NM","variant":"Normal","purchase_price":null,"lang":"en","printing_details":[]}]}
+```
+
+Use the exact IDs and language from `GET /api/sets/{set_id}/checklist`. Multiple finishes are separate entries with the same card ID. The endpoint returns `added`, `updated`, `failed`, and `errors`; quantities increment matching existing collection rows. Its existing per-item commits are unchanged: a failed item does not roll back successful items. The review dialog shows returned failures and never resubmits that batch. A lost response is reported as an uncertain outcome, not a confirmed failure; check the collection before starting another add. Rapid confirmation clicks are synchronously locked, and closing or editing is disabled during submission. This is an online operation, not a new offline queue.
 
 ### Scanner and review inbox
 
@@ -577,7 +593,7 @@ Production builds honour three harmless `localStorage` flags, set by opening `/?
 - No grading UI in the current frontend
 
 
-Bulk selection starts from **Select cards** in each view header. Selection actions remain sticky on desktop and above navigation on mobile. A blocked collection-removal popup names every affected card and its lists/products. Assignment removal requires its own confirmation; collection deletion requires a separate retry and confirmation. Product sources are shown but never automatically unlinked.
+Bulk selection starts from **Select cards** in each view header. Selection actions remain sticky on desktop without adding header padding, a background band or backdrop blur, and stay above navigation on mobile. A blocked collection-removal popup names every affected card and its lists/products. Assignment removal requires its own confirmation; collection deletion requires a separate retry and confirmation. Product sources are shown but never automatically unlinked.
 
 
 The conflict popup also offers a separately confirmed **Unlink from product** action beside each product source. It calls the documented product DELETE endpoint with the displayed collection-entry ID and active quantity as preconditions. Failed/history-protected links remain visible; unlinking never deletes ownership or records a sale. Collection removal still needs a separate retry and confirmation.

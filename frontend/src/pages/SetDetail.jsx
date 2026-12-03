@@ -13,6 +13,9 @@ import { HOLO_FIELD_MAP } from '../utils/prices'
 import { useDetailBackNavigation } from '../hooks/useListScrollRestoration'
 import { CardDisplay, CardLegend } from '../components/card-system'
 import { CardModal } from '../components/CardItem'
+import BulkCollectionAddReview from '../components/BulkCollectionAddReview'
+import SelectionActions, { SelectionToggle } from '../components/SelectionActions'
+import { invalidateCardState, invalidateTcgdexFilterLanguages } from '../utils/queryInvalidation'
 
 const SET_SORT_OPTIONS = [
   'number',
@@ -80,6 +83,10 @@ function sortSetCards(cards, sortBy, pricePrimaryField) {
 
 export default function SetDetail() {
   const { setId } = useParams()
+  return <SetDetailContent key={setId} setId={setId} />
+}
+
+function SetDetailContent({ setId }) {
   const goBack = useDetailBackNavigation('sets', '/sets')
   const { t, pricePrimaryField, formatPrice } = useSettings()
   const queryClient = useQueryClient()
@@ -91,6 +98,21 @@ export default function SetDetail() {
   const [binderPickerOpen, setBinderPickerOpen] = useState(false)
   const [badgeLegendOpen, setBadgeLegendOpen] = useState(false)
   const [isReturningToSets, setIsReturningToSets] = useState(false)
+  const [selectMode, setSelectMode] = useState(false)
+  const [selectedItems, setSelectedItems] = useState(new Map())
+  const [reviewOpen, setReviewOpen] = useState(false)
+
+  const exitSelectMode = () => {
+    setSelectMode(false)
+    setSelectedItems(new Map())
+    setReviewOpen(false)
+  }
+  const toggleSelected = card => setSelectedItems(previous => {
+    const next = new Map(previous)
+    if (next.has(card.id)) next.delete(card.id)
+    else next.set(card.id, card)
+    return next
+  })
 
   const returnToSets = () => {
     flushSync(() => setIsReturningToSets(true))
@@ -180,22 +202,39 @@ export default function SetDetail() {
   }), sortBy, pricePrimaryField)
 
   return (
-    <div className="space-y-4 pb-2">
+    <div className={`space-y-4 ${selectMode ? 'pb-48 lg:pb-6' : 'pb-2'}`}>
       <button onClick={returnToSets} className="btn-ghost text-sm py-1.5">
         <ArrowLeft size={14} /> {t('nav.sets')}
       </button>
+      <header className={`flex items-start justify-between gap-3 flex-wrap ${selectMode ? 'lg:sticky lg:top-3 lg:z-30' : ''}`}>
+      <div className="flex min-w-0 items-center gap-3">
+        {resolveSetImageUrl(set, 'logo') && <img src={resolveSetImageUrl(set, 'logo')} alt="" className="h-12 max-w-[100px] shrink-0 object-contain" />}
+        <div className="min-w-0">
+          <h1 className="text-xl font-bold text-text-primary truncate">{set?.name}</h1>
+          <p className="text-sm text-text-secondary">{set?.series} · {total_count} {t('setDetail.cards')}</p>
+        </div>
+      </div>
+      <SelectionActions active={selectMode} enterMotion role="toolbar" label={t('setBulkAdd.select')} status={`${selectedItems.size} ${t('cardSearch.selected')}`}
+        defaultActions={<div className="flex flex-wrap items-center gap-2">
+          <SelectionToggle label={t('setBulkAdd.select')} disabled={!filteredCards.length} onClick={() => { setSelectedItems(new Map()); setSelectMode(true) }} />
+          <button type="button" onClick={() => setBinderPickerOpen(true)} className="btn-primary flex-shrink-0"><BookMarked size={16} /> {t('setDetail.addOwnedToBinder')}</button>
+        </div>}>
+        <button type="button" className="btn-ghost text-sm" disabled={!filteredCards.length} onClick={() => setSelectedItems(previous => {
+          const next = new Map(previous)
+          for (const card of filteredCards) next.set(card.id, card)
+          return next
+        })}>{t('setBulkAdd.selectFiltered')} ({filteredCards.length})</button>
 
-      {/* Set Header */}
+        <button type="button" className="btn-ghost text-sm" onClick={exitSelectMode}>{t('bulkRemoval.cancelSelection')}</button>
+        <button type="button" className="btn-primary text-sm" disabled={!selectedItems.size} onClick={() => setReviewOpen(true)}><Plus size={16} />{t('setBulkAdd.review')}</button>
+      </SelectionActions>
+      </header>
+
+      {/* Set progress stays separate from the selection header, as in binders. */}
       <div className="card">
         <div className="flex items-start gap-4">
-          {resolveSetImageUrl(set, 'logo') && (
-            <img src={resolveSetImageUrl(set, 'logo')} alt={set.name} className="h-12 sm:h-16 object-contain flex-shrink-0 max-w-[120px]" />
-          )}
           <div className="flex-1 min-w-0">
-            <h1 className="text-xl font-bold text-text-primary truncate">{set?.name}</h1>
-            <p className="text-sm text-text-secondary">{set?.series} · {total_count} {t('setDetail.cards')}</p>
-
-            <div className="mt-3">
+            <div>
               <div className="mb-1 flex items-baseline gap-2 text-sm">
                 <span className="text-text-secondary">
                   {owned_count} / {total_count} {t('setDetail.ownedOf')}
@@ -238,12 +277,7 @@ export default function SetDetail() {
           </div>
         </div>
 
-        <button
-          onClick={() => setBinderPickerOpen(true)}
-          className="btn-ghost flex items-center justify-center gap-1.5 text-sm whitespace-nowrap w-full mt-3 md:w-auto md:ml-auto md:mt-3"
-        >
-          <BookMarked size={14} /> {t('setDetail.addOwnedToBinder')}
-        </button>
+
       </div>
 
       {/* Filter Tabs */}
@@ -326,16 +360,27 @@ export default function SetDetail() {
             image={resolveCardImageUrl(card)}
             price={setSortPrice(card, pricePrimaryField) > 0 ? formatPrice(setSortPrice(card, pricePrimaryField)) : null}
             dimWhenUnowned
-            onClick={() => {
+            variant={selectMode ? 'selectable' : 'grid'}
+            selected={selectedItems.has(card.id)}
+            onSelect={selectMode ? () => toggleSelected(card) : undefined}
+            onClick={selectMode ? () => toggleSelected(card) : () => {
               setSelectedCardTab('add')
               setSelectedCard(card)
             }}
-            onAdd={() => {
+            onAdd={selectMode ? undefined : () => {
               setSelectedCardTab('add')
               setSelectedCard(card)
             }}
           />
         )} />
+
+      {reviewOpen && <BulkCollectionAddReview cards={Array.from(selectedItems.values())} lang={setLang} t={t}
+        onClose={() => setReviewOpen(false)} onFinished={exitSelectMode}
+        onResult={result => {
+          invalidateCardState(queryClient, { setId })
+          invalidateTcgdexFilterLanguages(queryClient)
+          if (result && result.failed === 0) toast.success(`${result.added} ${t('cardSearch.bulkAddedNew')} · ${result.updated} ${t('cardSearch.bulkAddedExisting')}`)
+        }} />}
 
       {selectedCard && <CardModal
         key={selectedCard.id}

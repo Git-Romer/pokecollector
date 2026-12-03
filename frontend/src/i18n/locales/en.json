@@ -1627,6 +1627,15 @@
     "sinceTracking": "since tracking",
     "cardmarketTitle": "Cardmarket Prices"
   },
+  "setBulkAdd": {
+    "select": "Select cards",
+    "selectFiltered": "Select filtered",
+    "review": "Review selected",
+    "instructions": "Set the quantity for each finish. Use 0 for finishes you do not want to add. Quantities are added to any matching cards already in your collection.",
+    "invalid": "Enter whole quantities from 0 to 999 and include at least one copy.",
+    "partial": "Some cards could not be added. Successful entries have already been saved. Check your collection before selecting the failed cards again.",
+    "uncertain": "The result could not be confirmed. Some cards may already have been added. Check your collection before trying again."
+  },
   "setDetail": {
     "backToSets": "Back to Sets",
     "owned": "Owned",

@@ -54,14 +54,14 @@ const collectionItem = (card, id) => ({
   card,
 })
 
-async function installApi(page) {
+async function installApi(page, language = 'en') {
   const requests = { search: [], collection: [] }
 
-  await page.addInitScript(user => {
+  await page.addInitScript(({ user, language }) => {
     localStorage.setItem('token', 'advanced-search-test-token')
     localStorage.setItem('user', JSON.stringify(user))
-    localStorage.setItem('app_language', 'en')
-  }, USER)
+    localStorage.setItem('app_language', language)
+  }, { user: USER, language })
 
   await page.route('**/api/**', async route => {
     const url = new URL(route.request().url())
@@ -101,7 +101,7 @@ async function installApi(page) {
       '/api/auth/mode': { multi_user: true },
       '/api/auth/me': USER,
       '/api/settings/': {
-        language: 'en',
+        language,
         price_primary: 'trend',
         price_display: '["trend"]',
         tcgdex_sync_languages: 'en',
@@ -118,6 +118,84 @@ async function installApi(page) {
 
   return requests
 }
+
+test('Card Search uses the shared selection header and preserves bulk actions', async ({ page }) => {
+  const desktop = page.viewportSize().width >= 1024
+  if (desktop) await page.setViewportSize({ width: 1512, height: 1000 })
+  const requests = await installApi(page)
+  const additions = []
+  await page.route('**/api/collection/printing-detail-tags', route => route.fulfill({ json: [] }))
+  await page.route('**/api/collection/bulk-add', async route => {
+    additions.push(route.request().postDataJSON())
+    await route.fulfill({ json: { added: 1, updated: 0, failed: 0, errors: [] } })
+  })
+  await page.goto('/search?rule_text=draw+3+cards', { waitUntil: 'domcontentloaded' })
+  await expect(page.getByRole('button', { name: 'Rule Text Result', exact: true })).toBeVisible()
+  const select = page.getByRole('button', { name: 'Select cards', exact: true })
+  await expect(select).toBeVisible()
+  expect(await select.evaluate(el => Boolean(el.closest('header')?.querySelector('h1')))).toBe(true)
+  const before = await select.evaluate(el => {
+    const header = el.closest('header')
+    return { height: header.getBoundingClientRect().height, nextTop: header.nextElementSibling.getBoundingClientRect().top }
+  })
+  await select.click()
+  const actions = page.getByRole('toolbar', { name: 'Select cards' })
+  await expect(actions).toBeVisible()
+  await expect(select).toHaveCount(0)
+  const appearance = await actions.evaluate(el => {
+    const header = el.closest('header'), style = getComputedStyle(header)
+    return { background: style.backgroundColor, blur: style.backdropFilter, paddingTop: style.paddingTop, paddingBottom: style.paddingBottom, height: header.getBoundingClientRect().height, nextTop: header.nextElementSibling.getBoundingClientRect().top, position: getComputedStyle(el).position }
+  })
+  expect(appearance).toMatchObject({ background: 'rgba(0, 0, 0, 0)', blur: 'none', paddingTop: '0px', paddingBottom: '0px', position: desktop ? 'static' : 'fixed' })
+  if (desktop) expect({ height: appearance.height, nextTop: appearance.nextTop }).toEqual(before)
+  if (!desktop) {
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    const card = await page.getByRole('button', { name: 'Rule Text Result', exact: true }).boundingBox()
+    const bar = await actions.boundingBox()
+    expect(card.y + card.height).toBeLessThanOrEqual(bar.y)
+  }
+  await actions.getByRole('button', { name: 'Select page', exact: true }).click()
+  await expect(actions).toContainText('1 selected')
+  await actions.getByRole('button', { name: 'Clear', exact: true }).click()
+  await expect(actions).toContainText('0 selected')
+  const searches = requests.search.length
+  await actions.getByRole('button', { name: 'Select all matching (1)', exact: true }).click()
+  await expect(actions).toContainText('1 selected')
+  expect(requests.search.length).toBeGreaterThan(searches)
+  await actions.getByRole('button', { name: 'Printing details', exact: true }).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).filter({ hasText: /^Close$/ }).click()
+  await actions.getByRole('button', { name: 'Cancel selection', exact: true }).click()
+  await expect(select).toBeVisible()
+  expect(additions).toEqual([])
+  await select.click()
+  await actions.getByRole('button', { name: 'Select page', exact: true }).click()
+  await actions.getByRole('button', { name: 'Add to collection', exact: true }).click()
+  await expect(select).toBeVisible()
+  expect(additions).toEqual([{ items: [{ card_id: SEARCH_CARD.id, quantity: 1, condition: 'NM', variant: 'Normal', purchase_price: null, lang: 'en', printing_details: [] }] }])
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+})
+
+test('German Card Search selection keeps the desktop header stationary', async ({ page }) => {
+  test.skip(page.viewportSize().width < 1024, 'Desktop header geometry')
+  await page.setViewportSize({ width: 1512, height: 1000 })
+  await installApi(page, 'de')
+  await page.goto('/search?rule_text=draw+3+cards', { waitUntil: 'domcontentloaded' })
+  await expect(page.getByRole('button', { name: 'Rule Text Result', exact: true })).toBeVisible()
+  const select = page.getByRole('button', { name: 'Karten auswählen', exact: true })
+  const before = await select.evaluate(el => {
+    const header = el.closest('header')
+    return { height: header.getBoundingClientRect().height, nextTop: header.nextElementSibling.getBoundingClientRect().top }
+  })
+  await select.click()
+  const after = await page.getByRole('toolbar').evaluate(el => {
+    const header = el.closest('header')
+    return { height: header.getBoundingClientRect().height, nextTop: header.nextElementSibling.getBoundingClientRect().top }
+  })
+  expect(after).toEqual(before)
+  await page.getByRole('toolbar').getByRole('button', { name: 'Auswahl abbrechen', exact: true }).click()
+  await expect(select).toBeVisible()
+})
 
 test('updates Card Search filters and URL dynamically without reloading', async ({ page }) => {
   const requests = await installApi(page)

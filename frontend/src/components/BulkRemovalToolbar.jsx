@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CheckSquare } from 'lucide-react'
+import SelectionActions, { SelectionToggle } from './SelectionActions'
 import Modal from './ui/Modal'
 
 export function BulkRemovalToggle({ selection, empty = false }) {
   if (selection.active) return null
-  return <button type="button" className="btn-ghost text-sm" disabled={empty || selection.locked} onClick={selection.enter}><CheckSquare size={16} />{selection.label('select')}</button>
+  return <SelectionToggle label={selection.label('select')} disabled={empty || selection.locked} onClick={selection.enter} />
 }
 
 function RemovalConflictDialog({ selection }) {
@@ -66,13 +66,11 @@ function RemovalConflictDialog({ selection }) {
 
 export function BulkRemovalActions({ selection, empty = false, children }) {
   const { active, locked, label } = selection
-  if (!active) return children
-  return <div className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] left-3 right-3 z-40 flex flex-wrap items-center gap-2 rounded-xl border border-border bg-bg-surface/95 p-3 shadow-xl backdrop-blur lg:static lg:ml-auto lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:backdrop-blur-none" role="region" aria-label={label('actions')}>
-    <span className="mr-auto text-sm font-medium" aria-live="polite">{label('selected', { entries: selection.count, copies: selection.copies })}</span>
+  return <SelectionActions active={active} label={label('actions')} status={label('selected', { entries: selection.count, copies: selection.copies })} defaultActions={children}>
     <button type="button" className="btn-ghost text-sm" disabled={locked || empty} onClick={selection.selectVisible}>{label('selectVisible')}</button>
     <button type="button" className="btn-ghost text-sm" disabled={locked} onClick={selection.cancel}>{label('cancelSelection')}</button>
     <button type="button" className="btn-danger text-sm" disabled={locked || !selection.count} onClick={selection.submit}>{label('removeSelected')}</button>
-  </div>
+  </SelectionActions>
 }
 
 export default function BulkRemovalToolbar({ selection }) {
