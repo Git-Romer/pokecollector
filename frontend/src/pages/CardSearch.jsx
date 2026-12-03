@@ -1,8 +1,9 @@
 import WindowedCardGrid from '../components/WindowedCardGrid'
+import SelectionActions, { SelectionToggle } from '../components/SelectionActions'
 import { useState, useMemo, useEffect, useCallback } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query'
-import { Search, X, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, SortAsc, Hash, PenLine, SlidersHorizontal, Camera, CheckSquare, Plus, ScanLine, Tags, ListChecks } from 'lucide-react'
+import { Search, X, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, SortAsc, Hash, PenLine, SlidersHorizontal, Camera, Plus, ScanLine, Tags, ListChecks } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { searchCards, getSets, getCustomCards, bulkAddToCollection, getScanJobs } from '../api/client'
 import { CardItem, CustomCardModal, CardModal } from '../components/CardItem'
@@ -547,15 +548,16 @@ export default function CardSearch() {
   })
 
   return (
-    <div className="space-y-4 pb-2">
+    <div className={`space-y-4 ${selectMode ? 'pb-48 lg:pb-2' : 'pb-2'}`}>
 
       {/* ─── Header ───────────────────────────────────────────────── */}
-      <div className="flex items-center justify-between gap-2 mb-4 flex-wrap">
+      <header className={`flex items-start justify-between gap-3 mb-4 flex-wrap ${selectMode ? 'lg:sticky lg:top-3 lg:z-30' : ''}`}>
         <div className="min-w-0">
           <h1 className="text-xl font-bold text-text-primary">{t('cardSearch.title')}</h1>
           <p className="text-sm text-text-secondary mt-1">{t('cardSearch.subtitle')}</p>
         </div>
-        <div className="flex max-w-full flex-wrap items-center justify-end gap-2">
+        <SelectionActions active={selectMode} enterMotion role="toolbar" label={t('bulkRemoval.select')} status={`${selectedItems.size} ${t('cardSearch.selected')}`}
+          defaultActions={<div className="flex max-w-full flex-wrap items-center justify-end gap-2">
           <button
             onClick={() => setShowScanner(true)}
             className="w-10 h-10 rounded-xl flex items-center justify-center transition-colors"
@@ -591,17 +593,29 @@ export default function CardSearch() {
             <PenLine size={14} />
             {t('cardSearch.createCustomCard')}
           </button>
-          {hasQuery && (
-            <button
-              onClick={() => (selectMode ? exitSelectMode() : setSelectMode(true))}
-              className={`btn-ghost text-sm ${selectMode ? 'border-brand-red/50 text-brand-red bg-brand-red/10' : ''}`}
-            >
-              <CheckSquare size={14} />
-              {selectMode ? t('cardSearch.exitSelect') : t('cardSearch.select')}
-            </button>
-          )}
-        </div>
-      </div>
+          {hasQuery && <SelectionToggle label={t('bulkRemoval.select')} disabled={isLoading || !data?.data?.length} onClick={() => setSelectMode(true)} />}
+        </div>}>
+          <button type="button" className="btn-ghost text-sm" disabled={!data?.data?.length || isLoading || bulkAddMutation.isPending} onClick={selectAllOnPage}>
+            {t('cardSearch.selectPage')}
+          </button>
+          <button type="button" className="btn-ghost text-sm" aria-label={`${t('cardSearch.selectAllMatching')} (${data?.total_count?.toLocaleString() || 0})`} title={`${t('cardSearch.selectAllMatching')} (${data?.total_count?.toLocaleString() || 0})`}
+            disabled={!data?.total_count || selectAllMatchingMutation.isPending || bulkAddMutation.isPending} onClick={() => selectAllMatchingMutation.mutate()}>
+            <ListChecks size={16} />
+            <span className="hidden 2xl:inline">{selectAllMatchingMutation.isPending ? t('cardSearch.bulkAddLoading') : `${t('cardSearch.selectAllMatching')} (${data?.total_count?.toLocaleString() || 0})`}</span>
+            <span className="2xl:hidden">{data?.total_count?.toLocaleString() || 0}</span>
+          </button>
+          <button type="button" className="btn-ghost px-3 text-sm" aria-label={t('cardSearch.clearSelection')} title={t('cardSearch.clearSelection')} disabled={!selectedItems.size || bulkAddMutation.isPending} onClick={clearSelection}>
+            <X size={16} />
+          </button>
+          <button type="button" className="btn-ghost px-3 text-sm" aria-label={t('printingDetails.label')} title={t('printingDetails.label')} disabled={bulkAddMutation.isPending} onClick={() => setShowBulkPrintingDetails(true)}>
+            <Tags size={16} />{bulkPrintingDetails.length > 0 && <span>{bulkPrintingDetails.length}</span>}
+          </button>
+          <button type="button" className="btn-ghost text-sm" disabled={bulkAddMutation.isPending || selectAllMatchingMutation.isPending} onClick={exitSelectMode}>{t('bulkRemoval.cancelSelection')}</button>
+          <button type="button" className="btn-primary text-sm" disabled={!selectedItems.size || bulkAddMutation.isPending || selectAllMatchingMutation.isPending} onClick={() => bulkAddMutation.mutate()}>
+            <Plus size={16} />{bulkAddMutation.isPending ? t('card.adding') : t('cardSearch.addSelected')}
+          </button>
+        </SelectionActions>
+      </header>
 
       {/* ─── Language Filter ──────────────────────────────────────── */}
       <div className="flex items-center gap-2 flex-wrap">
@@ -787,87 +801,6 @@ export default function CardSearch() {
 
       {data && !isLoading && hasQuery && (
         <>
-          {selectMode && (
-            <div className="card sticky top-2 z-20 hidden flex-wrap items-center gap-2 bg-bg-elevated/95 backdrop-blur sm:flex">
-              <span className="text-sm font-semibold text-brand-red">
-                {selectedItems.size} {t('cardSearch.selected')}
-              </span>
-              <div className="flex-1" />
-              <button
-                onClick={selectAllOnPage}
-                disabled={!data.data?.length}
-                className="btn-ghost text-sm disabled:opacity-50"
-              >
-                {t('cardSearch.selectPage')}
-              </button>
-              <button
-                onClick={() => selectAllMatchingMutation.mutate()}
-                disabled={!data.total_count || selectAllMatchingMutation.isPending}
-                className="btn-ghost text-sm disabled:opacity-50"
-              >
-                {selectAllMatchingMutation.isPending
-                  ? t('cardSearch.bulkAddLoading')
-                  : `${t('cardSearch.selectAllMatching')} (${data.total_count?.toLocaleString()})`}
-              </button>
-              <button
-                onClick={clearSelection}
-                disabled={selectedItems.size === 0}
-                className="btn-ghost text-sm disabled:opacity-50"
-              >
-                <X size={14} /> {t('cardSearch.clearSelection')}
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowBulkPrintingDetails(true)}
-                className="btn-ghost px-3 text-sm"
-                title={t('printingDetails.label')}
-              >
-                <Tags size={14} /> {bulkPrintingDetails.length || ''}
-              </button>
-              <button
-                onClick={() => bulkAddMutation.mutate()}
-                disabled={selectedItems.size === 0 || bulkAddMutation.isPending}
-                className="btn-primary text-sm disabled:opacity-50"
-              >
-                <Plus size={14} />
-                {bulkAddMutation.isPending ? t('card.adding') : t('cardSearch.addSelected')}
-              </button>
-            </div>
-          )}
-          {selectMode && (
-            <div className="fixed bottom-20 left-3 right-3 z-40 flex items-center gap-2 rounded-2xl border border-white/15 bg-bg-surface/95 p-3 shadow-2xl backdrop-blur sm:hidden">
-              <span className="min-w-0 flex-1 text-sm font-semibold text-brand-red">
-                {selectedItems.size} {t('cardSearch.selected')}
-              </span>
-              <button
-                type="button"
-                onClick={() => setShowBulkPrintingDetails(true)}
-                className="btn-ghost px-3"
-                aria-label={t('printingDetails.label')}
-              >
-                <Tags size={15} />{bulkPrintingDetails.length > 0 && <span>{bulkPrintingDetails.length}</span>}
-              </button>
-              <button
-                type="button"
-                onClick={clearSelection}
-                disabled={selectedItems.size === 0}
-                className="btn-ghost px-3 disabled:opacity-50"
-                aria-label={t('cardSearch.clearSelection')}
-              >
-                <X size={15} />
-              </button>
-              <button
-                type="button"
-                onClick={() => bulkAddMutation.mutate()}
-                disabled={selectedItems.size === 0 || bulkAddMutation.isPending}
-                className="btn-primary justify-center px-3 text-sm disabled:opacity-50"
-              >
-                <Plus size={14} />
-                {bulkAddMutation.isPending ? t('card.adding') : t('cardSearch.addSelected')}
-              </button>
-            </div>
-          )}
-
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <p className="text-sm text-text-secondary">

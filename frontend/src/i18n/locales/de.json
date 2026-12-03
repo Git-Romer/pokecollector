@@ -1470,6 +1470,15 @@
     "sinceTracking": "seit Tracking",
     "cardmarketTitle": "Cardmarket-Preise"
   },
+  "setBulkAdd": {
+    "select": "Karten auswählen",
+    "selectFiltered": "Gefilterte auswählen",
+    "review": "Auswahl prüfen",
+    "instructions": "Gib die Anzahl für jede Variante ein. Verwende 0 für Varianten, die du nicht hinzufügen möchtest. Die Anzahl wird zu passenden Karten in deiner Sammlung addiert.",
+    "invalid": "Gib ganze Zahlen von 0 bis 999 ein und füge mindestens ein Exemplar hinzu.",
+    "partial": "Einige Karten konnten nicht hinzugefügt werden. Erfolgreiche Einträge wurden bereits gespeichert. Prüfe deine Sammlung, bevor du die fehlgeschlagenen Karten erneut auswählst.",
+    "uncertain": "Das Ergebnis konnte nicht bestätigt werden. Einige Karten wurden möglicherweise bereits hinzugefügt. Prüfe deine Sammlung, bevor du es erneut versuchst."
+  },
   "setDetail": {
     "backToSets": "Zurück zu Sets",
     "owned": "Besessen",
