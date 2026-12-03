@@ -31,6 +31,9 @@ test.beforeAll(async () => {
   server = createServer(async (req, res) => {
     try {
       const url = new URL(req.url, 'http://localhost')
+      if (url.pathname === '/__network_probe__') {
+        res.writeHead(200, { 'content-type': 'text/plain', 'cache-control': 'no-store' }); return res.end('reachable')
+      }
       if (url.pathname.startsWith('/api/')) {
         apiRequests++
         let body
@@ -66,6 +69,8 @@ test('pinned effects survive a fresh document offline using the real service wor
   const result = await page.evaluate(async card => HoloOfflineTest.downloadCollectionHoloEffects([{ card, variant: 'Holo' }], { baseUrl: location.origin }), card)
   expect(result).toEqual({ completed: 1, total: 1, available: 1 })
   await page.evaluate(() => caches.delete('pc-holo-browse-v1'))
+  // Establish that the uncached control endpoint is reachable before disconnecting.
+  expect(await page.evaluate(() => fetch('/__network_probe__', { cache: 'no-store' }).then(response => response.ok))).toBe(true)
   const requestsBefore = apiRequests
   expect(requestsBefore).toBe(6)
   await context.setOffline(true)
@@ -76,9 +81,11 @@ test('pinned effects survive a fresh document offline using the real service wor
     if (!effect) return null
     for (const url of [effect.maskUrl, effect.foilMapUrl]) { const image = new Image(); image.src = url; await image.decode() }
     const texture = await fetch('/holo-effects/textures/glitter.png')
-    return { version: effect.version, textureBytes: (await texture.arrayBuffer()).byteLength, online: navigator.onLine }
+    // navigator.onLine is an OS/browser hint, not proof of network reachability.
+    const networkBlocked = await fetch('/__network_probe__', { cache: 'no-store', signal: AbortSignal.timeout(5000) }).then(() => false, () => true)
+    return { version: effect.version, textureBytes: (await texture.arrayBuffer()).byteLength, networkBlocked }
   }, card)
-  expect(saved).toMatchObject({ version, online: false })
+  expect(saved).toMatchObject({ version, networkBlocked: true })
   expect(saved.textureBytes).toBeGreaterThan(0)
   expect(apiRequests).toBe(requestsBefore)
   await page.evaluate(() => HoloOfflineTest.clearCollectionArtwork())
