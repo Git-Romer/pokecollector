@@ -205,10 +205,12 @@ export default function Dashboard() {
       {data?.top_cards?.length > 0 && (
         <section>
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-sm font-bold text-text-primary uppercase tracking-wider">
-              {t('dashboard.topValuable')}
-            </h2>
-
+            <div className="sm:flex sm:items-baseline sm:gap-2">
+              <h2 className="text-sm font-bold text-text-primary uppercase tracking-wider">
+                {t('dashboard.topValuable')}
+              </h2>
+              <p className="text-xs text-text-muted mt-1 sm:mt-0">{t('dashboard.valuePerCopy')}</p>
+            </div>
           </div>
           <div className="flex gap-2.5 overflow-x-auto pb-2 no-scrollbar -mx-4 px-4">
             {data.top_cards.slice(0, 10).map((card, i) => (
@@ -228,11 +230,8 @@ export default function Dashboard() {
                   </span>
                 </div>
                 <p className="text-[10px] text-gold font-bold mt-1 truncate">
-                  {formatPrice(Number(card.total_value || 0))}
+                  {formatPrice(Number(card.display_price || 0))}
                 </p>
-                {card.quantity > 1 && (
-                  <p className="text-[9px] text-text-muted">{card.quantity}×</p>
-                )}
               </div>
             ))}
           </div>

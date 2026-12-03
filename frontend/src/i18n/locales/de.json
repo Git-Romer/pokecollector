@@ -267,6 +267,7 @@
     "recentAdditions": "Zuletzt hinzugefügt",
     "noCardsYet": "Noch keine Karten",
     "topValuable": "Top 10 wertvollste Karten",
+    "valuePerCopy": "Wert pro Exemplar",
     "addCardsFirst": "Karten zur Sammlung hinzufügen um Top-Werte zu sehen",
     "backendError": "Backend nicht erreichbar. Läuft der Server?",
     "cost": "Kosten",

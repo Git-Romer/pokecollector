@@ -584,7 +584,10 @@ export default function HomeScreen() {
         {topCards.length > 0 && (
           <div>
             <div className="flex items-center justify-between mb-3">
-              <p className="text-xs font-bold text-white uppercase tracking-wider">{t('home.topCards')}</p>
+              <div className="sm:flex sm:items-baseline sm:gap-2">
+                <p className="text-xs font-bold text-white uppercase tracking-wider">{t('home.topCards')}</p>
+                <p className="text-xs text-text-muted mt-1 sm:mt-0">{t('dashboard.valuePerCopy')}</p>
+              </div>
               <button onClick={() => navigate('/analytics')}
                 className="text-[11px] font-semibold hover:opacity-80 transition-opacity"
                 style={{ color:'#f5c842' }}>{t('home.details')} →</button>
@@ -606,7 +609,7 @@ export default function HomeScreen() {
                       style={{ background:'rgba(0,0,0,0.85)', color:'#f5c842' }}>#{i+1}</span>
                   </div>
                   <p className="text-[10px] font-bold mt-1 truncate" style={{ color:'#f5c842' }}>
-                    {formatPrice(Number(card.total_value ?? 0))}
+                    {formatPrice(Number(card.display_price ?? 0))}
                   </p>
                 </div>
               ))}

@@ -112,6 +112,7 @@ async function installApi(page, language = 'en') {
       '/api/cards/custom': [],
       '/api/cards/recognize/jobs': { jobs: [] },
       '/api/wishlist/': [],
+      '/api/collection/printing-detail-tags': [],
     }
     return route.fulfill({ json: responses[path] ?? {} })
   })
@@ -307,3 +308,73 @@ test('generic card dialogs reuse the complete shared price details', async ({ pa
   await expect(dialog.getByText('TCGPlayer')).toBeVisible()
   await expect(dialog.getByText('Price History')).toBeVisible()
 })
+
+// #479: exercise the real card dialog rather than an isolated number input.
+test('add-card quantity can be cleared, retyped and submitted as an integer', async ({ page }) => {
+  await installApi(page)
+  const additions = []
+  await page.route('**/api/collection/', async route => {
+    if (route.request().method() !== 'POST') return route.fallback()
+    additions.push(route.request().postDataJSON())
+    return route.fulfill({ json: { id: 99 } })
+  })
+  await page.goto('/search?rule_text=draw%203%20cards', { waitUntil: 'domcontentloaded' })
+  const result = page.getByRole('button', { name: 'Rule Text Result', exact: true })
+  await result.focus()
+  await result.press('Enter')
+  const dialog = page.getByRole('dialog')
+  await dialog.getByRole('tab', { name: 'Add to collection', exact: true }).click()
+  const quantity = dialog.getByRole('spinbutton').first()
+  const add = dialog.getByRole('button', { name: 'Add to Collection', exact: true })
+  await quantity.fill('')
+  await expect(quantity).toHaveValue('')
+  await expect(add).toBeDisabled()
+  for (const invalid of ['0', '-1', '1.5', '1000']) {
+    await quantity.fill(invalid)
+    await expect(add).toBeDisabled()
+  }
+  await expect.poll(() => additions.length).toBe(0)
+  await quantity.fill('999')
+  await expect(add).toBeEnabled()
+  await quantity.fill('')
+  await quantity.pressSequentially('22')
+  await expect(quantity).toHaveValue('22')
+  await expect(add).toBeEnabled()
+  await add.click()
+  await expect.poll(() => additions.length).toBe(1)
+  expect(additions[0]).toMatchObject({ card_id: SEARCH_CARD.id, quantity: 22, condition: 'NM', variant: 'Normal', lang: 'en' })
+  expect(typeof additions[0].quantity).toBe('number')
+})
+
+for (const path of ['/dashboard', '/']) {
+  test(`most valuable cards on ${path} display the per-card quote, not the holding total`, async ({ page }) => {
+    await installApi(page)
+    await page.route('**/api/dashboard/**', route => route.fulfill({ json: {
+      total_value: 32, total_cards: 23, unique_cards: 2, recent_additions: [],
+      top_cards: [{ ...SEARCH_CARD, id: 'unit-price_en', name: 'Individual price example',
+        display_price: 1, total_value: 22, quantity: 22, collection_item_id: 91, variant: 'Normal' }],
+    } }))
+    await page.route('**/api/analytics/investment-tracker**', route => route.fulfill({ json: [] }))
+    await page.goto(path, { waitUntil: 'domcontentloaded' })
+    const title = path === '/dashboard'
+      ? page.getByRole('heading', { name: 'Top 10 Most Valuable Cards' })
+      : page.getByText('Most Valuable Cards', { exact: true })
+    await expect(title).toBeVisible({ timeout: 15000 })
+    const section = title.locator('xpath=ancestor::*[.//p[normalize-space()="€1.00"]][1]')
+    const subtitle = section.getByText('Value per copy', { exact: true })
+    await expect(subtitle).toBeVisible()
+    const titleBox = await title.boundingBox()
+    const subtitleBox = await subtitle.boundingBox()
+    if (page.viewportSize().width >= 640) {
+      expect(subtitleBox.x).toBeGreaterThanOrEqual(titleBox.x + titleBox.width)
+      expect(Math.abs(subtitleBox.y - titleBox.y)).toBeLessThan(6)
+    } else {
+      expect(subtitleBox.y).toBeGreaterThanOrEqual(titleBox.y + titleBox.height)
+    }
+    await expect(section.getByText('22×', { exact: true })).toHaveCount(0)
+    await expect(section.getByText('×22', { exact: true })).toBeVisible()
+    await expect(section.getByText('#1', { exact: true })).toBeVisible()
+    await expect(section.getByText('€1.00', { exact: true })).toBeVisible()
+    await expect(section.getByText('€22.00', { exact: true })).toHaveCount(0)
+  })
+}

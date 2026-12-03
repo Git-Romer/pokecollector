@@ -299,6 +299,7 @@
     "recentAdditions": "Recent Additions",
     "noCardsYet": "No cards yet",
     "topValuable": "Top 10 Most Valuable Cards",
+    "valuePerCopy": "Value per copy",
     "addCardsFirst": "Add cards to your collection to see top values",
     "backendError": "Failed to load dashboard. Is the backend running?",
     "cost": "Cost",
