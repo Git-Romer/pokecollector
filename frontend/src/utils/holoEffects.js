@@ -1,10 +1,13 @@
+import { profileAssetRoles } from './holoProfileInputs'
+import { createHoloCache, HOLO_METADATA_TTL_MS } from '../offline/holoCache'
+
 const SHA256_PATTERN = /^[a-f0-9]{64}$/
 const ALLOWED_FINISHES = new Set(['holo', 'reverse'])
 const DESIGN_KEYS = ['baseImageSha256', 'cardId', 'finish', 'foilProfile', 'language', 'revision', 'version']
 const IMMUTABLE_CACHE = 'force-cache'
 const ASSET_MAX_BYTES = 25 * 1024 * 1024
 const JSON_MAX_BYTES = 4 * 1024 * 1024
-const LIST_TTL_MS = 30_000
+const LIST_TTL_MS = HOLO_METADATA_TTL_MS
 
 const manifests = new Map()
 const assets = new Map()
@@ -139,24 +142,57 @@ async function readJsonResponse(response) {
   }
 }
 
-async function getPublishedDesigns({ fetchImpl, origin }) {
-  const cached = designLists.get(origin)
+async function readCachedJson(url, validate, { fetchImpl, cache, requirePersistence = false, signal }, maxAge = HOLO_METADATA_TTL_MS) {
+  const saved = await cache.read(url)
+  const data = saved ? await readJsonResponse(saved.clone()) : null
+  const validSaved = data && validate(data)
+  const age = Date.now() - Number(saved?.headers.get('x-pc-saved-at') || 0)
+  const useSaved = async () => {
+    if (requirePersistence) await cache.write(url, saved.clone())
+    return data
+  }
+  if (validSaved && (age >= 0 && age < maxAge || globalThis.navigator?.onLine === false)) return useSaved()
+  let response
+  try {
+    const deadline = AbortSignal.timeout(15000)
+    response = await fetchImpl(url, { cache: maxAge === Infinity ? IMMUTABLE_CACHE : 'no-cache',
+      credentials: 'omit', signal: signal ? AbortSignal.any([signal, deadline]) : deadline })
+  } catch (error) {
+    signal?.throwIfAborted()
+    if (validSaved) return useSaved()
+    if (requirePersistence) throw error
+    return null
+  }
+  // An online rejection/removal or malformed response is not an offline outage.
+  const fresh = await readJsonResponse(response)
+  if (!fresh || !validate(fresh)) {
+    if (requirePersistence) throw new Error('holo_metadata_unavailable')
+    return null
+  }
+  await cache.write(url, new Response(JSON.stringify(fresh), { headers: { 'content-type': 'application/json' } }))
+  return fresh
+}
+
+async function getPublishedDesigns(context) {
+  const { origin, requirePersistence, cacheName = '' } = context
+  const key = `${origin}:${cacheName}`
+  const cached = designLists.get(key)
   if (cached && cached.expiresAt > Date.now()) return cached.entries
 
-  let pending = pendingLists.get(origin)
+  let pending = requirePersistence ? null : pendingLists.get(key)
   if (!pending) {
     pending = (async () => {
       try {
-        const response = await fetchImpl(apiUrl(origin, '/api/holo/list'), { cache: 'no-cache' })
-        const list = await readJsonResponse(response)
+        const list = await readCachedJson(apiUrl(origin, '/api/holo/list'), validDesignList, context)
         if (!validDesignList(list)) return null
-        designLists.set(origin, { entries: list.entries, expiresAt: Date.now() + LIST_TTL_MS })
+        designLists.set(key, { entries: list.entries, expiresAt: Date.now() + LIST_TTL_MS })
         return list.entries
-      } catch {
+      } catch (error) {
+        if (requirePersistence) throw error
         return null
       }
-    })().finally(() => pendingLists.delete(origin))
-    pendingLists.set(origin, pending)
+    })().finally(() => pendingLists.delete(key))
+    if (!requirePersistence) pendingLists.set(key, pending)
   }
   return pending
 }
@@ -164,10 +200,11 @@ async function getPublishedDesigns({ fetchImpl, origin }) {
 export async function getPublishedHoloDesigns({
   fetchImpl = globalThis.fetch,
   baseUrl = configuredBaseUrl(),
+  cachesImpl = globalThis.caches,
 } = {}) {
   const origin = normalizeHoloEffectsOrigin(baseUrl)
   if (origin === null || typeof fetchImpl !== 'function') return []
-  const entries = await getPublishedDesigns({ fetchImpl, origin })
+  const entries = await getPublishedDesigns({ fetchImpl, origin, cache: createHoloCache({ cachesImpl }) })
   return entries || []
 }
 
@@ -205,7 +242,7 @@ function validManifest(manifest, design) {
   const keys = ['assets', 'baseImageSha256', 'cardId', 'finish', 'foilProfile', 'language', 'revision', 'schemaVersion', 'version']
   if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)
       || Object.keys(manifest).sort().join('|') !== keys.join('|')
-      || manifest.schemaVersion !== 1
+      || ![1, 2].includes(manifest.schemaVersion)
       || manifest.version !== design.version
       || manifest.revision !== design.revision
       || manifest.cardId !== design.cardId
@@ -214,9 +251,8 @@ function validManifest(manifest, design) {
       || manifest.foilProfile !== design.foilProfile
       || manifest.baseImageSha256 !== design.baseImageSha256
       || !manifest.assets || typeof manifest.assets !== 'object' || Array.isArray(manifest.assets)
-      || Object.keys(manifest.assets).sort().join('|') !== 'foilMap|mask') return false
-  return validAsset(manifest.assets.mask, manifest.version, 'mask')
-    && validAsset(manifest.assets.foilMap, manifest.version, 'foilMap')
+      || Object.keys(manifest.assets).sort().join('|') !== (manifest.schemaVersion === 1 ? ['mask','foilMap'] : profileAssetRoles(design.foilProfile)).sort().join('|')) return false
+  return Object.entries(manifest.assets).every(([role,asset]) => validAsset(asset,manifest.version,role))
 }
 
 function validCurrent(current, design) {
@@ -237,37 +273,26 @@ function validCurrent(current, design) {
   )
 }
 
-async function readPublishedManifest(design, { fetchImpl, origin }) {
-  const search = new URLSearchParams({
-    cardId: design.cardId,
-    language: design.language,
-    finish: design.finish,
-    foilProfile: design.foilProfile,
-  })
-  const currentResponse = await fetchImpl(
-    apiUrl(origin, `/api/holo/current?${search}`),
-    { cache: 'no-cache' },
-  )
-  const current = await readJsonResponse(currentResponse)
-  if (!validCurrent(current, design)) return null
-
-  const key = `${origin}:${design.version}`
-  if (manifests.has(key)) return manifests.get(key)
-
+async function readPublishedManifest(design, context) {
+  const { origin, cacheName = '' } = context
+  const search = new URLSearchParams({ cardId: design.cardId, language: design.language,
+    finish: design.finish, foilProfile: design.foilProfile })
+  const current = await readCachedJson(apiUrl(origin, `/api/holo/current?${search}`),
+    value => validCurrent(value, design), context)
+  if (!current) return null
+  const key = `${origin}:${design.version}:${cacheName}`
+  if (!context.requirePersistence && manifests.has(key)) return manifests.get(key)
   const request = (async () => {
-    try {
-      const response = await fetchImpl(apiUrl(origin, current.manifestUrl), { cache: IMMUTABLE_CACHE })
-      const manifest = await readJsonResponse(response)
-      if (!validManifest(manifest, design)) return null
-      return { version: design.version, manifest }
-    } catch {
-      return null
-    }
+    const manifest = await readCachedJson(apiUrl(origin, current.manifestUrl),
+      value => validManifest(value, design), context, Infinity)
+    return manifest ? { version: design.version, manifest } : null
   })()
   manifests.set(key, request)
-  const published = await request
-  if (!published) manifests.delete(key)
-  return published
+  try {
+    const published = await request
+    if (!published) manifests.delete(key)
+    return published
+  } catch (error) { manifests.delete(key); throw error }
 }
 
 async function sha256Hex(buffer) {
@@ -323,31 +348,36 @@ async function readBoundedAssetBlob(response, asset) {
   return new Blob(chunks, { type: asset.mime })
 }
 
-async function fetchAsset({ asset, origin, fetchImpl, createObjectURL }) {
+async function fetchAsset({ asset, origin, fetchImpl, createObjectURL, cache, cacheName = '', requirePersistence, signal }) {
   const url = apiUrl(origin, asset.path)
-  const key = `${url}:${asset.sha256}`
-  if (assets.has(key)) return assets.get(key)
-
+  const key = `${url}:${asset.sha256}:${cacheName}`
+  if (!requirePersistence && assets.has(key)) return assets.get(key)
   const pending = (async () => {
-    try {
-      const response = await fetchImpl(url, { cache: IMMUTABLE_CACHE })
-      if (!response?.ok) return null
-      const responseType = response.headers?.get('content-type')?.split(';', 1)[0].trim().toLowerCase()
-      if (responseType !== asset.mime) return null
-      const blob = await readBoundedAssetBlob(response, asset)
-      if (!blob) return null
-      if (blob.type && blob.type.toLowerCase() !== asset.mime) return null
-      const digest = await sha256Hex(await blob.arrayBuffer())
-      if (digest !== asset.sha256) return null
-      return createObjectURL(blob)
-    } catch {
-      return null
+    const saved = await cache.read(url)
+    for (const source of [saved, 'network']) {
+      if (!source) continue
+      try {
+        const deadline = AbortSignal.timeout(15000)
+        const response = source === 'network' ? await fetchImpl(url, { cache: IMMUTABLE_CACHE,
+          credentials: 'omit', signal: signal ? AbortSignal.any([signal, deadline]) : deadline }) : source
+        if (!response?.ok || response.headers?.get('content-type')?.split(';', 1)[0].trim().toLowerCase() !== asset.mime) continue
+        const blob = await readBoundedAssetBlob(response, asset)
+        if (!blob || await sha256Hex(await blob.arrayBuffer()) !== asset.sha256) continue
+        if (source === 'network' || requirePersistence) await cache.write(url, new Response(blob, { headers: { 'content-type': asset.mime } }))
+        return createObjectURL(blob)
+      } catch (error) {
+        signal?.throwIfAborted()
+        if (requirePersistence) throw error
+      }
     }
+    return null
   })()
   assets.set(key, pending)
-  const objectUrl = await pending
-  if (!objectUrl) assets.delete(key)
-  return objectUrl
+  try {
+    const objectUrl = await pending
+    if (!objectUrl) assets.delete(key)
+    return objectUrl
+  } catch (error) { assets.delete(key); throw error }
 }
 
 export async function getHoloEffectForCard(card, {
@@ -357,8 +387,11 @@ export async function getHoloEffectForCard(card, {
   fetchImpl = globalThis.fetch,
   createObjectURL = globalThis.URL?.createObjectURL?.bind(globalThis.URL),
   baseUrl = configuredBaseUrl(),
+  cachesImpl = globalThis.caches, cacheName, canPersist, requirePersistence = false, signal,
 } = {}) {
   const origin = normalizeHoloEffectsOrigin(baseUrl)
+  const cache = createHoloCache({ cachesImpl, cacheName, canPersist, requirePersistence })
+  const context = { fetchImpl, origin, cache, cacheName, requirePersistence, signal }
   const finish = variant === 'Holo' ? 'holo' : variant === 'Reverse Holo' ? 'reverse' : null
   const cardId = exactLargeImageProxy(card, imageUrl)
   if (
@@ -372,15 +405,20 @@ export async function getHoloEffectForCard(card, {
   ) return null
 
   try {
-    const fingerprintResponse = await fetchImpl(
-      `/api/images/card/${encodeURIComponent(cardId)}/fingerprint`,
-      { cache: 'no-cache' },
-    )
-    const fingerprint = await readJsonResponse(fingerprintResponse)
-    if (!safeFingerprint(fingerprint, card)) return null
+    const designs = await getPublishedDesigns(context)
+    if (!designs) {
+      if (requirePersistence) throw new Error('holo_catalogue_unavailable')
+      return null
+    }
+    if (!designs.some(candidate => candidate.cardId === card.tcg_card_id
+      && candidate.language === card.lang && candidate.finish === finish)) return null
+    const fingerprint = await readCachedJson(`/api/images/card/${encodeURIComponent(cardId)}/fingerprint`,
+      value => safeFingerprint(value, card), context)
+    if (!safeFingerprint(fingerprint, card)) {
+      if (requirePersistence) throw new Error('holo_fingerprint_unavailable')
+      return null
+    }
 
-    const designs = await getPublishedDesigns({ fetchImpl, origin })
-    if (!designs) return null
     const design = designs.find(candidate => (
       candidate.cardId === card.tcg_card_id
       && candidate.language === card.lang
@@ -389,14 +427,19 @@ export async function getHoloEffectForCard(card, {
     ))
     if (!design) return null
 
-    const published = await readPublishedManifest(design, { fetchImpl, origin })
-    if (!published) return null
+    const published = await readPublishedManifest(design, context)
+    if (!published) {
+      if (requirePersistence) throw new Error('holo_manifest_unavailable')
+      return null
+    }
 
-    const [maskUrl, foilMapUrl] = await Promise.all([
-      fetchAsset({ asset: published.manifest.assets.mask, origin, fetchImpl, createObjectURL }),
-      fetchAsset({ asset: published.manifest.assets.foilMap, origin, fetchImpl, createObjectURL }),
-    ])
-    if (!maskUrl || !foilMapUrl) return null
+    const roles = profileAssetRoles(design.foilProfile)
+    const urls = Object.fromEntries(await Promise.all(roles.map(async role => [role, await fetchAsset({ asset: published.manifest.assets[role], ...context, createObjectURL })])))
+    if (roles.some(role => !urls[role])) {
+      if (requirePersistence) throw new Error('holo_asset_unavailable')
+      return null
+    }
+    const maskUrl = urls.mask || null, foilMapUrl = urls.foilMap || null
     return {
       version: published.version,
       foilProfile: design.foilProfile,
@@ -404,7 +447,8 @@ export async function getHoloEffectForCard(card, {
       maskUrl,
       foilMapUrl,
     }
-  } catch {
+  } catch (error) {
+    if (requirePersistence) throw error
     return null
   }
 }
@@ -413,7 +457,7 @@ export function resetHoloEffectsCache() {
   for (const pending of assets.values()) {
     Promise.resolve(pending).then(url => {
       if (typeof url === 'string' && url.startsWith('blob:')) globalThis.URL?.revokeObjectURL?.(url)
-    })
+    }, () => {})
   }
   manifests.clear()
   assets.clear()

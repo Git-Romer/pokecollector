@@ -32,6 +32,7 @@ export function buildServiceWorker({ distDir, swSource, killSource, budgetBytes 
     if (existsSync(file)) files.set('/' + name, file)
   }
   for (const file of walk(join(distDir, 'icons'))) files.set(urlOf(file), file)
+  for (const file of walk(join(distDir, 'holo-effects', 'textures'))) files.set(urlOf(file), file)
 
   let totalBytes = 0
   const entries = [...files.keys()].sort().map(url => {

@@ -2,7 +2,7 @@ import { defineConfig } from '@playwright/test'
 
 export default defineConfig({
   testDir: './tests/visual',
-  testMatch: 'holo-geometry.spec.js',
+  testMatch: ['holo-geometry.spec.js', 'holo-offline.spec.js'],
   outputDir: './test-results/holo-geometry',
   workers: 1,
   retries: 0,

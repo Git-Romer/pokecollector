@@ -1,5 +1,7 @@
 // Explicit originals are separate from the bounded, opportunistic browsing cache.
 // Only public artwork lives here. Ownership/collection metadata stays in IndexedDB.
+import { downloadCollectionHoloEffects } from './collectionHoloDownload'
+
 export const COLLECTION_IMAGE_CACHE = 'pc-collection-originals-v1'
 export const COLLECTION_POLICY_CACHE = 'pc-offline-policy-v1'
 export const COLLECTION_POLICY_PATH = '/__pc_offline_collection_policy__'
@@ -12,7 +14,7 @@ export async function setCollectionCachePolicy(enabled, { cachesImpl = globalThi
 // Keep the installed shell, push registration and unsent-photo database intact.
 export async function clearCollectionArtwork({ cachesImpl = globalThis.caches } = {}) {
   for (const name of await cachesImpl.keys()) {
-    if (name.startsWith('pc-collection-originals-') || name.startsWith('pc-images-')) await cachesImpl.delete(name)
+    if (name.startsWith('pc-collection-originals-') || name.startsWith('pc-images-') || name.startsWith('pc-holo-')) await cachesImpl.delete(name)
   }
 }
 
@@ -21,6 +23,7 @@ export async function downloadCollection({
   cachesImpl = globalThis.caches, fetchImpl = globalThis.fetch?.bind(globalThis),
   saveMetadata, onProgress = () => {}, isCurrentUser = () => true, signal,
   timeoutMs = 20000, storage = globalThis.navigator?.storage,
+  downloadEffects = downloadCollectionHoloEffects,
 }) {
   if (!manifest || manifest.version !== 1 || manifest.user_id !== userId
     || !Array.isArray(manifest.items) || !Array.isArray(manifest.image_urls)) {
@@ -103,6 +106,10 @@ export async function downloadCollection({
     completed += 1
     onProgress(state(false))
   }
+  await downloadEffects(manifest.items, { cachesImpl, fetchImpl, signal, isCurrentUser, storage,
+    onProgress: effects => onProgress({ ...state(false), effects }),
+  })
+  checkActive()
   const result = state(true)
   onProgress(result)
   return result

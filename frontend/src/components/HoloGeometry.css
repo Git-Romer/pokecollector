@@ -1,5 +1,5 @@
-/* One coordinate system for the validated 600 × 825 scan and mask.
-   Keep foil texture movement in the profile CSS; never crop the registration mask. */
+/* Layout only. Mask coverage, texture registration, clipping and blending
+   belong to the pinned upstream profiles and are not overridden here. */
 :root { --pc-holo-aspect: 600 / 825; }
 
 .pc-holo-card[data-holo-artwork] {
@@ -15,21 +15,8 @@
   height: 100%;
   object-fit: contain;
 }
-.pc-holo-card[data-holo-artwork].masked .pc-holo-card__shine,
-.pc-holo-card[data-holo-artwork].masked .pc-holo-card__shine::before,
-.pc-holo-card[data-holo-artwork].masked .pc-holo-card__shine::after,
-.pc-holo-card[data-holo-artwork].masked .pc-holo-card__glare,
-.pc-holo-card[data-holo-artwork].masked .pc-holo-card__glare::before,
-.pc-holo-card[data-holo-artwork].masked .pc-holo-card__glare::after {
-  -webkit-mask-size: 100% 100%;
-  mask-size: 100% 100%;
-  -webkit-mask-position: center;
-  mask-position: center;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-}
 
-/* First-party website wrappers consume the same exported geometry stylesheet. */
+/* First-party website wrappers consume the same layout stylesheet. */
 .collection-holo-surface,
 .approved-card-surface,
 .preview-stage .card {

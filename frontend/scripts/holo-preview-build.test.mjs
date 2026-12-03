@@ -16,7 +16,11 @@ test('preview export includes the shared geometry and hashes every layout input'
     assert.equal(result.status, 0, result.stderr)
     const original = await fs.readFile(path.join(root, 'src/components/HoloGeometry.css'))
     assert.deepEqual(await fs.readFile(path.join(output, 'collection-geometry.css')), original)
+    await assert.rejects(fs.access(path.join(output, 'collection-foil.css')))
+    assert.deepEqual(await fs.readFile(path.join(output, 'profile-inputs.js')), await fs.readFile(path.join(root, 'src/utils/holoProfileInputs.js')))
+    assert.match(await fs.readFile(path.join(output, 'profile-inputs.global.js'),'utf8'), /globalThis.HoloProfileInputs/)
     const provenance = JSON.parse(await fs.readFile(path.join(output, 'provenance.json'), 'utf8'))
+    assert.equal(provenance.sources['src/components/HoloUploadedFoil.css'], undefined)
     for (const input of ['src/components/HoloGeometry.css', 'src/holo-preview.css']) {
       const bytes = await fs.readFile(path.join(root, input))
       assert.equal(provenance.sources[input], crypto.createHash('sha256').update(bytes).digest('hex'))
