@@ -119,3 +119,22 @@ describe('complete collection downloads', () => {
     expect(options.saveMetadata).toHaveBeenCalledWith(options.manifest.items)
   })
 })
+
+
+it('pins Holo dependencies before declaring the collection download complete', async () => {
+  const { options } = fixture(1)
+  const progress = []
+  const downloadEffects = vi.fn(async () => { throw new Error('holo_storage_full') })
+  await expect(downloadCollection({ ...options, downloadEffects, onProgress: state => progress.push(state) })).rejects.toThrow('holo_storage_full')
+  expect(downloadEffects).toHaveBeenCalledWith(options.manifest.items, expect.objectContaining({ cachesImpl: options.cachesImpl, fetchImpl: options.fetchImpl }))
+  expect(progress.some(state => state.complete)).toBe(false)
+})
+
+
+it('removes both Holo caches with downloaded artwork while retaining shell and unsent scans', async () => {
+  const { clearCollectionArtwork } = await import('./collectionDownload')
+  const names = ['pc-holo-browse-v1', 'pc-holo-collection-v1', 'pc-collection-originals-v1', 'pc-images-v1', 'pc-precache-build', 'pc-shell-build', 'unrelated']
+  const remove = vi.fn(async () => true)
+  await clearCollectionArtwork({ cachesImpl: { keys: async () => names, delete: remove } })
+  expect(remove.mock.calls.map(([name]) => name).sort()).toEqual(names.slice(0, 4).sort())
+})

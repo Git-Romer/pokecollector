@@ -61,7 +61,7 @@ describe('Holo renderer integration', () => {
   it('layers the published mask and foil map only on an opted-in Holo official large proxy image', () => {
     const markup = renderFrame()
 
-    expect(queryState.useQuery).toHaveBeenCalledWith(expect.objectContaining({ enabled: true }), expect.any(Object))
+    expect(queryState.useQuery).toHaveBeenCalledWith(expect.objectContaining({ enabled: true, networkMode: 'offlineFirst' }), expect.any(Object))
     expect(markup).toContain('holo-effect-layer')
     expect(markup).toContain('pc-holo-card__shine')
     expect(markup).toContain('pc-holo-card__glare')

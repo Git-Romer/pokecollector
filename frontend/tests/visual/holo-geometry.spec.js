@@ -9,7 +9,7 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8').replace(/@im
 const upstream = read('src/vendor/pokemon-cards-css/scoped.css')
 const css = [
   'src/vendor/pokemon-cards-css/scoped.css', 'src/components/card-system/styles.css',
-  'src/components/HoloGeometry.css', 'src/components/HoloEffectOverlay.css', 'src/holo-preview.css',
+  'src/components/HoloGeometry.css', 'src/components/HoloEffectOverlay.css', 'src/holo-preview.css', 'src/components/HoloCoverage.css',
 ].map(read).join('\n')
 const scan = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="825"><path fill="white" d="M0 0h600v825H0z"/><path fill="red" d="M0 0h40v40H0zM560 785h40v40h-40z"/></svg>')
 const art = cls => {
@@ -154,3 +154,32 @@ if (website) {
     boxes.edges.forEach(error => expect(error).toBeLessThanOrEqual(0.05))
   })
 }
+
+
+test('all native profiles use masks without fixed artwork windows and keep rounded effect corners', async ({ page }) => {
+  const literal = read('src/utils/holoMotion.js').match(/const profiles = (\{[\s\S]*?\n\})/)[1]
+  const profiles = vm.runInNewContext(`(${literal})`)
+  await page.setContent(`<style>${css}</style><main style="width:316px">${surfaces.grid}</main>`)
+  const results = await page.evaluate(({ profiles, scan }) => {
+    const art = document.querySelector('[data-holo-artwork]'), output = []
+    const variables = ['--clip', '--clip-stage', '--clip-trainer', '--clip-invert', '--clip-stage-invert', '--clip-trainer-invert', '--clip-borders']
+    for (const [profile, rarity] of Object.entries(profiles)) for (const subtype of ['basic', 'stage1', 'supporter']) for (const mask of [true, false]) {
+      art.dataset.rarity = rarity; art.dataset.subtypes = subtype
+      art.dataset.supertype = subtype === 'supporter' ? 'trainer' : 'pokémon'
+      art.dataset.trainerGallery = String(profile.startsWith('trainer-gallery'))
+      art.style.setProperty('--mask', mask ? `url("${scan}")` : 'none')
+      const style = getComputedStyle(art)
+      output.push({ profile, subtype, mask, clips: variables.map(key => style.getPropertyValue(key).trim()),
+        corners: [...art.querySelectorAll('.pc-holo-card__shine,.pc-holo-card__glare')].map(e => getComputedStyle(e).clipPath),
+        pseudo: [...art.querySelectorAll('.pc-holo-card__shine,.pc-holo-card__glare')].flatMap(e => ['::before','::after'].map(p => getComputedStyle(e,p).clipPath)),
+      })
+    }
+    return output
+  }, { profiles, scan })
+  expect(results).toHaveLength(Object.keys(profiles).length * 6)
+  for (const result of results) {
+    expect(result.clips, JSON.stringify(result)).toEqual(Array(7).fill('none'))
+    expect(result.pseudo.every(clip => clip === 'none'), JSON.stringify(result)).toBe(true)
+    expect(result.corners.every(clip => clip.startsWith('inset(0px round')), JSON.stringify(result)).toBe(true)
+  }
+})

@@ -50,7 +50,9 @@ export default function CollectionDownload() {
     <p className="text-sm text-text-muted">{t('offlineCollection.automaticDescription')}</p>
     <p role="status" aria-live="polite" className="text-sm text-text-muted">
       {state.phase === 'downloading' && state.total !== undefined
-        ? t('offlineCollection.progress').replace('{count}', state.completed).replace('{total}', state.total)
+        ? state.effects
+          ? t('offlineCollection.holoProgress').replace('{count}', state.effects.completed).replace('{total}', state.effects.total)
+          : t('offlineCollection.progress').replace('{count}', state.completed).replace('{total}', state.total)
         : t(`offlineCollection.${statusKey}`)}
     </p>
     {state.missingArtwork > 0 && <p className="text-xs text-text-muted">{t('offlineCollection.missing').replace('{count}', state.missingArtwork)}</p>}

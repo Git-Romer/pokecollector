@@ -103,3 +103,19 @@ test('fails when a placeholder is missing or duplicated or another token remains
     rmSync(scratch, { recursive: true, force: true })
   }
 })
+
+
+test('precache includes every shared Holo texture but not copied vendor source files', () => {
+  const dir = fixture()
+  try {
+    mkdirSync(join(dir, 'holo-effects/textures'), { recursive: true })
+    mkdirSync(join(dir, 'holo-effects/source'), { recursive: true })
+    writeFileSync(join(dir, 'holo-effects/textures/glitter.png'), 'texture')
+    writeFileSync(join(dir, 'holo-effects/source/manifest.json'), '{}')
+    const { entries, buildId } = buildServiceWorker({ distDir: dir, swSource, killSource })
+    assert.ok(entries.some(entry => entry.url === '/holo-effects/textures/glitter.png'))
+    assert.ok(!entries.some(entry => entry.url.includes('/source/')))
+    writeFileSync(join(dir, 'holo-effects/textures/glitter.png'), 'changed texture')
+    assert.notEqual(buildServiceWorker({ distDir: dir, swSource, killSource }).buildId, buildId)
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+})

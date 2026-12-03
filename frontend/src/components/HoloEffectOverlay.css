@@ -1,4 +1,5 @@
 @import './HoloGeometry.css';
+@import './HoloCoverage.css';
 
 /* Layout adapter only: effect-profile math comes from the pinned upstream CSS. */
 .holo-effect-layer { display: contents; pointer-events: none; }

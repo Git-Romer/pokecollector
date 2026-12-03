@@ -1,0 +1,16 @@
+/* Accepted coverage policy: native masks and shaders, never fixed artwork windows.
+   No mask means whole-card coverage. Only the physical card outline is clipped. */
+.pc-holo-card {
+  --clip: none !important;
+  --clip-stage: none !important;
+  --clip-trainer: none !important;
+  --clip-invert: none !important;
+  --clip-stage-invert: none !important;
+  --clip-trainer-invert: none !important;
+  --clip-borders: none !important;
+}
+.pc-holo-card[data-holo-artwork] .pc-holo-card__shine,
+.pc-holo-card[data-holo-artwork] .pc-holo-card__glare {
+  border-radius: var(--card-radius);
+  clip-path: inset(0 round var(--card-radius)) !important;
+}
