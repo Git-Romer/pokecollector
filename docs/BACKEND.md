@@ -267,7 +267,7 @@ responses.
 
 | Method | Path | Notes |
 |--------|------|-------|
-| GET | `/api/dashboard/` | Dashboard summary |
+| GET | `/api/dashboard/` | Dashboard summary; `top_cards` ranks by the selected per-card price, not quantity-weighted holdings value |
 | GET | `/api/analytics/duplicates` | Duplicate cards |
 | GET | `/api/analytics/top-movers` | Price movers |
 | GET | `/api/analytics/rarity-stats` | Rarity distribution |
@@ -281,6 +281,11 @@ responses.
 | GET | `/api/github/contributors` | Public GitHub contributors feed |
 | GET | `/api/community/supporters` | Fresh, strictly validated public supporter registry projection; returns `503` with `Cache-Control: no-store` on any upstream or validation failure |
 | GET | `/api/github/rescue-donations` | Rescue donation total from `RESCUE_DONATIONS.csv` |
+
+Dashboard `top_cards[].display_price` is the price of one copy using the requested
+`price_field` and owned variant. `quantity` and the existing `total_value` (unit
+price multiplied by quantity) remain available to API clients. Portfolio totals
+continue to include all owned copies; only the top-card ranking uses unit prices.
 
 `/api/analytics/species-duplicates` counts distinct language-specific cards,
 not separate condition/variant collection entries: their quantities and values

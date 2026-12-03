@@ -431,6 +431,12 @@ See [`CARD_SYSTEM.md`](CARD_SYSTEM.md) for usage, design tokens, review guidance
 
 `CardItem.jsx`, `UnifiedCard.jsx`, and the low-level state components remain implementation details of this public system and should not be imported by feature pages.
 
+The shared catalogue card dialog's Add to collection quantity can remain blank
+while editing. Submission stays disabled until it is an integer from 1 to 999,
+matching `/api/collection/`; the request still sends a numeric quantity. Home and
+Dashboard show `top_cards[].display_price` for each most-valuable card, keeping
+quantity badges and quantity-based portfolio totals separate.
+
 `ImageZoomOverlay.jsx` provides the shared click/touch artwork inspection used
 outside scanner comparison. It supports zoom, pan, keyboard close, and preserves
 the normal Card Display click contract. Printing-detail badges and the unified
