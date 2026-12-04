@@ -87,6 +87,14 @@ PR update and branch push, without file-path exclusions. See
 [version automation](docs/VERSIONING.md) for the workflow, permissions and
 maintainer activation steps.
 
+## Release notes in pull requests
+
+Every PR needs a `## Release notes` section in its description, with short English bullet points describing what changes for users. This includes translations, dependencies, docs and internal maintenance. If there is no visible change, say so.
+
+Keep the notes current as later commits change the implementation. Before merging, a maintainer compares them with the complete final diff and adds a review stamp tied to both the PR head and the note content. Further commits or note edits make that stamp stale. Drafts can defer this final stamp, but not the notes themselves.
+
+The [release-note guide](docs/UPDATES.md) includes the format, the stamp command and the GitHub release workflow. The published GitHub release is also the app's source for update highlights and version history.
+
 ## Translations
 
 Partial translations are welcome through [Weblate](https://pokecollector.romerg.de/translations/projects/pokecollector/frontend/) or a GitHub pull request. In Weblate, sign in, choose your language, translate and save; the service sends batched updates to a PR for review. Keep placeholders such as `{count}` unchanged. For direct file edits, use the JSON in `frontend/src/i18n/locales/`, run `npm run check:translations` from `frontend/`, and update the application version. The [translation guide](docs/TRANSLATING.md) explains timing, English fallback and contributor credit.

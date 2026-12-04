@@ -1,4 +1,13 @@
 {
+  "releaseNotes": {
+    "technicalChangelog": "Technical changelog and credits",
+    "title": "What’s new",
+    "intro": "This version is now loaded. Here are the highlights.",
+    "fullNotes": "Full release notes",
+    "gotIt": "Got it",
+    "historyTitle": "Version history",
+    "historyIntro": "Browse the changes in this and earlier versions."
+  },
   "bulkRemoval": {
     "select": "Select cards",
     "actions": "Selection actions",

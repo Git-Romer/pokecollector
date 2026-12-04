@@ -28,7 +28,7 @@ export default function UpdateBanner() {
   const handleUpdate = () => {
     const result = applyUpdate(registration)
     updateStore.setBlocked(result.blocked)
-    if (!result.blocked) setUpdating(true)
+    if (result.applied) setUpdating(true)
   }
 
   if (updating) {
@@ -56,11 +56,11 @@ export default function UpdateBanner() {
     <div
       role="status"
       data-testid="update-banner"
-      className="fixed inset-x-0 top-0 z-[60] flex justify-center px-4"
+      className="pointer-events-none fixed inset-x-0 top-0 z-[60] flex justify-center px-4"
       style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 0.75rem)' }}
     >
       <div
-        className="flex w-full max-w-md items-center gap-3 rounded-xl border border-border px-4 py-3 shadow-xl"
+        className="pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-xl border border-border px-4 py-3 shadow-xl"
         style={{ backgroundColor: 'var(--color-card)' }}
       >
         <div className="min-w-0 flex-1 text-sm text-text-primary">

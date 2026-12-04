@@ -95,8 +95,8 @@ class SetOverviewSettingsTests(unittest.TestCase):
         self.assertEqual(_get_user_settings(self.db, self.other_user.id)["offline_collection_enabled"], "false")
         self.assertEqual(self.db.query(Setting).filter(Setting.key == "offline_collection_enabled").count(), 0)
 
-    def test_holo_rendering_preference_is_per_user_and_defaults_off(self):
-        self.assertEqual(_get_user_settings(self.db, self.user.id)["holo_effects_enabled"], "false")
+    def test_holo_rendering_preference_is_per_user_and_defaults_on(self):
+        self.assertEqual(_get_user_settings(self.db, self.user.id)["holo_effects_enabled"], "true")
 
         update_settings(
             {"holo_effects_enabled": "true"},
@@ -105,9 +105,19 @@ class SetOverviewSettingsTests(unittest.TestCase):
         )
 
         self.assertEqual(_get_user_settings(self.db, self.user.id)["holo_effects_enabled"], "true")
-        self.assertEqual(_get_user_settings(self.db, self.other_user.id)["holo_effects_enabled"], "false")
+        self.assertEqual(_get_user_settings(self.db, self.other_user.id)["holo_effects_enabled"], "true")
         self.assertEqual(self.db.query(Setting).filter(Setting.key == "holo_effects_enabled").count(), 0)
         self.assertEqual(self.db.query(UserSetting).filter(UserSetting.key == "holo_effects_enabled").count(), 1)
+
+    def test_release_note_acknowledgement_is_per_user(self):
+        update_settings({"release_notes_seen_version": "1.64.0"}, db=self.db, current_user=self.user)
+        self.assertEqual(_get_user_settings(self.db, self.user.id)["release_notes_seen_version"], "1.64.0")
+        self.assertNotIn("release_notes_seen_version", _get_user_settings(self.db, self.other_user.id))
+
+    def test_explicit_holo_opt_out_is_preserved(self):
+        update_settings({"holo_effects_enabled": "false"}, db=self.db, current_user=self.user)
+        self.assertEqual(_get_user_settings(self.db, self.user.id)["holo_effects_enabled"], "false")
+        self.assertEqual(_get_user_settings(self.db, self.other_user.id)["holo_effects_enabled"], "true")
 
     def test_set_overview_settings_are_per_user(self):
         update_settings({

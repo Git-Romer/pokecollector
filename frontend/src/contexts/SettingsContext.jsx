@@ -44,7 +44,7 @@ const DEFAULT_SETTINGS = {
   debug_mode: 'false',
   public_profiles_enabled: 'false',
   prefer_own_card_photos: 'false',
-  holo_effects_enabled: 'false',
+  holo_effects_enabled: 'true',
   offline_collection_enabled: 'false',
 }
 
