@@ -7,12 +7,12 @@ import { resolve } from 'node:path'
 function withoutComments(body) {
   const output = []
   let inside = false
-  for (const token of String(body ?? '').replace(/\r\n/g, '\n').split(/(<!--|-->)/)) {
+  for (const token of String(body ?? '').replace(/\r\n/g, '\n').split(/(<!--|--!?>)/)) {
     if (token === '<!--') {
       if (inside) throw new Error('Nested HTML comments are not allowed')
       inside = true
       output.push('\n')
-    } else if (token === '-->') {
+    } else if (token === '-->' || token === '--!>') {
       if (!inside) throw new Error('Unexpected HTML comment closing delimiter')
       inside = false
     } else if (!inside) output.push(token)

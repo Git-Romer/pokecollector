@@ -25,7 +25,9 @@ test('rejects nested or unterminated comments instead of constructing new markup
   for (const comment of ['<!-- outer <!-- inner --> tail -->', '<!-- unfinished']) {
     assert.throws(() => parseNotes(notes.replace('older tab.', `older tab. ${comment}`)), /comment/i)
   }
-  assert.equal(parseNotes('<!-- ordinary template guidance -->\n' + notes).en[0], 'Fix updating from an older tab.')
+  for (const ending of ['-->', '--!>']) {
+    assert.equal(parseNotes(`<!-- ordinary template guidance ${ending}\n` + notes).en[0], 'Fix updating from an older tab.')
+  }
 })
 test('final review becomes stale when the head or release notes change', () => {
   const pr = reviewed(notes)
