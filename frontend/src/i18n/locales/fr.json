@@ -136,7 +136,7 @@
     "retry": "Réessayer",
     "dialog": "Dialogue",
     "copy": "Copier",
-    "more": "Charger plus"
+    "more": "Plus"
   },
   "auth": {
     "login": "Connexion",
@@ -1264,7 +1264,7 @@
     "limit": "Sélectionnez jusqu'à 500 entrées à la fois. Affinez le filtre pour afficher moins d'entrées.",
     "changed": "La sélection a changé lors de la confirmation. Veuillez vérifier les entrées et confirmer à nouveau.",
     "failed": "La suppression n'a pas pu être confirmée. Veuillez actualiser la page avant de réessayer.",
-    "cancelUnlink": "Annuler le lien"
+    "cancelUnlink": "Annuler la dissociation"
   },
   "cardmarket": {
     "buy": "Achetez sur Cardmarket",
