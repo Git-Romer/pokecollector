@@ -1,5 +1,6 @@
 import { Outlet, useLocation } from 'react-router-dom'
 import AppNav from './AppNav'
+import { ReleaseNotesProvider } from '../contexts/ReleaseNotesContext'
 import OfflineUnavailable from './OfflineUnavailable'
 import InstallHint from './pwa/InstallHint'
 import OfflineBanner from './sync/OfflineBanner'
@@ -16,6 +17,7 @@ export default function Layout() {
   useReleaseManualHistoryScrollRestoration()
 
   return (
+    <ReleaseNotesProvider>
     <div className="min-h-dvh flex flex-col bg-bg overflow-x-hidden">
       <OfflineBanner />
       {!isHome && <AppNav />}
@@ -29,5 +31,6 @@ export default function Layout() {
         {isHome && <InstallHint />}
       </main>
     </div>
+    </ReleaseNotesProvider>
   )
 }

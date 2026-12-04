@@ -83,7 +83,15 @@ export function stripResetParam(href) {
 export function applyUpdate(registration) {
   if (isUpdateBlocked()) return { applied: false, blocked: true }
   const waiting = registration?.waiting
-  if (!waiting) return { applied: false, blocked: false }
+  if (!waiting) {
+    // Another tab may already have activated it. Do not wait for an event
+    // that can no longer fire; refresh this old document after checking guards.
+    if (!reloadScheduled) {
+      reloadScheduled = true
+      window.location.reload()
+    }
+    return { applied: false, blocked: false }
+  }
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (reloadScheduled) return
     reloadScheduled = true

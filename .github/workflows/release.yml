@@ -24,6 +24,7 @@ jobs:
       tag: ${{ steps.version.outputs.tag }}
       complete: ${{ steps.release_state.outputs.complete }}
       release_exists: ${{ steps.release_state.outputs.release_exists }}
+      release_is_draft: ${{ steps.release_state.outputs.release_is_draft }}
       current: ${{ steps.current_version.outputs.current }}
     steps:
       - name: Checkout repository
@@ -78,6 +79,7 @@ jobs:
           RELEASE_TAG: ${{ steps.version.outputs.tag }}
         run: |
           release_exists=false
+          is_draft=false
           complete=false
 
           if gh release view "${RELEASE_TAG}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
@@ -110,6 +112,7 @@ jobs:
           fi
 
           echo "release_exists=${release_exists}" >> "$GITHUB_OUTPUT"
+          echo "release_is_draft=${is_draft}" >> "$GITHUB_OUTPUT"
           echo "complete=${complete}" >> "$GITHUB_OUTPUT"
 
   ensure-release:
@@ -118,7 +121,25 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      pull-requests: read
     steps:
+      - name: Prepare reviewed release description
+        if: needs.prepare.outputs.release_exists != 'true' || needs.prepare.outputs.release_is_draft == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_SHA: ${{ github.sha }}
+          RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git init .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' fetch --no-tags origin "$RELEASE_SHA"
+          git checkout --detach "$RELEASE_SHA"
+          gh api "repos/${GITHUB_REPOSITORY}/commits/${RELEASE_SHA}/pulls" > "$RUNNER_TEMP/release-prs.json"
+          jq --arg sha "$RELEASE_SHA" '[.[] | select(.merged_at != null and .merge_commit_sha == $sha and .base.ref == "main")] | if length == 1 then .[0] else error("Expected one merged release PR") end' "$RUNNER_TEMP/release-prs.json" > "$RUNNER_TEMP/release-pr.json"
+          gh api --method POST "repos/${GITHUB_REPOSITORY}/releases/generate-notes" -f tag_name="$RELEASE_TAG" -f target_commitish="$RELEASE_SHA" --jq '.body' > "$RUNNER_TEMP/generated-notes.md"
+          node scripts/release-notes.mjs build "$RUNNER_TEMP/release-pr.json" "$RUNNER_TEMP/generated-notes.md" "$RUNNER_TEMP/release-body.md"
       - name: Create recoverable draft release
         if: needs.prepare.outputs.release_exists != 'true'
         env:
@@ -129,7 +150,14 @@ jobs:
             --draft \
             --title "${{ needs.prepare.outputs.tag }}" \
             --target "${{ github.sha }}" \
-            --generate-notes
+            --notes-file "$RUNNER_TEMP/release-body.md"
+
+      - name: Refresh reviewed notes when recovering a draft
+        if: needs.prepare.outputs.release_exists == 'true' && needs.prepare.outputs.release_is_draft == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
+        run: gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --notes-file "$RUNNER_TEMP/release-body.md"
 
   publish-images:
     needs:

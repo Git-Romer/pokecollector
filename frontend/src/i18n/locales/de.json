@@ -1,4 +1,13 @@
 {
+  "releaseNotes": {
+    "technicalChangelog": "Technische Änderungen und Mitwirkende",
+    "title": "Was ist neu?",
+    "intro": "Diese Version ist jetzt geladen. Hier sind die wichtigsten Änderungen.",
+    "fullNotes": "Alle Versionshinweise",
+    "gotIt": "Verstanden",
+    "historyTitle": "Versionsverlauf",
+    "historyIntro": "Hier findest du die Änderungen dieser und früherer Versionen."
+  },
   "bulkRemoval": {
     "select": "Karten auswählen",
     "actions": "Auswahlaktionen",

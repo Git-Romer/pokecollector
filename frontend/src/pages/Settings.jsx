@@ -14,6 +14,7 @@ import api from '../api/client'
 import { useAuth } from '../contexts/AuthContext'
 import { useTheme } from '../hooks/useTheme'
 import { useSettings } from '../contexts/SettingsContext'
+import { useReleaseNotes } from '../contexts/ReleaseNotesContext'
 import { useConfirmDialog } from '../contexts/ConfirmDialogContext'
 import Modal from '../components/ui/Modal'
 import AvatarPicker from '../components/AvatarPicker'
@@ -257,6 +258,7 @@ function SupportersSection({ t }) {
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
 export default function Settings() {
+  const { openReleaseNotes, available: releaseNotesAvailable } = useReleaseNotes()
   const fileInputRef = useRef(null)
   const [restoring, setRestoring] = useState(false)
   const [showAvatarPicker, setShowAvatarPicker] = useState(false)
@@ -1261,10 +1263,11 @@ export default function Settings() {
             <SectionHeader title={t('settings.sectionAbout')} />
             <SettingsCard>
               <SettingsRow label={t('settings.app')} description="Pokemon TCG Collection">
-                <span className="text-xs font-bold text-text-muted px-2 py-1 rounded-lg"
-                  style={{ background: 'rgba(255,255,255,0.05)' }}>
+                <button type="button" onClick={openReleaseNotes} disabled={!releaseNotesAvailable}
+                  title={t('releaseNotes.historyTitle')}
+                  className="text-xs font-semibold text-brand-red hover:opacity-80 transition-opacity disabled:cursor-default focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-red">
                   v{__APP_VERSION__}
-                </span>
+                </button>
               </SettingsRow>
               <SettingsRow label={t('settings.dataSource')} description={t('settings.dataSourceDesc')}>
                 <a
