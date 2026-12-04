@@ -21,6 +21,7 @@ export async function collectionFixture(page, { holo = false, readySelector = '.
   }))
   await page.route('**/api/**', route => {
     const path = new URL(route.request().url()).pathname
+    if (!path.startsWith('/api/')) return route.continue()
     if (path.endsWith('/fingerprint')) return route.fulfill({ json: { tcgCardId: path.split('/').at(-2).replace('_en', ''), language: 'en', sha256: 'a'.repeat(64) } })
     if (path.startsWith('/api/images/')) return artworkRoute ? artworkRoute(route) : route.fulfill({ body: cardArtwork, contentType: 'image/jpeg' })
     const responses = {

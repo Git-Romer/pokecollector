@@ -2,6 +2,25 @@ import { afterEach, expect, it, vi } from 'vitest'
 
 afterEach(() => { vi.unstubAllGlobals(); vi.resetModules() })
 
+it('reloads a stale update prompt instead of waiting for a worker that is gone', async () => {
+  const reload = vi.fn()
+  vi.stubGlobal('navigator', { serviceWorker: new EventTarget() })
+  vi.stubGlobal('window', { location: { reload } })
+  const { applyUpdate } = await import('./register.js')
+  expect(applyUpdate({ waiting: null })).toEqual({ applied: false, blocked: false })
+  expect(reload).toHaveBeenCalledTimes(1)
+})
+
+it('keeps unsaved work protected even when the update prompt is stale', async () => {
+  const reload = vi.fn()
+  vi.stubGlobal('window', { location: { reload } })
+  const { applyUpdate, addUpdateGuard } = await import('./register.js')
+  const remove = addUpdateGuard(() => true)
+  expect(applyUpdate({ waiting: null })).toEqual({ applied: false, blocked: true })
+  expect(reload).not.toHaveBeenCalled()
+  remove()
+})
+
 it('reloads once for each document activation despite a previous session reload marker', async () => {
   const serviceWorker = new EventTarget()
   const reload = vi.fn()

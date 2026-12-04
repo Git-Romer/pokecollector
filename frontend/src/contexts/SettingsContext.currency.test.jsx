@@ -35,8 +35,19 @@ describe('SettingsContext selected-currency fallback', () => {
     expect(markup).not.toContain('USD')
     expect(markup).not.toContain('€')
     expect(markup).not.toContain('$')
-    expect(markup).toContain('holo:false')
+    expect(markup).toContain('holo:true')
     expect(markup).toContain('offline:false')
     vi.unstubAllGlobals()
   })
+  it('preserves a saved explicit Holo opt-out in the per-user offline cache', () => {
+    vi.stubGlobal('localStorage', {
+      getItem: key => key === 'pc.settings.cache' ? JSON.stringify({
+        v: 1, users: { '17': { settings: { holo_effects_enabled: 'false' } } },
+      }) : null,
+    })
+    const markup = renderToStaticMarkup(createElement(SettingsProvider, null, createElement(CurrencyProbe)))
+    expect(markup).toContain('holo:false')
+    vi.unstubAllGlobals()
+  })
+
 })

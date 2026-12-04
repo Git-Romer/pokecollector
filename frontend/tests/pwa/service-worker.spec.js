@@ -1,26 +1,18 @@
-import { copyFileSync, appendFileSync, readdirSync } from 'node:fs'
+import { copyFileSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, test } from '@playwright/test'
 
 const dist = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', 'dist')
-const admin = { id: 1, username: 'admin', role: 'admin', avatar_id: null, must_change_password: false }
-
-async function mockApi(page) {
-  await page.route(url => url.pathname.startsWith('/api/'), route => {
-    const path = new URL(route.request().url()).pathname
-    if (path === '/api/auth/mode') return route.fulfill({ json: { multi_user: false, locked: false } })
-    if (path === '/api/auth/me') return route.fulfill({ json: admin })
-    if (path === '/api/settings/') return route.fulfill({ json: { language: 'en', currency: 'EUR' } })
-    if (path === '/api/settings/exchange-rate') return route.fulfill({ json: { rate: 1 } })
-    if (path === '/api/dashboard/') return route.fulfill({ json: { recent_additions: [], top_cards: [] } })
-    if (path === '/api/analytics/investment-tracker') return route.fulfill({ json: [] })
-    if (path === '/api/cards/recognize/jobs') return route.fulfill({ json: { jobs: [] } })
-    if (path === '/api/sync/status') return route.fulfill({ json: { is_running: false, is_price_sync_running: false } })
-    return route.fulfill({ json: {} })
-  })
+function publishUpdate(marker) {
+  const path = resolve(dist, 'sw.js')
+  const source = readFileSync(path, 'utf8')
+  const buildId = createHash('sha256').update(source + marker).digest('hex').slice(0, 12)
+  // Every real build changes BUILD_ID when the worker or any precached asset changes.
+  if (!/^const BUILD_ID = /m.test(source)) throw new Error('Built worker has no BUILD_ID')
+  writeFileSync(path, source.replace(/const BUILD_ID = [^\n]+/, `const BUILD_ID = "${buildId}"`) + `\n// ${marker}\n`)
 }
-
 // The harness serves the real dist/ directory, so tests that swap dist/sw.js restore it afterwards.
 test.afterEach(() => {
   copyFileSync(resolve(dist, 'sw.real.js'), resolve(dist, 'sw.js'))
@@ -43,13 +35,22 @@ async function waitForCleanState(page) {
 
 // First load registers; after a reload the worker controls the page.
 async function loadControlled(page) {
-  await mockApi(page)
+  // Registration is intentionally deferred until idle. An existing registration
+  // alone does not mean this document has attached its update listeners yet.
+  await page.addInitScript(() => {
+    const register = navigator.serviceWorker.register.bind(navigator.serviceWorker)
+    navigator.serviceWorker.register = (...args) => register(...args).then(registration => {
+      window.__pcRegistrationReady = true
+      return registration
+    })
+  })
   await page.goto('/')
   await expect(page.getByText('Hello,')).toBeVisible()
   await waitForRegistration(page)
   await page.reload()
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller))
   await expect(page.getByText('Hello,')).toBeVisible()
+  await page.waitForFunction(() => window.__pcRegistrationReady === true)
 }
 
 test('registers on first load, controls after reload and precaches every asset but no HTML', async ({ page }) => {
@@ -93,11 +94,14 @@ test('page API requests are not served by the service worker', async ({ page }) 
 test('shows the update banner and activates two consecutive workers after one reload each', async ({ page }) => {
   test.setTimeout(60000)
   await loadControlled(page)
+  let reloads = 0
+  page.on('framenavigated', frame => { if (frame === page.mainFrame()) reloads++ })
   for (const update of [1, 2]) {
-    appendFileSync(resolve(dist, 'sw.js'), `\n// byte-different update ${update}\n`)
+    publishUpdate(`byte-different update ${update}`)
     await page.evaluate(async () => {
       await (await navigator.serviceWorker.getRegistration()).update()
     })
+    await expect.poll(() => page.evaluate(async () => Boolean((await navigator.serviceWorker.getRegistration()).waiting)), { timeout: 15000 }).toBe(true)
     const banner = page.getByTestId('update-banner')
     await expect(banner).toBeVisible()
     await expect(banner).toContainText('A new version is available.')
@@ -106,18 +110,61 @@ test('shows the update banner and activates two consecutive workers after one re
     await banner.getByRole('button', { name: 'Update' }).click()
     await page.waitForFunction(() => window.__beforeUpdate === undefined)
     await expect(page.getByText('Hello,')).toBeVisible()
+    await page.waitForFunction(() => window.__pcRegistrationReady === true)
     await expect(page.getByTestId('update-banner')).toHaveCount(0)
     const state = await page.evaluate(async () => {
       const registration = await navigator.serviceWorker.getRegistration()
       return { waiting: Boolean(registration.waiting), controlled: Boolean(navigator.serviceWorker.controller) }
     })
     expect(state).toEqual({ waiting: false, controlled: true })
+    expect(reloads).toBe(update)
   }
+})
+
+test('a stale update prompt reloads after another tab already activated the worker', async ({ page, context }) => {
+  test.setTimeout(60000)
+  await loadControlled(page)
+  const other = await context.newPage()
+  await loadControlled(other)
+  publishUpdate('stale-prompt multi-tab update')
+  await page.evaluate(async () => (await navigator.serviceWorker.getRegistration()).update())
+  // update() starts the job; installation must finish precaching before a prompt is valid.
+  await expect.poll(() => page.evaluate(async () => Boolean((await navigator.serviceWorker.getRegistration()).waiting)), { timeout: 15000 }).toBe(true)
+  await expect(page.getByTestId('update-banner')).toBeVisible()
+  await expect(other.getByTestId('update-banner')).toBeVisible()
+  await other.evaluate(() => { window.__beforeUpdate = true })
+  await other.getByTestId('update-banner').getByRole('button', { name: 'Update' }).click()
+  await other.waitForFunction(() => window.__beforeUpdate === undefined)
+  await expect.poll(() => page.evaluate(async () => Boolean((await navigator.serviceWorker.getRegistration()).waiting))).toBe(false)
+  await expect(page.getByTestId('update-banner')).toBeVisible()
+  // Even a stale prompt must not discard staged scanner photos.
+  await page.getByRole('button', { name: 'Card Search', exact: true }).click()
+  await page.getByTitle('Scan card', { exact: true }).click()
+  await page.locator('input[multiple]').setInputFiles({ name: 'guard-card.jpg', mimeType: 'image/jpeg', buffer: readFileSync(resolve(dist, 'cardback.jpg')) })
+  await expect(page.getByText('1/50 photos', { exact: true })).toBeVisible()
+  await page.evaluate(() => { window.__guardedUpdate = true })
+  await page.getByTestId('update-banner').getByRole('button', { name: 'Update' }).click()
+  await expect(page.getByTestId('update-banner')).toContainText("Finish what you're doing first.")
+  expect(await page.evaluate(() => window.__guardedUpdate)).toBe(true)
+  await expect(page.getByTestId('update-overlay')).toHaveCount(0)
+  await expect(page.getByText('1/50 photos', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Remove', exact: true }).click()
+  await expect(page.getByText('0/50 photos', { exact: true })).toBeVisible()
+  let reloads = 0
+  page.on('framenavigated', frame => { if (frame === page.mainFrame()) reloads++ })
+  await page.evaluate(() => { window.__beforeUpdate = true })
+  await page.getByTestId('update-banner').getByRole('button', { name: 'Update' }).click()
+  await page.waitForFunction(() => window.__beforeUpdate === undefined)
+  await expect(page.getByTitle('Scan card', { exact: true })).toBeVisible()
+  await expect(page.getByTestId('update-banner')).toHaveCount(0)
+  await expect(page.getByTestId('update-overlay')).toHaveCount(0)
+  expect(reloads).toBe(1)
+  await other.close()
 })
 
 test('shows an updating screen after Update and offers a manual reload if nothing reloads', async ({ page }) => {
   await loadControlled(page)
-  appendFileSync(resolve(dist, 'sw.js'), '\n// byte-different update\n')
+  publishUpdate('updating overlay')
 
   await page.evaluate(async () => {
     await (await navigator.serviceWorker.getRegistration()).update()
@@ -192,4 +239,16 @@ test('/?pc_sw=off unregisters the worker and strips the parameter', async ({ pag
   await waitForCleanState(page)
   await page.reload()
   await waitForRegistration(page)
+})
+
+test('waiting worker activates without application startup', async ({ page }) => {
+  await page.goto('/manifest.json')
+  await page.evaluate(async () => { await navigator.serviceWorker.register('/sw.js'); await navigator.serviceWorker.ready })
+  await page.reload()
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller))
+  publishUpdate('isolated worker activation')
+  await page.evaluate(async () => (await navigator.serviceWorker.getRegistration()).update())
+  await expect.poll(() => page.evaluate(async () => Boolean((await navigator.serviceWorker.getRegistration()).waiting))).toBe(true)
+  await page.evaluate(async () => (await navigator.serviceWorker.getRegistration()).waiting.postMessage({type:'SKIP_WAITING'}))
+  await expect.poll(() => page.evaluate(async () => Boolean((await navigator.serviceWorker.getRegistration()).waiting)), {timeout: 10000}).toBe(false)
 })

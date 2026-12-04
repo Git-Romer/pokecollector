@@ -9,7 +9,6 @@ from slowapi.errors import RateLimitExceeded
 import logging
 import os
 import time
-from pathlib import Path
 
 from services.api_info import API_FEATURES, API_LEVEL
 from services.auth_request_limits import PasswordLoginBodyLimitMiddleware
@@ -30,24 +29,7 @@ install_oidc_access_log_redaction()
 limiter = Limiter(key_func=get_remote_address, default_limits=["60/minute"])
 
 
-def read_app_version() -> str:
-    """Read the release version from the repository VERSION file."""
-    env_version = os.environ.get("APP_VERSION")
-    if env_version:
-        return env_version
-
-    for candidate in (
-        Path(__file__).resolve().parent.parent / "VERSION",
-        Path(__file__).resolve().parent / "VERSION",
-        Path("/app/VERSION"),
-    ):
-        try:
-            version = candidate.read_text(encoding="utf-8").strip()
-            if version:
-                return version
-        except OSError:
-            continue
-    return "0.0.0"
+from services.app_version import read_app_version
 
 
 @asynccontextmanager
@@ -273,7 +255,7 @@ async def debug_request_logging(request: Request, call_next):
     return response
 
 # Include routers
-from api import auth, cards, collection, sets, wishlist, binders, decks, dashboard, analytics, sync, products, trades, export, backup, settings, images, social, pokedex, public, profile, scan_jobs, community, push
+from api import auth, cards, collection, sets, wishlist, binders, decks, dashboard, analytics, sync, products, trades, export, backup, settings, images, social, pokedex, public, profile, scan_jobs, community, push, releases
 from api.github import router as github_router
 from api.recognize import router as recognize_router
 
@@ -320,6 +302,7 @@ app.include_router(trades.router, prefix="/api/trades", tags=["trades"])
 app.include_router(export.router, prefix="/api/export", tags=["export"])
 app.include_router(backup.router, prefix="/api/backup", tags=["backup"])
 app.include_router(settings.router, prefix="/api/settings", tags=["settings"])
+app.include_router(releases.router, prefix="/api/releases", tags=["releases"])
 app.include_router(images.router, prefix="/api/images", tags=["images"])
 app.include_router(social.router, prefix="/api/social", tags=["social"])
 app.include_router(pokedex.router, prefix="/api/pokedex", tags=["pokedex"])

@@ -1,0 +1,35 @@
+name: Release Notes
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review, converted_to_draft]
+  workflow_dispatch:
+
+concurrency:
+  group: release-notes-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  release-notes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout candidate without write permissions or secrets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git init .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' fetch --no-tags origin "$HEAD_SHA"
+          git checkout --detach "$HEAD_SHA"
+      - name: Test release-note policy
+        run: node --test scripts/release-notes.test.mjs
+      - name: Check English notes and final-review freshness
+        run: node scripts/release-notes.mjs check "$GITHUB_EVENT_PATH"
