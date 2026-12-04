@@ -50,10 +50,18 @@ describe('Holo renderer integration', () => {
     queryState.useQuery.mockReturnValue({ data: effect })
   })
 
+  it.each([
+    {foilProfile:'sunpillar',maskUrl:'blob:mask',foilMapUrl:null},
+    {foilProfile:'trainer-gallery-secret',maskUrl:null,foilMapUrl:'blob:foil'},
+  ])('renders a verified one-file profile $foilProfile', data => {
+    queryState.useQuery.mockReturnValue({data})
+    expect(renderFrame()).toContain(`data-holo-profile="${data.foilProfile}"`)
+  })
+
   it('layers the published mask and foil map only on an opted-in Holo official large proxy image', () => {
     const markup = renderFrame()
 
-    expect(queryState.useQuery).toHaveBeenCalledWith(expect.objectContaining({ enabled: true }), expect.any(Object))
+    expect(queryState.useQuery).toHaveBeenCalledWith(expect.objectContaining({ enabled: true, networkMode: 'offlineFirst' }), expect.any(Object))
     expect(markup).toContain('holo-effect-layer')
     expect(markup).toContain('pc-holo-card__shine')
     expect(markup).toContain('pc-holo-card__glare')

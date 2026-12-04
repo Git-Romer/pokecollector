@@ -31,7 +31,7 @@ async function fixture(overrides = {}, finish = 'holo') {
     cardId,
     language: 'en',
     finish,
-    foilProfile: 'swholo',
+    foilProfile: 'reverse',
     version,
     revision: 2,
     baseImageSha256: baseHash,
@@ -42,7 +42,7 @@ async function fixture(overrides = {}, finish = 'holo') {
     cardId,
     language: 'en',
     finish,
-    foilProfile: 'swholo',
+    foilProfile: 'reverse',
     revision: 2,
     baseImageSha256: baseHash,
     assets: {
@@ -64,7 +64,7 @@ async function fixture(overrides = {}, finish = 'holo') {
     cardId,
     language: 'en',
     finish,
-    foilProfile: 'swholo',
+    foilProfile: 'reverse',
     version,
     revision: 2,
     publishedAt: '2026-11-01T00:00:00.000Z',
@@ -104,6 +104,23 @@ const imageUrl = `/api/images/card/${cardKey}/large`
 beforeEach(() => resetHoloEffectsCache())
 
 describe('dashboard-compatible Holo effects client', () => {
+  for (const [profile, roles] of [['swholo',['mask']], ['trainer-gallery-secret',['foilMap']]]) {
+    it(`loads schema-v2 ${profile} without downloading unused assets`, async () => {
+      const base = await fixture()
+      const manifest = {...base.manifest,schemaVersion:2,foilProfile:profile,assets:Object.fromEntries(roles.map(role => [role,base.manifest.assets[role]]))}
+      const {fetchImpl} = await fixture({
+        list:jsonResponse({schemaVersion:1,entries:[{...base.design,foilProfile:profile}]}),
+        current:jsonResponse({...base.current,foilProfile:profile}),manifest:jsonResponse(manifest),
+      })
+      const result = await getHoloEffectForCard(card,{enabled:true,variant:'Holo',imageUrl,fetchImpl,createObjectURL:()=> 'blob:verified',baseUrl:'https://effects.example'})
+      expect(result?.foilProfile).toBe(profile)
+      for (const role of ['mask','foilMap']) {
+        expect(fetchImpl.mock.calls.some(([url]) => url.endsWith('/assets/'+role))).toBe(roles.includes(role))
+        expect(result[role === 'mask' ? 'maskUrl' : 'foilMapUrl']).toBe(roles.includes(role) ? 'blob:verified' : null)
+      }
+    })
+  }
+
   it('loads only current published designs from the dashboard list route', async () => {
     const { fetchImpl, design } = await fixture()
     const first = await getPublishedHoloDesigns({ fetchImpl, baseUrl: 'https://effects.example' })
@@ -202,12 +219,12 @@ describe('dashboard-compatible Holo effects client', () => {
       baseImageSha256: baseHash,
       maskUrl: `blob:fixture-image/png-${maskBytes.length}`,
       foilMapUrl: `blob:fixture-image/png-${foilBytes.length}`,
-      foilProfile: 'swholo',
+      foilProfile: 'reverse',
     })
     expect(fetchImpl.mock.calls.map(([url]) => String(url))).toEqual([
-      `/api/images/card/${cardKey}/fingerprint`,
       'https://effects.example/api/holo/list',
-      `https://effects.example/api/holo/current?cardId=${cardId}&language=en&finish=holo&foilProfile=swholo`,
+      `/api/images/card/${cardKey}/fingerprint`,
+      `https://effects.example/api/holo/current?cardId=${cardId}&language=en&finish=holo&foilProfile=reverse`,
       `https://effects.example/api/holo/versions/${version}/manifest`,
       `https://effects.example/api/holo/versions/${version}/assets/mask`,
       `https://effects.example/api/holo/versions/${version}/assets/foilMap`,
@@ -354,7 +371,7 @@ describe('physical finish matching', () => {
     const { fetchImpl } = await fixture({}, finish)
     const result = await getHoloEffectForCard(card, { enabled: true, variant, imageUrl, fetchImpl,
       baseUrl: 'https://effects.example', createObjectURL: () => 'blob:verified' })
-    expect(result?.foilProfile).toBe('swholo')
+    expect(result?.foilProfile).toBe('reverse')
     expect(fetchImpl.mock.calls.some(([url]) => String(url).includes(`finish=${finish}&`))).toBe(true)
   })
   it.each([['Holo', 'reverse'], ['Reverse Holo', 'holo']])('never borrows another finish for %s', async (variant, finish) => {
@@ -381,7 +398,7 @@ describe('released publisher origin', () => {
     const fetchImpl = vi.fn(async () => jsonResponse({ schemaVersion: 1, entries: [] }))
     try {
       expect(await getPublishedHoloDesigns({ fetchImpl })).toEqual([])
-      expect(fetchImpl).toHaveBeenCalledWith(expectedUrl, { cache: 'no-cache' })
+      expect(fetchImpl).toHaveBeenCalledWith(expectedUrl, { cache: 'no-cache', credentials: 'omit', signal: expect.any(AbortSignal) })
     } finally { vi.unstubAllEnvs() }
   })
 
@@ -396,4 +413,135 @@ describe('released publisher origin', () => {
     try { expect(normalizeHoloEffectsOrigin()).toBe('') }
     finally { vi.unstubAllEnvs() }
   })
+})
+
+// Masks are prepared as PNG alpha; manifests have no interpretation selector.
+it.each(['alpha', 'luminance', null])('rejects unsupported maskMode metadata %s', async (maskMode) => {
+  const base = await fixture()
+  const f = await fixture({ manifest: jsonResponse({ ...base.manifest, maskMode }) })
+  const result = await getHoloEffectForCard(card, { variant: 'Holo', imageUrl, enabled: true, fetchImpl: f.fetchImpl, baseUrl: 'https://effects.example', createObjectURL: () => 'blob:test' })
+  expect(f.fetchImpl.mock.calls.some(([url]) => String(url).endsWith('/manifest'))).toBe(true)
+  expect(result).toBeNull()
+})
+
+
+// Persistent browser storage survives resetting the module's in-memory caches.
+function browserCaches() {
+  const stores = new Map()
+  return {
+    stores,
+    async keys() { return [...stores.keys()] },
+    async delete(name) { return stores.delete(name) },
+    async open(name) {
+      if (!stores.has(name)) stores.set(name, new Map())
+      const entries = stores.get(name)
+      return {
+        async match(key) { return entries.get(String(key?.url || key))?.clone() },
+        async put(key, response) { entries.set(String(key?.url || key), response.clone()) },
+        async delete(key) { return entries.delete(String(key?.url || key)) },
+        async keys() { return [...entries.keys()].map(url => ({ url })) },
+      }
+    },
+  }
+}
+
+describe('durable Holo effects', () => {
+  it('reopens a previously verified effect offline without any network request', async () => {
+    const cachesImpl = browserCaches()
+    const { fetchImpl } = await fixture()
+    const options = { enabled: true, variant: 'Holo', imageUrl, fetchImpl,
+      baseUrl: 'https://effects.example', cachesImpl, createObjectURL: () => 'blob:verified' }
+    expect(await getHoloEffectForCard(card, options)).toMatchObject({ version })
+    resetHoloEffectsCache()
+    const offline = vi.fn(async () => { throw new TypeError('offline') })
+    expect(await getHoloEffectForCard(card, { ...options, fetchImpl: offline })).toMatchObject({ version })
+    expect(offline).not.toHaveBeenCalled()
+  })
+})
+
+
+it('pins the full dependency chain for an explicit collection download and skips duplicate/non-Holo rows', async () => {
+  const { downloadCollectionHoloEffects } = await import('../offline/collectionHoloDownload')
+  const cachesImpl = browserCaches(), { fetchImpl } = await fixture()
+  const items = [{ card, variant: 'Holo' }, { card, variant: 'Holo' }, { card, variant: 'Normal' }, { card: { ...card, is_custom: true }, variant: 'Holo' }]
+  expect(await downloadCollectionHoloEffects(items, { cachesImpl, fetchImpl, baseUrl: 'https://effects.example' })).toEqual({ completed: 1, total: 1, available: 1 })
+  expect(cachesImpl.stores.get('pc-holo-collection-v1').size).toBe(6)
+  await cachesImpl.delete('pc-holo-browse-v1')
+  resetHoloEffectsCache()
+  const offline = vi.fn(async () => { throw new TypeError('offline') })
+  expect(await getHoloEffectForCard(card, { enabled: true, variant: 'Holo', imageUrl, cachesImpl,
+    fetchImpl: offline, baseUrl: 'https://effects.example', createObjectURL: () => 'blob:verified' })).toMatchObject({ version })
+  expect(offline).not.toHaveBeenCalled()
+})
+
+it('never renders corrupt persisted assets after restarting offline', async () => {
+  const cachesImpl = browserCaches(), { fetchImpl } = await fixture()
+  const options = { enabled: true, variant: 'Holo', imageUrl, cachesImpl, fetchImpl,
+    baseUrl: 'https://effects.example', createObjectURL: () => 'blob:verified' }
+  expect(await getHoloEffectForCard(card, options)).not.toBeNull()
+  const entries = cachesImpl.stores.get('pc-holo-browse-v1')
+  const key = [...entries.keys()].find(key => key.endsWith('/assets/mask'))
+  entries.set(key, new Response(new Uint8Array([9, 9, 9]), { headers: { 'content-type': 'image/png' } }))
+  resetHoloEffectsCache()
+  expect(await getHoloEffectForCard(card, { ...options, fetchImpl: async () => { throw new TypeError('offline') } })).toBeNull()
+})
+
+it('falls back to validated expired metadata during an outage, but honours online removal', async () => {
+  const cachesImpl = browserCaches(), { fetchImpl } = await fixture()
+  const options = { enabled: true, variant: 'Holo', imageUrl, cachesImpl, fetchImpl,
+    baseUrl: 'https://effects.example', createObjectURL: () => 'blob:verified' }
+  await getHoloEffectForCard(card, options)
+  const now = Date.now(), clock = vi.spyOn(Date, 'now').mockReturnValue(now + 600000)
+  try {
+    resetHoloEffectsCache()
+    expect(await getHoloEffectForCard(card, { ...options, fetchImpl: async () => { throw new TypeError('offline') } })).toMatchObject({ version })
+    resetHoloEffectsCache()
+    const removed = await fixture({ list: jsonResponse({ schemaVersion: 1, entries: [] }) })
+    expect(await getHoloEffectForCard(card, { ...options, fetchImpl: removed.fetchImpl })).toBeNull()
+  } finally { clock.mockRestore() }
+})
+
+it('does not silently mark an explicit download complete when durable storage fails', async () => {
+  const { downloadCollectionHoloEffects } = await import('../offline/collectionHoloDownload')
+  const { fetchImpl } = await fixture()
+  const cachesImpl = { keys: async () => [], open: async () => ({ delete: async () => {}, put: async () => { throw new DOMException('Full', 'QuotaExceededError') } }) }
+  await expect(downloadCollectionHoloEffects([{ card, variant: 'Holo' }], { cachesImpl, fetchImpl, baseUrl: 'https://effects.example' })).rejects.toThrow('Full')
+})
+
+it('does not load a saved effect from a different publisher', async () => {
+  const cachesImpl = browserCaches(), { fetchImpl } = await fixture()
+  const options = { enabled: true, variant: 'Holo', imageUrl, cachesImpl, fetchImpl,
+    baseUrl: 'https://effects.example', createObjectURL: () => 'blob:verified' }
+  await getHoloEffectForCard(card, options)
+  resetHoloEffectsCache()
+  expect(await getHoloEffectForCard(card, { ...options, baseUrl: 'https://other.example', fetchImpl: async () => { throw new TypeError('offline') } })).toBeNull()
+})
+
+
+it('does not request card fingerprints for cards without a published matching design', async () => {
+  const { fetchImpl } = await fixture({ list: jsonResponse({ schemaVersion: 1, entries: [] }) })
+  expect(await getHoloEffectForCard(card, { enabled: true, variant: 'Holo', imageUrl, fetchImpl,
+    baseUrl: 'https://effects.example', createObjectURL: () => 'blob:verified' })).toBeNull()
+  expect(fetchImpl.mock.calls.map(([url]) => url)).toEqual(['https://effects.example/api/holo/list'])
+})
+
+
+it('recovers cleanly when asset persistence fails after metadata was saved', async () => {
+  const { downloadCollectionHoloEffects } = await import('../offline/collectionHoloDownload')
+  const cachesImpl = browserCaches(), open = cachesImpl.open
+  let full = true
+  cachesImpl.open = async name => {
+    const cache = await open(name), put = cache.put
+    return { ...cache, put: async (url, response) => {
+      if (full && String(url).includes('/assets/')) throw new DOMException('Full', 'QuotaExceededError')
+      return put(url, response)
+    } }
+  }
+  const { fetchImpl } = await fixture()
+  await expect(downloadCollectionHoloEffects([{ card, variant: 'Holo' }], { cachesImpl, fetchImpl, baseUrl: 'https://effects.example' })).rejects.toThrow('Full')
+  resetHoloEffectsCache()
+  await new Promise(resolve => setTimeout(resolve, 0))
+  full = false
+  const recovered = await fixture()
+  expect(await downloadCollectionHoloEffects([{ card, variant: 'Holo' }], { cachesImpl, fetchImpl: recovered.fetchImpl, baseUrl: 'https://effects.example' })).toMatchObject({ available: 1 })
 })

@@ -1,9 +1,11 @@
 import clsx from 'clsx'
+import { PricingWarningPrefetch, PricingWarningPrice } from './card-system/PricingWarning'
 import { Check, Plus, X, ZoomIn } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useSettings } from '../contexts/SettingsContext'
 import { getCardVariantEffectClass } from '../utils/cardVariantEffect'
+import { getCardFallbackQuote } from '../utils/prices'
 import CardImage from './CardImage'
 import HoloEffectOverlay from './HoloEffectOverlay'
 import FallbackBadges from './FallbackBadges'
@@ -16,7 +18,7 @@ export const FALLBACK_KIND_ORDER = ['data', 'price', 'image']
 const FALLBACK_COLORS = CARD_SYSTEM_TOKENS.border
 const NORMAL_BORDER = CARD_SYSTEM_TOKENS.border.default
 
-export function getCardFallbackKinds(card = {}) {
+export function getCardFallbackKinds(card = {}, priceField = 'price_trend') {
   const hasOfficialArtwork = Boolean(
     card.images_small
     || card.images_large
@@ -29,6 +31,7 @@ export function getCardFallbackKinds(card = {}) {
 
   return FALLBACK_KIND_ORDER.filter((kind) => (
     Boolean(card?.[`${kind}_source_lang`])
+    || (kind === 'price' && getCardFallbackQuote(card, priceField).source === 'tcgplayer')
     || (kind === 'image' && hasManualArtworkFallback)
   ))
 }
@@ -120,8 +123,8 @@ export function CardArtworkFrame({
   loading = 'lazy',
   viewportRef,
 }) {
-  const { t } = useSettings()
-  const kinds = getCardFallbackKinds(card)
+  const { t, pricePrimaryField } = useSettings()
+  const kinds = getCardFallbackKinds(card, pricePrimaryField)
   const label = fallbackAriaLabel(t, kinds)
   const resolvedActionLabel = actionLabel || [alt, label].filter(Boolean).join(' · ') || undefined
 
@@ -396,7 +399,7 @@ export function UnifiedCardDialog({
                 {(setNumber || price) && (
                   <div className="mt-1.5 flex min-w-0 items-center justify-between gap-2">
                     <span className="truncate font-mono text-xs font-black text-brand-red">{setNumber}</span>
-                    {price && <span className="shrink-0 text-sm font-black text-green">{price}</span>}
+                    {price && <span className="shrink-0 text-sm font-black text-green"><PricingWarningPrice card={card} value={price} variant={typeof variantEffectSource === 'string' ? variantEffectSource : undefined} interactive={false} /></span>}
                   </div>
                 )}
                 {card.rarity && <p className="mt-1 text-xs text-text-muted">{card.rarity}</p>}
@@ -475,6 +478,7 @@ export function CardCaption({
   name = card?.name,
   setNumber = getCardSetNumber(card),
   price,
+  priceVariant,
   languageLabel,
   captionAccessory,
   captionDetail,
@@ -496,9 +500,9 @@ export function CardCaption({
             {captionAccessory && <span className="ml-auto flex shrink-0 items-center">{captionAccessory}</span>}
           </div>
           {(setNumber || price) && (
-            <div className="mt-1 flex h-4 min-w-0 items-center justify-between gap-2 overflow-hidden">
-              <span className="truncate font-mono text-[11px] font-bold text-brand-red">{setNumber}</span>
-              {price && <span className="shrink-0 text-xs font-extrabold text-green">{price}</span>}
+            <div className="pricing-card-summary mt-1 flex h-4 min-w-0 items-center justify-between">
+              <span className="pricing-card-number truncate font-mono font-bold text-brand-red">{setNumber}</span>
+              {price && <span className="shrink-0 text-xs font-extrabold text-green"><PricingWarningPrice card={card} value={price} variant={priceVariant} /></span>}
             </div>
           )}
           {captionDetail && (
@@ -540,6 +544,7 @@ export default function UnifiedCard({
 
   return (
     <div ref={viewportRef} className={clsx('min-w-0', className)}>
+      {price && <PricingWarningPrefetch card={card} />}
       <CardArtworkFrame
         card={card}
         image={image}
@@ -563,6 +568,7 @@ export default function UnifiedCard({
         <CardCaption
           card={card}
           price={price}
+          priceVariant={typeof variantEffectSource === 'string' ? variantEffectSource : undefined}
           languageLabel={languageLabel}
           captionAccessory={captionAccessory}
           captionDetail={captionDetail}

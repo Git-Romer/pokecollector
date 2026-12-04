@@ -56,12 +56,32 @@ async function fixture(page, kind) {
     await route.fulfill({ json: responses[path] ?? {} })
   })
   const collection = kind.startsWith('collection')
-  await page.goto(collection ? '/collection' : kind.includes('binder') ? '/binders/11' : '/decks/22')
+  await page.goto(collection ? '/collection' : kind.includes('binder') ? '/binders/11' : '/decks/22', { waitUntil: 'domcontentloaded' })
   if (kind === 'collection-list') await page.getByRole('button', { name: 'List view', exact: true }).click()
   return control
 }
 
 for (const kind of ['collection-grid', 'collection-list', 'physical-binder', 'planned-binder', 'planned-deck', 'real-deck']) {
+  test(`${kind} selection header adds neither padding nor a background`, async ({ page }) => {
+    test.skip(page.viewportSize().width < 1024, 'Mobile uses a separate fixed action bar')
+    const control = await fixture(page, kind)
+    const select = page.getByRole('button', { name: 'Select cards', exact: true })
+    const before = await select.evaluate(el => {
+      const style = getComputedStyle(el.closest('header'))
+      return { top: style.paddingTop, bottom: style.paddingBottom }
+    })
+    await select.click()
+    const actions = page.getByRole('region', { name: 'Selection actions' })
+    const active = await actions.evaluate(el => {
+      const style = getComputedStyle(el.closest('header'))
+      return { top: style.paddingTop, bottom: style.paddingBottom, background: style.backgroundColor, blur: style.backdropFilter, position: style.position }
+    })
+    expect(active).toEqual({ ...before, background: 'rgba(0, 0, 0, 0)', blur: 'none', position: 'sticky' })
+    await actions.getByRole('button', { name: 'Cancel selection', exact: true }).click()
+    await expect(select).toBeVisible()
+    expect(control.requests).toEqual([])
+  })
+
   test(`${kind} selects and removes only inside its own view after confirmation`, async ({ page }) => {
     const control = await fixture(page, kind)
     await page.getByRole('button', { name: 'Select cards', exact: true }).click()

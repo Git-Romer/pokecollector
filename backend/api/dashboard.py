@@ -56,11 +56,11 @@ def get_dashboard(
         if item.card and item.card.set_id:
             owned_set_ids.add(item.card.set_id)
 
-    # Top 10 most valuable cards (using selected price field)
+    # Rank individual copies, not the combined value of each holding.
     def card_value(item):
         if not item.card:
             return 0
-        return effective_market_price(item.card, item.variant, price_field) * item.quantity
+        return effective_market_price(item.card, item.variant, price_field)
 
     top_cards = sorted(
         [item for item in items if item.card],

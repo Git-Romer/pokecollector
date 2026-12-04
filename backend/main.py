@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from contextlib import asynccontextmanager
@@ -9,7 +9,9 @@ from slowapi.errors import RateLimitExceeded
 import logging
 import os
 import time
-from pathlib import Path
+
+from services.api_info import API_FEATURES, API_LEVEL
+from services.auth_request_limits import PasswordLoginBodyLimitMiddleware
 
 logging.basicConfig(
     level=logging.INFO,
@@ -17,28 +19,17 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+# Normal access logging stays enabled; only the OIDC query string (one-time
+# callback code/state) is stripped at the logging boundary.
+from services.access_log import install_oidc_access_log_redaction  # noqa: E402
+
+install_oidc_access_log_redaction()
+
 # Rate limiter: uses client IP, default 60 requests/minute
 limiter = Limiter(key_func=get_remote_address, default_limits=["60/minute"])
 
 
-def read_app_version() -> str:
-    """Read the release version from the repository VERSION file."""
-    env_version = os.environ.get("APP_VERSION")
-    if env_version:
-        return env_version
-
-    for candidate in (
-        Path(__file__).resolve().parent.parent / "VERSION",
-        Path(__file__).resolve().parent / "VERSION",
-        Path("/app/VERSION"),
-    ):
-        try:
-            version = candidate.read_text(encoding="utf-8").strip()
-            if version:
-                return version
-        except OSError:
-            continue
-    return "0.0.0"
+from services.app_version import read_app_version
 
 
 @asynccontextmanager
@@ -46,7 +37,23 @@ async def lifespan(app: FastAPI):
     # Startup
     logger.info("Starting Pokemon TCG Collection API...")
     from api.auth import env_user_mode
+    from services.auth_policy import AuthConfigError, validate_startup_auth_config
+
     _forced_mode = env_user_mode(warn_invalid=True)
+    # Syntax-only validation: fail closed before any database mutation or upgrade
+    # backup. No provider network access happens here.
+    try:
+        _auth_policy = validate_startup_auth_config(user_mode=_forced_mode)
+    except AuthConfigError as exc:
+        # Messages name configuration variables only, never secret values.
+        raise RuntimeError(f"Invalid authentication configuration: {exc}") from exc
+    if _auth_policy.authentication_required:
+        logger.info(
+            "AUTH_MODE=%s: authentication is mandatory; password login %s, OIDC %s.",
+            _auth_policy.auth_mode,
+            "enabled" if _auth_policy.password_login_enabled else "disabled",
+            "enabled" if _auth_policy.oidc_enabled else "disabled",
+        )
     if _forced_mode == "single":
         logger.warning(
             "USER_MODE=single: single-user mode is forced and the login screen is disabled "
@@ -57,15 +64,23 @@ async def lifespan(app: FastAPI):
         logger.info("USER_MODE=multi: multi-user mode is forced; the in-app toggle is disabled.")
     current_version = read_app_version()
     from database import DATABASE_URL, SessionLocal, engine, init_db
-    from services.auth import bootstrap_admin
+    from services.auth_admin import initialize_admin_accounts
     from services.pre_upgrade_backup import maybe_create_pre_upgrade_backup, record_successful_app_version
     maybe_create_pre_upgrade_backup(engine, DATABASE_URL, current_version)
+    # init_db() resolves the same policy itself: the OIDC schema migrations only
+    # run when OIDC is configured, so a local-mode deployment starts unchanged
+    # against a pre-OIDC database (including an existing SQLite file whose
+    # users.hashed_password is still NOT NULL).
     init_db()
     logger.info("Database initialized")
 
     db = SessionLocal()
     try:
-        bootstrap_admin(db)
+        # Local/mixed keep the legacy password bootstrap. OIDC-only never mints a
+        # password administrator: it validates that an active administrator is
+        # already linked to the configured issuer (start mixed first, link, then
+        # switch) and aborts startup with an actionable error otherwise.
+        initialize_admin_accounts(db, _auth_policy)
         from services.public_profile import migrate_public_profile_handles
         public_handle_migration = migrate_public_profile_handles(db)
         if public_handle_migration["migrated"] or public_handle_migration["disabled"]:
@@ -103,6 +118,7 @@ app = FastAPI(
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 app.add_middleware(SlowAPIMiddleware)
+app.add_middleware(PasswordLoginBodyLimitMiddleware)
 
 
 @app.middleware("http")
@@ -118,8 +134,99 @@ app.add_middleware(
     allow_origins=os.environ.get("CORS_ORIGINS", "").split(",") if os.environ.get("CORS_ORIGINS") else ["*"],
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    allow_headers=["Authorization", "Content-Type"],
+    allow_headers=["Authorization", "Content-Type", "Idempotency-Key", "X-Expected-User-Id"],
 )
+
+
+_OIDC_CORS_RESPONSE_HEADERS = (
+    "access-control-allow-origin",
+    "access-control-allow-credentials",
+    "access-control-allow-methods",
+    "access-control-allow-headers",
+    "access-control-max-age",
+)
+
+
+def _finish_oidc_response(response):
+    """Force no-store/no-referrer and remove any wildcard CORS echo."""
+    for header in _OIDC_CORS_RESPONSE_HEADERS:
+        if header in response.headers:
+            del response.headers[header]
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    return response
+
+
+@app.middleware("http")
+async def oidc_cors_and_error_boundary(request: Request, call_next):
+    """Scope exact-origin CORS to OIDC and keep security headers outermost.
+
+    This middleware is added after ``CORSMiddleware``, so it is outer to it:
+    unauthorized OIDC preflights are rejected before the global wildcard policy
+    can echo a credential-bearing origin, and any CORS headers the global
+    middleware added to an OIDC response are stripped. It also converts an
+    unhandled OIDC exception into a generic 500 *inside* the user middleware
+    stack so no-store/no-referrer still apply. Legacy endpoints are untouched.
+    It never reads or logs query strings, codes, states or cookie values.
+    """
+    from services.auth_policy import AuthConfigError, load_auth_policy
+
+    # Use the routing path, not a URL reconstructed from the untrusted Host
+    # header: malformed authority values must not change this boundary's scope.
+    path = request.scope["path"]
+    if not path.startswith("/api/auth/oidc"):
+        return await call_next(request)
+
+    if request.method == "OPTIONS":
+        try:
+            policy = load_auth_policy()
+        except AuthConfigError:
+            return _finish_oidc_response(
+                JSONResponse(
+                    status_code=503,
+                    content={"detail": "Authentication is misconfigured"},
+                )
+            )
+        if policy.oidc is None:
+            return _finish_oidc_response(
+                JSONResponse(status_code=404, content={"detail": "Not found"})
+            )
+        origin = request.headers.get("origin")
+        if origin is None or origin != policy.oidc.app_origin:
+            return _finish_oidc_response(
+                JSONResponse(
+                    status_code=403,
+                    content={"detail": "Invalid request origin"},
+                )
+            )
+        response = _finish_oidc_response(Response(status_code=204))
+        # Exact configured origin only; never `*` and never a reflected
+        # arbitrary origin with credentials.
+        response.headers["Access-Control-Allow-Origin"] = policy.oidc.app_origin
+        response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+        response.headers["Access-Control-Allow-Headers"] = (
+            "Authorization, Content-Type"
+        )
+        response.headers["Access-Control-Allow-Credentials"] = "true"
+        response.headers["Access-Control-Max-Age"] = "600"
+        response.headers["Vary"] = "Origin"
+        return response
+
+    try:
+        response = await call_next(request)
+    except Exception as exc:  # noqa: BLE001 - OIDC boundary must fail generic
+        # Class name only: never let an exception message containing a callback
+        # URL/query/token reach the logs.
+        logger.warning(
+            "Unhandled OIDC request failure (%s)", type(exc).__name__
+        )
+        return _finish_oidc_response(
+            JSONResponse(
+                status_code=500,
+                content={"detail": "Internal server error"},
+            )
+        )
+    return _finish_oidc_response(response)
 
 
 
@@ -148,7 +255,7 @@ async def debug_request_logging(request: Request, call_next):
     return response
 
 # Include routers
-from api import auth, cards, collection, sets, wishlist, binders, decks, dashboard, analytics, sync, products, trades, export, backup, settings, images, social, pokedex, public, profile, scan_jobs, community
+from api import auth, cards, collection, sets, wishlist, binders, decks, dashboard, analytics, sync, products, trades, export, backup, settings, images, social, pokedex, public, profile, scan_jobs, community, push, releases
 from api.github import router as github_router
 from api.recognize import router as recognize_router
 
@@ -172,7 +279,6 @@ async def login_rate_limit(request: Request, call_next):
         ip_attempts = attempts.get(client_ip, [])
         ip_attempts = [t for t in ip_attempts if now - t < 60]
         if len(ip_attempts) >= 5:
-            from fastapi.responses import JSONResponse
             return JSONResponse(
                 status_code=429,
                 content={"detail": "Too many login attempts. Try again in 1 minute."},
@@ -196,6 +302,7 @@ app.include_router(trades.router, prefix="/api/trades", tags=["trades"])
 app.include_router(export.router, prefix="/api/export", tags=["export"])
 app.include_router(backup.router, prefix="/api/backup", tags=["backup"])
 app.include_router(settings.router, prefix="/api/settings", tags=["settings"])
+app.include_router(releases.router, prefix="/api/releases", tags=["releases"])
 app.include_router(images.router, prefix="/api/images", tags=["images"])
 app.include_router(social.router, prefix="/api/social", tags=["social"])
 app.include_router(pokedex.router, prefix="/api/pokedex", tags=["pokedex"])
@@ -203,8 +310,15 @@ app.include_router(public.router, prefix="/api/public", tags=["public"])
 app.include_router(profile.router, prefix="/api/profile", tags=["profile"])
 app.include_router(github_router, prefix="/api/github", tags=["github"])
 app.include_router(community.router, prefix="/api/community", tags=["community"])
+app.include_router(push.router, prefix="/api/push", tags=["push"])
 
 
 @app.get("/api/health")
 def health_check():
-    return {"status": "ok", "service": "pokemon-tcg-collection"}
+    return {
+        "status": "ok",
+        "service": "pokemon-tcg-collection",
+        "version": read_app_version(),
+        "api_level": API_LEVEL,
+        "features": list(API_FEATURES),
+    }

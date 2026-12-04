@@ -1,7 +1,7 @@
 import { bulkRemoveBinderEntries } from '../api/client'
 import { useBulkRemoval } from '../hooks/useBulkRemoval'
 import BulkRemovalToolbar, { BulkRemovalToggle, BulkRemovalActions } from '../components/BulkRemovalToolbar'
-import { useState, useMemo, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, Plus, Minus, Trash2, Package, Star, Download, Upload, X, Heart, HelpCircle } from 'lucide-react'
@@ -441,7 +441,7 @@ export default function BinderDetail() {
         <ArrowLeft size={14} /> {t('nav.binders')}
       </button>
 
-      <header className={`flex items-start justify-between gap-3 flex-wrap ${bulkRemoval.active ? 'lg:sticky lg:top-3 lg:z-30 lg:bg-bg-surface/95 lg:py-2 lg:backdrop-blur' : ''}`}>
+      <header className={`flex items-start justify-between gap-3 flex-wrap ${bulkRemoval.active ? 'lg:sticky lg:top-3 lg:z-30' : ''}`}>
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: binder?.color }} />

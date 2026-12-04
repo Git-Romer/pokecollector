@@ -15,8 +15,11 @@ Allow unauthenticated access to these paths when public profiles should be reach
 | `/api/images/card/*` | Card artwork used by public Binders, Wishlists, and Decks |
 | `/api/pokedex/images/sprites/*` | Trainer avatars used by public pages |
 | `/assets/*` | Compiled JavaScript, CSS, and lazy-loaded page bundles |
+| `/icons/*` | Versioned home-screen and manifest icons (`/icons/pc-*-v3.png`) |
 | `/pokeball.svg` and `/cardback.jpg` | Public-page and missing-card artwork |
 | `/favicon.ico`, `/favicon-48.png`, `/apple-touch-icon.png`, `/manifest.json`, `/icon-192.png`, `/icon-512.png`, and `/robots.txt` | Browser, PWA, and crawler assets |
+
+`/sw.js` is also requested before sign-in when the opt-in service worker is on ([`PWA.md`](PWA.md)). Allowing it unauthenticated is optional: without it, anonymous visitors of public pages simply get no service worker. If it is allowed, the proxy must not cache it, and it must never be served as a login page (the worker refuses to install in that case).
 
 Keep every other application route behind the proxy. In particular, do not allow all of `/api/*`. Authenticated collection, settings, sync, backup, and administration endpoints are under that prefix.
 
@@ -45,6 +48,7 @@ For proxy mode or forward auth for a single application, Authentik matches the r
 ^/api/images/card/.*$
 ^/api/pokedex/images/sprites/.*$
 ^/assets/.*$
+^/icons/.*$
 ^/(pokeball\.svg|cardback\.jpg|favicon\.ico|favicon-48\.png|apple-touch-icon\.png|manifest\.json|icon-192\.png|icon-512\.png|robots\.txt)$
 ```
 
@@ -56,12 +60,13 @@ For domain-level forward auth, Authentik matches the complete URL instead. Repla
 ^https://cards\.example\.com/api/images/card/.*$
 ^https://cards\.example\.com/api/pokedex/images/sprites/.*$
 ^https://cards\.example\.com/assets/.*$
+^https://cards\.example\.com/icons/.*$
 ^https://cards\.example\.com/(pokeball\.svg|cardback\.jpg|favicon\.ico|favicon-48\.png|apple-touch-icon\.png|manifest\.json|icon-192\.png|icon-512\.png|robots\.txt)(\?.*)?$
 ```
 
 If the installation uses HTTP or a non-standard port internally, match the URL that Authentik receives. Authentik documents the difference between provider modes in its [proxy provider documentation](https://docs.goauthentik.io/add-secure-apps/providers/proxy/#allowing-unauthenticated-requests).
 
-These exceptions expose the files and endpoints needed to render anonymous public views. Compiled frontend assets and globally visible card artwork are available through the listed routes, but protected collection data and administration APIs remain behind authentication. They do not make PokéCollector use the identity supplied by Authentik. Native OIDC support would be a separate authentication integration.
+These exceptions expose the files and endpoints needed to render anonymous public views. Compiled frontend assets and globally visible card artwork are available through the listed routes, but protected collection data and administration APIs remain behind authentication. These forward-auth exceptions do not enable native OIDC sign-in; see [OpenID Connect Authentication](OIDC_AUTHENTICATION.md) for the application's OIDC integration. Do not bypass authentication for all `/api` routes.
 
 ## Verification
 
