@@ -64,7 +64,10 @@
     "imageFrom": "Image récupérée depuis {lang}",
     "priceFrom": "Prix récupéré depuis {lang}",
     "customImage": "Image personnalisée",
-    "customImageDesc": "Image manuelle de remplacement tant que l'API n'en a pas"
+    "customImageDesc": "Image manuelle de remplacement tant que l'API n'en a pas",
+    "dataBorder": "Bordure violette : données de carte de secours",
+    "priceBorder": "Bordure ambre : prix de repli",
+    "imageBorder": "Bordure bleue : image de repli"
   },
   "common": {
     "back": "Retour",
@@ -124,7 +127,16 @@
     "success": "Succès",
     "confirm_delete": "Voulez-vous vraiment supprimer ?",
     "sold": "Vendu",
-    "loss": "Perte"
+    "loss": "Perte",
+    "normalFilters": "Filtres normaux",
+    "advancedFilters": "Filtres avancés",
+    "applyFilters": "Appliquer les filtres",
+    "sortAscending": "Trier par ordre croissant",
+    "sortDescending": "Trier par ordre décroissant",
+    "retry": "Réessayer",
+    "dialog": "Dialogue",
+    "copy": "Copier",
+    "more": "Plus"
   },
   "auth": {
     "login": "Connexion",
@@ -137,7 +149,11 @@
     "signingIn": "Connexion en cours...",
     "signInToCollection": "Connectez-vous à votre collection",
     "switchUser": "Changer d'utilisateur",
-    "welcomeBack": "Bon retour"
+    "welcomeBack": "Bon retour",
+    "startingMessage": "Vérification du serveur et de votre session...",
+    "connectionTitle": "Impossible de contacter PokéCollector",
+    "connectionMessage": "Le serveur est en cours de démarrage ou temporairement indisponible. PokéCollector se reconnectera automatiquement.",
+    "retryConnection": "Essayer à nouveau"
   },
   "home": {
     "welcomeBack": "Bon retour",
@@ -159,7 +175,10 @@
     "portfolioValue": "Valeur du portefeuille",
     "portfolioHistory": "Historique du portefeuille",
     "noData": "Aucune donnée pour le moment",
-    "startSyncHint": "Lancez une synchronisation pour créer un instantané du portefeuille"
+    "startSyncHint": "Lancez une synchronisation pour créer un instantané du portefeuille",
+    "capitalInvested": "Capital investi",
+    "portfolioDisplayMode": "Valeur du tableau de bord",
+    "displayModeSaveFailed": "Impossible d'enregistrer les préférences du tableau de bord"
   },
   "dashboard": {
     "title": "Tableau de bord",
@@ -1212,7 +1231,7 @@
     "actions": "Actions sur la sélection",
     "conflictTitle": "Ces cartes sont encore attribuées",
     "conflictHint": "Aucune carte n'a été supprimée. Veuillez consulter ci-dessous les cartes concernées et leurs affectations.",
-    "copies": "{count} copies",
+    "copies": "{count} exemplaires",
     "releaseAssignments": "Retirer les affectations listées",
     "confirmRelease": "Confirmer le retrait des affectations",
     "releaseConfirm": "Retirer les {entries} affectations listées contenant {copies} exemplaires de ces classeurs et decks ? Seules les entrées de collection sélectionnées sont concernées. Votre collection reste inchangée.",
@@ -1224,7 +1243,7 @@
     "confirmUnlink": "Confirmer la dissociation",
     "unlinkProducts": "Dissocier les produits listés",
     "confirmUnlinkProducts": "Confirmer la dissociation des produits",
-    "unlinkAllConfirm": "Supprimer les liens produits {entries} couvrant {copies} copies ? Tous les liens affichés doivent être supprimables, sinon rien ne change. Les produits et les copies restent en place. Aucune vente n'est enregistrée.",
+    "unlinkAllConfirm": "Retirer les {entries} liens vers des produits couvrant {copies} exemplaires ? Tous les liens affichés doivent pouvoir être retirés, sinon rien ne change. Les produits et les exemplaires possédés restent en place. Aucune vente n’est enregistrée.",
     "unavailableEntries": "Ces identifiants d’entrée ne sont plus disponibles : {ids}. Fermez cette fenêtre et actualisez la page avant de réessayer.",
     "unlinkConfirm": "Dissocier {copies} exemplaires de {card} de {product} ? Le produit et votre collection restent inchangés. Cette action supprime uniquement le lien et n'enregistre pas de vente.",
     "blockersCleared": "Liens supprimés. Votre collection n'a pas été supprimée. Vous pouvez maintenant réessayer de la supprimer.",
@@ -1233,23 +1252,25 @@
     "selectVisible": "Sélectionner les entrées visibles",
     "removeSelected": "Supprimer la sélection",
     "cancelSelection": "Annuler la sélection",
-    "selected": "{entries} entrées · {copies} copies sélectionnées",
+    "selected": "{entries} entrées · {copies} exemplaires sélectionnés",
     "titleCollection": "Retirer de la collection ?",
     "titleBinder": "Retirer du classeur ?",
     "titleDeck": "Retirer du deck ?",
     "confirmCollection": "Retirer {entries} entrées contenant {copies} exemplaires de votre collection ? Cette action retire tous les exemplaires de ces entrées de votre collection, pas des classeurs ou des decks. Les entrées affectées à un classeur ou à un deck, ou liées à un produit, doivent être libérées au préalable. Cette action est irréversible.",
-    "confirmBinder": "Supprimer {entries} entrées contenant {copies} copies de ce classeur ? Votre collection et vos autres listes resteront inchangés.",
+    "confirmBinder": "Retirer {entries} entrées contenant {copies} exemplaires de ce classeur ? Votre collection et vos autres listes resteront inchangées.",
     "confirmDeck": "Retirer {entries} entrées contenant {copies} exemplaires de ce deck ? Votre collection et vos autres listes resteront inchangées.",
     "collectionHint": "Tous les exemplaires de chaque entrée sélectionnée seront supprimés. Les affectations aux classeurs et aux decks doivent d’abord être retirées séparément.",
     "listHint": "Seules les entrées de cette liste seront supprimées. Votre collection et vos autres listes resteront inchangées.",
     "limit": "Sélectionnez jusqu'à 500 entrées à la fois. Affinez le filtre pour afficher moins d'entrées.",
     "changed": "La sélection a changé lors de la confirmation. Veuillez vérifier les entrées et confirmer à nouveau.",
-    "failed": "La suppression n'a pas pu être confirmée. Veuillez actualiser la page avant de réessayer."
+    "failed": "La suppression n'a pas pu être confirmée. Veuillez actualiser la page avant de réessayer.",
+    "cancelUnlink": "Annuler la dissociation"
   },
   "cardmarket": {
     "buy": "Achetez sur Cardmarket",
     "openProduct": "Ouvrir le produit exact",
-    "searchFallback": "Aucun identifiant de produit précis n’est enregistré ; cela ouvre une recherche par série et par numéro de carte."
+    "searchFallback": "Aucun identifiant de produit précis n’est enregistré ; cela ouvre une recherche par série et par numéro de carte.",
+    "search": "Rechercher sur Cardmarket"
   },
   "cardTabs": {
     "overview": "Aperçu",
@@ -1257,8 +1278,9 @@
     "owned": "Exemplaires possédés",
     "add": "Ajouter à la collection",
     "wishlist": "Liste de souhaits",
-    "manage": "Gérer les copies",
+    "manage": "Gérer les exemplaires",
     "binder": "Classeur",
-    "binderHelp": "Choisissez le classeur de collection qui doit recevoir cet exemplaire."
+    "binderHelp": "Choisissez le classeur de collection qui doit recevoir cet exemplaire.",
+    "equivalents": "Éditions équivalentes"
   }
 }
