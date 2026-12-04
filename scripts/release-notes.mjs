@@ -3,9 +3,27 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
 
+// Ignore authoring guidance without joining fragments into new comment delimiters.
+function withoutComments(body) {
+  const output = []
+  let inside = false
+  for (const token of String(body ?? '').replace(/\r\n/g, '\n').split(/(<!--|-->)/)) {
+    if (token === '<!--') {
+      if (inside) throw new Error('Nested HTML comments are not allowed')
+      inside = true
+      output.push('\n')
+    } else if (token === '-->') {
+      if (!inside) throw new Error('Unexpected HTML comment closing delimiter')
+      inside = false
+    } else if (!inside) output.push(token)
+  }
+  if (inside) throw new Error('Unterminated HTML comment')
+  return output.join('')
+}
+
 // Deliberately small shared contract: one English section with plain bullet highlights.
 export function parseNotes(body) {
-  const clean = String(body ?? '').replace(/\r\n/g, '\n').replace(/<!--[\s\S]*?-->/g, '')
+  const clean = withoutComments(body)
   const sections = [...clean.matchAll(/^## Release notes[ \t]*\n([\s\S]*?)(?=^## |$(?![\s\S]))/gm)]
   if (sections.length !== 1) throw new Error('Exactly one ## Release notes section is required')
   const markdown = sections[0][0].trim()

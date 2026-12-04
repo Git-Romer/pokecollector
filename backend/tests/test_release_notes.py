@@ -48,7 +48,7 @@ class ReleaseNotesTests(unittest.TestCase):
         self.assertFalse(data['current_release_available'])
 
     def test_invalid_since_is_rejected(self):
-        for invalid in ["1.64", "v1.64.0", "../../etc/passwd", "1.64.0-beta"]:
+        for invalid in ["1.64", "v1.64.0", "../../not-a-version", "1.64.0-beta"]:
             self.assertEqual(self.client.get("/api/releases/", params={"since": invalid}).status_code, 422)
 
     def test_does_not_expose_notes_for_a_newer_unloaded_release(self):

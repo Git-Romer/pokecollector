@@ -3,7 +3,7 @@ from pathlib import Path
 import tempfile
 import unittest
 import httpx
-from services.github_releases import GitHubReleases, parse_release
+from services.github_releases import GitHubReleases, parse_release, version_key
 
 BODY = '## Release notes\n\n- A useful improvement.\n\n## Technical changelog\n\n* Details by @someone\n\n**Full Changelog**: https://github.com/Git-Romer/pokecollector/compare/v1.0.0...v1.1.0'
 def release(tag='v1.64.0', **extra):
@@ -28,6 +28,13 @@ class GitHubReleaseTests(unittest.TestCase):
         self.assertIsNone(parse_release({**release(), 'draft': True}))
         self.assertIsNone(parse_release({**release(), 'prerelease': True}))
         self.assertIsNone(parse_release(release('v1.65.0-beta')))
+
+    def test_version_components_are_bounded_ascii_decimal_numbers(self):
+        self.assertEqual(version_key('1.64.0'), (1, 64, 0))
+        for invalid in ['0' * 33 + '.1.0', '١.2.3', '1.2.3\n', '1.2', '1.2.3.4', '1.2.x']:
+            with self.subTest(value=invalid), self.assertRaises(ValueError):
+                version_key(invalid)
+        self.assertIsNone(parse_release(release('v' + '0' * 33 + '.1.0')))
 
     def test_empty_published_body_does_not_invent_release_highlights(self):
         entry = parse_release({**release(), 'body': ''})

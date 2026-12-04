@@ -18,9 +18,12 @@ logger = logging.getLogger(__name__)
 
 
 def version_key(value: str) -> tuple[int, int, int]:
-    if not isinstance(value, str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", value):
+    if not isinstance(value, str) or len(value) > 32:
         raise ValueError("Expected a major.minor.patch version")
-    major, minor, patch = (int(part) for part in value.split("."))
+    parts = value.split(".")
+    if len(parts) != 3 or any(not part.isascii() or not part.isdecimal() for part in parts):
+        raise ValueError("Expected a major.minor.patch version")
+    major, minor, patch = (int(part) for part in parts)
     return major, minor, patch
 
 
@@ -28,7 +31,11 @@ def parse_release(raw: dict) -> dict | None:
     if not isinstance(raw, dict):
         raise ValueError("Invalid release entry")
     tag = raw.get("tag_name", "")
-    if raw.get("draft") or raw.get("prerelease") or not isinstance(tag, str) or not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag):
+    if raw.get("draft") or raw.get("prerelease") or not isinstance(tag, str) or not tag.startswith("v"):
+        return None
+    try:
+        version_key(tag[1:])
+    except ValueError:
         return None
     body = raw.get("body") or ""
     if not isinstance(body, str) or len(body) > 65536:
