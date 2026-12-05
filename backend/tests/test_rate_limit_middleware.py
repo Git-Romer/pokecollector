@@ -58,6 +58,14 @@ def build_app():
     def shadowed_exempt():
         return {}
 
+    images = APIRouter()
+
+    @images.get("/card/{card_id}/small")
+    def card_thumbnail(card_id: str):
+        return {}
+
+    app.include_router(images, prefix="/api/images")
+
     return app
 
 
@@ -133,6 +141,53 @@ class CorsOnRejectionTests(unittest.TestCase):
             responses[-1].headers.get("access-control-allow-origin"),
             "https://app.example",
         )
+
+
+class RestoredLimitKeyTests(unittest.TestCase):
+    """What the restored default limit actually buckets.
+
+    slowapi keys a default limit by the client address and the exact request
+    path. Behind a reverse proxy every browser has the proxy's address, so an
+    instance shares each path's bucket; 60 distinct card thumbnails are 60
+    buckets and must not be refused.
+    """
+
+    def client(self, address="198.51.100.5", app=None):
+        client = TestClient(app or build_app(), client=(address, 50000))
+        self.addCleanup(client.close)
+        return client
+
+    def test_a_path_is_limited_from_the_sixty_first_request(self):
+        self.assertEqual(status_codes(self.client(), "GET", "/api/things/limited"), [200, 200, 429])
+
+    def test_distinct_image_paths_do_not_share_one_bucket(self):
+        client = self.client()
+        codes = [
+            client.get(f"/api/images/card/card-{index}/small").status_code
+            for index in range(5)
+        ]
+        self.assertEqual(codes, [200] * 5)
+
+    def test_the_same_image_path_is_still_limited(self):
+        self.assertEqual(
+            status_codes(self.client(), "GET", "/api/images/card/card-0/small"),
+            [200, 200, 429],
+        )
+
+    def test_a_different_client_address_gets_its_own_bucket(self):
+        app = build_app()
+        first = self.client("203.0.113.10", app)
+        second = self.client("203.0.113.11", app)
+        self.assertEqual(status_codes(first, "GET", "/api/things/limited"), [200, 200, 429])
+        self.assertEqual(status_codes(second, "GET", "/api/things/limited"), [200, 200, 429])
+
+    def test_clients_behind_one_address_share_the_bucket(self):
+        # The stock compose gives every browser one address: nginx's.
+        app = build_app()
+        first = self.client("198.51.100.5", app)
+        second = self.client("198.51.100.5", app)
+        self.assertEqual(status_codes(first, "GET", "/api/things/limited"), [200, 200, 429])
+        self.assertEqual(second.get("/api/things/limited").status_code, 429)
 
 
 class ApplicationWiringTests(unittest.TestCase):
