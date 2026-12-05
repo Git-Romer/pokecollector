@@ -3,7 +3,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from contextlib import asynccontextmanager
 from slowapi import Limiter, _rate_limit_exceeded_handler
-from slowapi.middleware import SlowAPIMiddleware
 from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
 import logging
@@ -12,6 +11,7 @@ import time
 
 from services.api_info import API_FEATURES, API_LEVEL
 from services.auth_request_limits import PasswordLoginBodyLimitMiddleware
+from services.rate_limit_middleware import RouterAwareSlowAPIMiddleware
 
 logging.basicConfig(
     level=logging.INFO,
@@ -117,7 +117,7 @@ app = FastAPI(
 
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
-app.add_middleware(SlowAPIMiddleware)
+app.add_middleware(RouterAwareSlowAPIMiddleware)
 app.add_middleware(PasswordLoginBodyLimitMiddleware)
 
 
