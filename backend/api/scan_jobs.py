@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import asyncio
 import datetime
 import json
+import logging
+from concurrent.futures import ThreadPoolExecutor
 from typing import List
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Request, UploadFile
@@ -27,6 +30,7 @@ from services.idempotency import (
 )
 from services.scan_candidate_images import fetch_and_cache_candidate_image
 from services.scan_queue import (
+    MAX_CONCURRENT_SCAN_PROCESSING,
     drain_scan_queue,
     job_progress,
     resolve_scan_item,
@@ -41,6 +45,30 @@ from services.scan_storage import (
 )
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
+
+# Request-triggered queue drains run on their own threads and event loops, like
+# the scheduler's every-minute drain. Recognition does synchronous database
+# and CPU work between its awaits (candidate search, ranking, cache writes);
+# on the request loop each scan stalled every other request while it ran.
+# The processing bound is process-wide (scan_queue's semaphore), so the two
+# loops still share it.
+_drain_executor = ThreadPoolExecutor(
+    max_workers=MAX_CONCURRENT_SCAN_PROCESSING, thread_name_prefix="scan-drain"
+)
+
+
+def _run_drain(drain, max_items: int) -> None:
+    try:
+        asyncio.run(drain(max_items=max_items))
+    except Exception:
+        logger.exception("Scan queue processing failed")
+
+
+def _kick_drain(max_items: int) -> None:
+    """Start draining off the request loop; returns at once."""
+    # Resolved now, on the request's thread, so a test's patch applies.
+    _drain_executor.submit(_run_drain, drain_scan_queue, max_items)
 
 
 class ResolveScanItemRequest(BaseModel):
@@ -204,7 +232,7 @@ async def enqueue_scan_job(
     except ScanUploadError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 
-    background_tasks.add_task(drain_scan_queue, max_items=len(files))
+    background_tasks.add_task(_kick_drain, max_items=len(files))
     return job_progress(db, job)
 
 
@@ -270,6 +298,8 @@ def get_scan_job_item_image(
         raise HTTPException(status_code=404, detail="Scan photo not found.")
     if not path.is_file():
         raise HTTPException(status_code=404, detail="Scan photo not found.")
+    # The file streams after this returns; its connection goes back first.
+    db.close()
     return FileResponse(path, media_type="image/jpeg", filename="scan.jpg")
 
 
@@ -304,6 +334,7 @@ async def get_scan_candidate_image(
         raise HTTPException(status_code=404, detail="Candidate image not found.")
 
     result = await fetch_and_cache_candidate_image(db, url)
+    db.close()
     if result is None:
         raise HTTPException(status_code=502, detail="Could not load the candidate image.")
     data, content_type = result
@@ -436,7 +467,7 @@ async def retry_scan_job_item(
         retry_scan_item(db, item)
     except (ValueError, ScanUploadError) as exc:
         raise HTTPException(status_code=409, detail=str(exc))
-    background_tasks.add_task(drain_scan_queue, max_items=1)
+    background_tasks.add_task(_kick_drain, max_items=1)
     return _item_payload(item)
 
 
