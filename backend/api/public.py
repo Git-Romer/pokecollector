@@ -16,7 +16,8 @@ router = APIRouter()
 
 # Rate limiting: these public GET endpoints are already covered by the global
 # SlowAPI default_limits=["60/minute"] configured on the app-wide `limiter` in
-# main.py (see Limiter(... default_limits=["60/minute"]) + SlowAPIMiddleware).
+# main.py (see Limiter(... default_limits=["60/minute"]) +
+# RouterAwareSlowAPIMiddleware, which also resolves included-router routes).
 # No per-route @limiter.limit(...) is added here on purpose: main.py imports
 # api.public (via the router), so importing `limiter` back from main.py would
 # create an import cycle. The global default already applies to every route,
