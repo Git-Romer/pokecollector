@@ -33,6 +33,29 @@ def get_db():
         db.close()
 
 
+def release_idle_connection(db) -> None:
+    """Hand a read-only session's connection back to the pool before slow work.
+
+    A session keeps its connection from its first query until the transaction
+    ends, so a request that reads, then waits seconds on the network or the
+    CPU, holds a pooled connection idle the whole time; enough of those at once
+    empty the pool and every other request waits. Ends the transaction only
+    when the session has no pending object changes (``new``/``dirty``/
+    ``deleted``), so it never commits an unflushed change. Work that was
+    already flushed is not detected: ``autoflush`` is off, so this is safe for
+    its current callers, but a caller that flushes explicitly must not release
+    changes it still needs to roll back. Loaded objects stay usable, but the
+    commit expires them: the next attribute read re-queries the row, on a
+    fresh connection, so a row deleted in the meantime raises
+    ``ObjectDeletedError``.
+    """
+    in_transaction = getattr(db, "in_transaction", None)
+    if in_transaction is None or not in_transaction():
+        return
+    if not (db.new or db.dirty or db.deleted):
+        db.commit()
+
+
 DEFAULT_SETTINGS = {
     "language": "en",
     "price_display": '["trend", "avg", "avg1", "avg7", "avg30", "low"]',
