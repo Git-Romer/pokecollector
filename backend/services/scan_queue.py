@@ -809,23 +809,35 @@ async def process_claimed_scan_item(
             db.close()
 
 
+def _recover_and_claim() -> ClaimedScanItem | None:
+    from database import SessionLocal
+
+    db = SessionLocal()
+    try:
+        recover_expired_leases(db)
+        return claim_next_scan_item(db)
+    finally:
+        db.close()
+
+
 async def drain_scan_queue(
     *,
     max_items: int = 50,
     processor=default_scan_processor,
     composite_processor=default_composite_processor,
 ) -> int:
-    """Process a bounded fair pass; concurrent workers safely skip claimed rows."""
-    from database import SessionLocal
+    """Process a bounded fair pass; concurrent workers safely skip claimed rows.
 
+    Claiming is blocking database work, so it runs on a worker thread. This
+    coroutine also runs as a request's background task on the server's event
+    loop, and when every pooled connection is busy, checking one out waits up
+    to the pool timeout: doing that on the loop would freeze every request,
+    including the ones that hold the connections, and the server would stay
+    stuck for as long as uploads keep arriving.
+    """
     processed = 0
     for _ in range(max_items):
-        db = SessionLocal()
-        try:
-            recover_expired_leases(db)
-            claim = claim_next_scan_item(db)
-        finally:
-            db.close()
+        claim = await asyncio.to_thread(_recover_and_claim)
         if claim is None:
             break
         await process_claimed_scan_item(

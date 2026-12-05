@@ -7,7 +7,7 @@ from typing import Callable
 from urllib.parse import urljoin
 from sqlalchemy.orm import Session
 
-from database import get_db
+from database import get_db, release_idle_connection
 from models import Card, ImageCache, ProductPurchase, Set, Setting
 from services.card_visibility import get_configured_sync_languages, get_pinned_set_language_pairs
 from services.image_url_security import validate_public_https_image_url
@@ -93,6 +93,8 @@ def _get_or_fetch(db: Session, key: str, url: str) -> tuple[bytes, str]:
     if cached:
         return cached.data, cached.content_type
 
+    # The fetch can take the whole timeout; no connection is held through it.
+    release_idle_connection(db)
     try:
         resp = _client.get(url)
         resp.raise_for_status()
@@ -126,6 +128,8 @@ def _get_or_fetch_custom_image(
         return cached.data, cached.content_type
 
     current_url = validate_public_https_image_url(url)
+    # No connection is held through the fetch.
+    release_idle_connection(db)
     for _ in range(_MAX_CUSTOM_IMAGE_REDIRECTS + 1):
         chunks: list[bytes] = []
         total = 0
@@ -208,11 +212,14 @@ def _image_response(data: bytes, content_type: str, request: Request | None, cac
     return Response(content=data, media_type=content_type, headers=headers)
 
 
+# Image bodies can take a while to reach a phone. These routes' sessions use
+# scope="function": closed when the route returns, before the bytes are sent,
+# rather than holding a pooled connection for the whole transfer.
 @router.get("/card/{card_id}/fingerprint")
 def get_card_image_fingerprint(
     card_id: str,
     request: Request,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
 ):
     """Identify the exact official large-image bytes served by the image proxy."""
     card = db.query(Card).filter(Card.id == card_id).first()
@@ -227,6 +234,10 @@ def get_card_image_fingerprint(
     ):
         raise HTTPException(status_code=404, detail="Card not found")
 
+    # Read before the fetch: _get_or_fetch commits its cache write, and an
+    # expired card would re-query a row that may no longer exist.
+    tcg_card_id = card.tcg_card_id
+    card_lang = card.lang
     url = card.images_large
     url_hash = hashlib.sha1(url.encode("utf-8")).hexdigest()
     cache_key = f"card:{card_id}:large:{url_hash}"
@@ -243,7 +254,7 @@ def get_card_image_fingerprint(
         return Response(status_code=304, headers=headers)
 
     return JSONResponse(
-        content={"tcgCardId": card.tcg_card_id, "language": card.lang, "sha256": digest},
+        content={"tcgCardId": tcg_card_id, "language": card_lang, "sha256": digest},
         headers=headers,
     )
 
@@ -253,7 +264,7 @@ def get_card_image(
     card_id: str,
     size: str,
     request: Request = None,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
 ):
     if size not in ("small", "large"):
         raise HTTPException(status_code=400, detail="size must be small or large")
@@ -302,7 +313,7 @@ def get_set_image(
     set_id: str,
     image_type: str,
     request: Request = None,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
 ):
     if image_type not in ("logo", "symbol"):
         raise HTTPException(status_code=400, detail="image_type must be logo or symbol")
@@ -351,7 +362,7 @@ def get_set_image(
 def get_product_image(
     product_id: int,
     token: str = Query(default="", max_length=128),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
 ):
     """Proxy a manually supplied product image without exposing its source URL."""
     product = db.query(ProductPurchase).filter(ProductPurchase.id == product_id).first()
@@ -362,12 +373,15 @@ def get_product_image(
     ):
         return _card_back_response()
 
+    # Read before the fetch: _get_or_fetch_custom_image commits its cache
+    # write, and an expired product would re-query a row that may be gone.
+    image_url = product.image_url
     try:
         data, content_type = _get_or_fetch_custom_image(
             db,
-            product_image_cache_key(product.image_url),
-            product.image_url,
-            before_cache=lambda: prepare_product_image_cache(db, product.image_url),
+            product_image_cache_key(image_url),
+            image_url,
+            before_cache=lambda: prepare_product_image_cache(db, image_url),
             allowed_content_types=_ALLOWED_CUSTOM_IMAGE_TYPES,
         )
     except (HTTPException, ValueError):
