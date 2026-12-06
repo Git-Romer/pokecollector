@@ -32,7 +32,7 @@ services:
       retries: 5
 
   backend:
-    image: ghcr.io/git-romer/pokecollector-backend:${POKECOLLECTOR_VERSION:-1.65.0}
+    image: ghcr.io/git-romer/pokecollector-backend:${POKECOLLECTOR_VERSION:-1.65.1}
     container_name: pokemon-backend
     restart: unless-stopped
     environment:
@@ -60,6 +60,13 @@ services:
       OPENAI_API_KEY_REQUIRED: ${OPENAI_API_KEY_REQUIRED:-}
       TCGDEX_SYNC_LANGUAGES: ${TCGDEX_SYNC_LANGUAGES:-en,de}
       CORS_ORIGINS: ${CORS_ORIGINS:-}
+      # Trust the forwarded client address only from the bundled frontend
+      # proxy. Uvicorn matches trusted addresses literally (no CIDR and no
+      # service names), so the frontend has a fixed address on this network.
+      # Add any reverse proxy in front of the bundled nginx as an extra
+      # comma-separated address; never use `*` while the backend port is
+      # reachable from outside the Compose network.
+      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-172.28.0.4}
       PRE_UPGRADE_BACKUP_ENABLED: ${PRE_UPGRADE_BACKUP_ENABLED:-true}
       PRE_UPGRADE_BACKUP_REQUIRED: ${PRE_UPGRADE_BACKUP_REQUIRED:-true}
       PRE_UPGRADE_BACKUP_KEEP: ${PRE_UPGRADE_BACKUP_KEEP:-10}
@@ -84,7 +91,7 @@ services:
       - "${BACKEND_PORT:-8000}:8000"
 
   frontend:
-    image: ghcr.io/git-romer/pokecollector-frontend:${POKECOLLECTOR_VERSION:-1.65.0}
+    image: ghcr.io/git-romer/pokecollector-frontend:${POKECOLLECTOR_VERSION:-1.65.1}
     container_name: pokemon-frontend
     restart: unless-stopped
     depends_on:
@@ -93,8 +100,23 @@ services:
       PUBLIC_MODE: ${PUBLIC_MODE:-false}
       PWA_ENABLED: ${PWA_ENABLED:-}
       OFFLINE_QUEUE_ENABLED: ${OFFLINE_QUEUE_ENABLED:-}
+    # Static address so the backend can trust this container's
+    # X-Forwarded-For headers; keep it in sync with FORWARDED_ALLOW_IPS.
+    networks:
+      default:
+        ipv4_address: ${POKECOLLECTOR_FRONTEND_IP:-172.28.0.4}
     ports:
       - "${FRONTEND_PORT:-3000}:80"
 
 volumes:
   postgres_data:
+
+# The bundled nginx is the only component that may set the client address the
+# backend rate-limits. A fixed subnet gives it a stable address across
+# recreations; if 172.28.0.0/24 is already used on the host, change the subnet
+# and frontend address together and set FORWARDED_ALLOW_IPS to the new address.
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${POKECOLLECTOR_NETWORK_SUBNET:-172.28.0.0/24}

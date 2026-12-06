@@ -33,6 +33,15 @@ requests. Oversized requests return HTTP `413` with a JSON `detail` and
 `Cache-Control: no-store`; ordinary login forms and other upload endpoints are
 unchanged.
 
+Password-login attempts are throttled in a 60-second fixed window by the
+resolved client address and by the normalised username: at most 5 attempts for
+one client and username, and at most 20 attempts from one client across all
+usernames. Throttled requests return HTTP `429` with `Retry-After` and
+`Cache-Control: no-store`. The client address is the address the server
+attributed to the connection; a forwarded address is used only when the
+immediate peer is a trusted proxy. The limiter is per process and complements
+the global default limit.
+
 OIDC behavior, configuration, rollout and host-only identity recovery are
 documented in [OpenID Connect Authentication](OIDC_AUTHENTICATION.md). OIDC
 identity resolution uses exact `(issuer, subject)` pairs; email is not an

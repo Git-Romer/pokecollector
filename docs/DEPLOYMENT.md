@@ -31,6 +31,40 @@ images together:
 POKECOLLECTOR_VERSION=1.57.3
 ```
 
+## Reverse proxy client addresses
+
+The bundled nginx container forwards the browser address in
+`X-Forwarded-For`. The backend trusts that header only when the immediate peer
+is the bundled frontend container, so per-client limits such as password-login
+throttling apply to the browser rather than to nginx's container address.
+
+Uvicorn matches trusted proxy addresses literally; it accepts neither CIDR
+ranges nor service names. The Compose file therefore gives its default network
+a fixed subnet so the frontend keeps a stable address:
+
+| Variable | Purpose | Default |
+| --- | --- | --- |
+| `POKECOLLECTOR_NETWORK_SUBNET` | Subnet for the Compose network | `172.28.0.0/24` |
+| `POKECOLLECTOR_FRONTEND_IP` | Fixed frontend container address | `172.28.0.4` |
+| `FORWARDED_ALLOW_IPS` | Uvicorn's trusted proxy addresses | `172.28.0.4` |
+
+If `172.28.0.0/24` is already used on the host, change the subnet and frontend
+address together and set `FORWARDED_ALLOW_IPS` to the new frontend address. If
+only `FORWARDED_ALLOW_IPS` disagrees with the frontend address, the application
+still serves requests, but every request then shares the frontend's bucket, so
+clients are no longer distinguished.
+
+If Authentik, Authelia, oauth2-proxy or another reverse proxy runs in front of
+the bundled nginx, add its address to `FORWARDED_ALLOW_IPS` as well, for
+example `FORWARDED_ALLOW_IPS=172.28.0.4,192.0.2.10`. The backend walks the
+forwarded list from the right, skipping trusted hops, and uses the first
+untrusted address. Add every proxy in the chain, not only the outermost one.
+
+Never set `FORWARDED_ALLOW_IPS=*` while the backend port is reachable from
+outside the Compose network: a direct client could then choose its own
+rate-limit bucket. Requests that do not arrive through the trusted proxy keep
+their real peer address and cannot forge it with a header.
+
 ## Live webcam scanning needs a secure context
 
 The scanner's live webcam capture mode uses the browser `getUserMedia` API,

@@ -20,9 +20,9 @@ Be kind. Be clear. Assume good intent. Keep feedback constructive.
 - 👤 **Creator:** [Gilles Romer](https://romerg.de/)
 - ✉️ **Contact:** [info@romerg.de](mailto:info@romerg.de)
 
-![Version](https://img.shields.io/badge/version-v1.65.0-e3000b?style=flat-square) ![Dark Theme](https://img.shields.io/badge/theme-dark-1a1a2e?style=flat-square) ![TCGdex](https://img.shields.io/badge/card%20data-TCGdex-e3000b?style=flat-square) ![Docker](https://img.shields.io/badge/deploy-Docker-2496ed?style=flat-square) ![FastAPI](https://img.shields.io/badge/backend-FastAPI-009688?style=flat-square) ![React](https://img.shields.io/badge/frontend-React%2018-61dafb?style=flat-square) [![Support animal rescue](https://img.shields.io/badge/support-animal%20rescue-e3000b?style=flat-square)](https://pokecollector.romerg.de/#support)
+![Version](https://img.shields.io/badge/version-v1.65.1-e3000b?style=flat-square) ![Dark Theme](https://img.shields.io/badge/theme-dark-1a1a2e?style=flat-square) ![TCGdex](https://img.shields.io/badge/card%20data-TCGdex-e3000b?style=flat-square) ![Docker](https://img.shields.io/badge/deploy-Docker-2496ed?style=flat-square) ![FastAPI](https://img.shields.io/badge/backend-FastAPI-009688?style=flat-square) ![React](https://img.shields.io/badge/frontend-React%2018-61dafb?style=flat-square) [![Support animal rescue](https://img.shields.io/badge/support-animal%20rescue-e3000b?style=flat-square)](https://pokecollector.romerg.de/#support)
 
-**Current version:** `v1.65.0` · Releases are tracked on the [GitHub Releases page](https://github.com/Git-Romer/pokecollector/releases).
+**Current version:** `v1.65.1` · Releases are tracked on the [GitHub Releases page](https://github.com/Git-Romer/pokecollector/releases).
 
 ![WebApp Preview](preview-homescreen.png)
 
@@ -386,12 +386,21 @@ registration, rollout, account linking/unlinking, recovery, and security details
 | `PRE_UPGRADE_BACKUP_KEEP` | Number of automatic pre-upgrade backups to retain in `/app/backups`; minimum `1` | `10` |
 | `BACKEND_PORT` | Host port the backend is published on. Change it if another stack on the same host already uses `8000`. The container port is unaffected. | `8000` |
 | `FRONTEND_PORT` | Host port the frontend is published on. Change it if another stack on the same host already uses `3000`. The container port is unaffected. | `3000` |
+| `FORWARDED_ALLOW_IPS` | Comma-separated proxy addresses whose `X-Forwarded-For` header the backend trusts. Defaults to the bundled frontend container's fixed address. Add any reverse proxy placed in front of the bundled nginx; never use `*` while the backend port is reachable from outside the Compose network. | `172.28.0.4` |
+| `POKECOLLECTOR_FRONTEND_IP` | Fixed address for the bundled frontend container. It is the proxy address the backend trusts. Change it together with `POKECOLLECTOR_NETWORK_SUBNET` and `FORWARDED_ALLOW_IPS` when the default subnet is already used on the host. | `172.28.0.4` |
+| `POKECOLLECTOR_NETWORK_SUBNET` | Subnet for the bundled Compose network. Change it together with `POKECOLLECTOR_FRONTEND_IP` and `FORWARDED_ALLOW_IPS` when the default subnet is already used on the host. | `172.28.0.0/24` |
 
 This table covers variables passed through by the bundled Compose file. Custom
 backend deployments can also set advanced process-level variables such as
 `ADMIN_BOOTSTRAP_LOG` and the `POKEDEX_METADATA_BACKFILL_*` controls directly;
 adding those names only to the project `.env` file does not configure the
 standard Compose service.
+
+`FORWARDED_ALLOW_IPS` and the fixed frontend address exist because the backend
+matches trusted proxy addresses literally. See
+[Deployment](docs/DEPLOYMENT.md#reverse-proxy-client-addresses) if the default
+subnet conflicts with an existing network or another reverse proxy sits in
+front of the bundled nginx.
 
 The bundled exact version is the safe default. The separate frontend and
 backend `latest` aliases cannot be updated as one atomic registry operation, so
