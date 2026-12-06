@@ -19,6 +19,7 @@ from services.card_values import effective_market_price, normalize_price_field
 from services.card_visibility import visible_any_card_filter, visible_set_filter
 from services.card_list_names import normalize_card_list_name
 from services.collection_csv import normalize_collection_variant
+from services.csv_safety import csv_safe_cell
 from services.printing_detail_tags import printing_detail_keys
 from services.printing_details import normalize_printing_details, parse_printing_details_csv
 from services.binder_csv import BINDER_CSV_DUPLICATE_QUANTITY_ERROR, combine_binder_required_quantity
@@ -2163,13 +2164,19 @@ def export_binder_csv(
                 continue
         set_ref = card.set_ref
         writer.writerow({
-            "set_code": (set_ref.abbreviation if set_ref and set_ref.abbreviation else card.set_id),
-            "number": card.number,
+            "set_code": csv_safe_cell(
+                set_ref.abbreviation if set_ref and set_ref.abbreviation else card.set_id
+            ),
+            "number": csv_safe_cell(card.number),
             "required_quantity": _safe_required_quantity(entry.required_quantity),
-            "lang": card.lang or "en",
-            "variant": entry.collection_item.variant if entry.collection_item else "",
-            "condition": entry.collection_item.condition if entry.collection_item else "",
-            "printing_details": (
+            "lang": csv_safe_cell(card.lang or "en"),
+            "variant": csv_safe_cell(
+                entry.collection_item.variant if entry.collection_item else ""
+            ),
+            "condition": csv_safe_cell(
+                entry.collection_item.condition if entry.collection_item else ""
+            ),
+            "printing_details": csv_safe_cell(
                 "|".join(tag.name for tag in entry.collection_item.printing_detail_tags)
                 if entry.collection_item else ""
             ),
