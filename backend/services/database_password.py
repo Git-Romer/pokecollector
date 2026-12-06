@@ -7,13 +7,13 @@ that state; there is deliberately no override switch.
 """
 
 import logging
-from urllib.parse import unquote
 
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import ArgumentError
 
 logger = logging.getLogger(__name__)
 
+DEFAULT_DATABASE_URL = "postgresql://pokemon:changeme@localhost:5432/pokemon_tcg"
 DEFAULT_DATABASE_PASSWORD = "changeme"
 
 _INSECURE_PASSWORD_BANNER = """
@@ -46,27 +46,36 @@ See docs/DEPLOYMENT.md ("Database password") for the full procedure.
 
 
 class DatabasePasswordError(RuntimeError):
-    """Raised when DATABASE_URL has a missing, empty or default password."""
+    """Raised when DATABASE_URL is unusable or has an insecure password."""
+
+
+def parse_database_url(database_url: str):
+    """Parse DATABASE_URL without echoing it (and its password) on failure."""
+    try:
+        return make_url(database_url)
+    except (ArgumentError, ValueError):
+        # SQLAlchemy's parse errors can quote the raw URL, including the
+        # password. Suppress the chained exception so startup logs never echo
+        # credentials.
+        raise DatabasePasswordError(
+            "DATABASE_URL could not be parsed. Set POSTGRES_PASSWORD and a valid "
+            "DATABASE_URL; see docs/DEPLOYMENT.md."
+        ) from None
 
 
 def validate_database_password(database_url: str) -> None:
     """Refuse a missing, empty or default password for a non-SQLite database.
 
-    The password is read from the parsed URL and percent-decoded before the
-    comparison, so an encoded form of the default is also rejected.
+    ``make_url`` percent-decodes the password exactly once, so the comparison
+    below uses its value directly and also catches an encoded form of the
+    default.
     """
-    try:
-        url = make_url(database_url)
-    except ArgumentError as exc:
-        raise DatabasePasswordError(
-            "DATABASE_URL could not be parsed. Set POSTGRES_PASSWORD and a valid "
-            "DATABASE_URL; see docs/DEPLOYMENT.md."
-        ) from exc
+    url = parse_database_url(database_url)
 
     if url.get_backend_name() == "sqlite":
         return
 
-    password = unquote(url.password or "")
+    password = url.password or ""
     if password and password != DEFAULT_DATABASE_PASSWORD:
         return
 

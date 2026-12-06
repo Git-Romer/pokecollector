@@ -46,8 +46,8 @@ class DatabasePasswordValidationTests(unittest.TestCase):
             with self.subTest(url=url):
                 validate_database_password(url)
 
-    def test_url_encoded_password_is_decoded_before_the_check(self):
-        # %63hangeme decodes to the default and must still be refused.
+    def test_encoded_default_password_is_rejected(self):
+        # SQLAlchemy decodes %63hangeme to the default before the check.
         with self.assertRaises(DatabasePasswordError):
             validate_database_password(
                 "postgresql://pokemon:%63hangeme@postgres:5432/pokemon_tcg"
@@ -57,6 +57,29 @@ class DatabasePasswordValidationTests(unittest.TestCase):
         validate_database_password(
             "postgresql://pokemon:p%40ss%2Fw0rd%21@postgres:5432/pokemon_tcg"
         )
+
+    def test_literal_percent_escape_text_is_not_decoded_twice(self):
+        # The password is literally %63hangeme: one URL decoding produces the
+        # text, and a second decoding would wrongly turn it into "changeme".
+        validate_database_password(
+            "postgresql://pokemon:%2563hangeme@postgres:5432/pokemon_tcg"
+        )
+
+    def test_malformed_url_errors_do_not_echo_credentials(self):
+        # ArgumentError quotes the raw string, and ValueError may carry parser
+        # detail. Neither may leak through the raised error or its context.
+        for url in (
+            "not a url supersecret",
+            "postgresql://pokemon:supersecret@postgres:notaport/pokemon_tcg",
+        ):
+            with self.subTest(url=url):
+                with self.assertRaises(DatabasePasswordError) as caught:
+                    validate_database_password(url)
+
+                message = f"{caught.exception!s} {caught.exception!r}"
+                self.assertNotIn("supersecret", message)
+                self.assertIsNone(caught.exception.__cause__)
+                self.assertTrue(caught.exception.__suppress_context__)
 
     def test_sqlite_urls_are_not_subject_to_the_password_rule(self):
         validate_database_password("sqlite:///./pokecollector.db")
