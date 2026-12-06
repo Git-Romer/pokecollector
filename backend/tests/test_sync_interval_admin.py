@@ -126,6 +126,32 @@ class SyncRescheduleAuthorizationTests(_ApiTestCase):
                     self.assertEqual(response.status_code, 422)
                     self.assertIsNone(self._stored(key))
 
+    def test_omitted_price_interval_is_rejected_explicitly(self):
+        self._set_user(self.admin)
+        response = self.client.post("/api/sync/reschedule-prices", json={})
+        self.assertEqual(response.status_code, 422)
+        detail = response.json()["detail"]
+        self.assertIn("required", detail)
+        self.assertIn("60", detail)
+        self.assertIn("1440", detail)
+        self.assertIsNone(self._stored("price_sync_interval_minutes"))
+
+    def test_scheduler_default_is_not_a_selectable_price_cadence(self):
+        # 30 minutes remains the scheduler fallback, but it is not one of the
+        # dropdown options and must not be accepted as an explicit cadence.
+        self._set_user(self.admin)
+        response = self.client.post(
+            "/api/sync/reschedule-prices", json={"interval_minutes": 30}
+        )
+        self.assertEqual(response.status_code, 422)
+        self.assertIsNone(self._stored("price_sync_interval_minutes"))
+
+    def test_omitted_full_interval_keeps_the_documented_default(self):
+        self._set_user(self.admin)
+        response = self.client.post("/api/sync/reschedule-full", json={})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self._stored("full_sync_interval_days").value, "5")
+
 
 @unittest.skipUnless(DEPS_AVAILABLE, "FastAPI/httpx are not installed")
 class SettingsIntervalWriterTests(_ApiTestCase):

@@ -6,9 +6,9 @@ from models import SyncLog, User
 from services.sync_service import perform_sync, perform_price_sync
 from services.sync_intervals import (
     DEFAULT_FULL_SYNC_INTERVAL_DAYS,
-    DEFAULT_PRICE_SYNC_INTERVAL_MINUTES,
     parse_full_sync_interval_days,
     parse_price_sync_interval_minutes,
+    price_sync_interval_options,
 )
 import datetime
 import logging
@@ -179,9 +179,17 @@ def reschedule_price_sync(
     from models import Setting
     from services.scheduler import reschedule_price_sync as _reschedule_price
 
+    if "interval_minutes" not in body:
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "interval_minutes is required and must be one of "
+                f"{price_sync_interval_options()} minutes"
+            ),
+        )
     try:
         interval_minutes = parse_price_sync_interval_minutes(
-            body.get("interval_minutes", DEFAULT_PRICE_SYNC_INTERVAL_MINUTES)
+            body["interval_minutes"]
         )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc

@@ -41,6 +41,11 @@ def parse_full_sync_interval_days(value) -> int:
     return days
 
 
+def price_sync_interval_options() -> str:
+    """Return the allowed price-sync intervals as a comma-separated string."""
+    return ", ".join(str(item) for item in sorted(PRICE_SYNC_INTERVAL_MINUTES))
+
+
 def parse_price_sync_interval_minutes(value) -> int:
     """Return a validated price-sync interval in minutes.
 
@@ -48,6 +53,8 @@ def parse_price_sync_interval_minutes(value) -> int:
     """
     minutes = _coerce_int(value)
     if minutes not in PRICE_SYNC_INTERVAL_MINUTES:
-        allowed = ", ".join(str(item) for item in sorted(PRICE_SYNC_INTERVAL_MINUTES))
-        raise ValueError(f"price sync interval must be one of {allowed} minutes")
+        raise ValueError(
+            "price sync interval must be one of "
+            f"{price_sync_interval_options()} minutes"
+        )
     return minutes
