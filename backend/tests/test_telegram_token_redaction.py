@@ -2,8 +2,10 @@
 
 The Bot API puts the token in the request URL, so httpx's request log and any
 exception text are enough to persist it. These tests pin the redaction boundary
-at the producers and handlers that actually emit, and pin that an
-environment-provided token is reported as a source rather than a value.
+at the producers and handlers that actually emit, pin that an
+environment-provided token is reported as a source rather than a value, and pin
+that rotating the environment takes effect without deleting an unmarked stored
+value while a value saved in Settings still overrides it.
 """
 
 import io
@@ -261,9 +263,11 @@ class TelegramEnvironmentSettingsTests(unittest.TestCase):
         self.assertEqual(body["telegram_bot_token_source"], "environment")
         self.assertEqual(body["telegram_chat_id_source"], "environment")
 
-    def test_a_saved_personal_value_overrides_the_environment(self):
+    def test_a_marked_personal_value_overrides_the_environment(self):
         self._add_user_setting("telegram_bot_token", "555:personal-token")
+        self._add_user_setting("telegram_bot_token_origin", "user")
         self._add_user_setting("telegram_chat_id", "-100555")
+        self._add_user_setting("telegram_chat_id_origin", "user")
 
         with self._environment():
             response = self.client.get("/api/settings/")
@@ -273,6 +277,76 @@ class TelegramEnvironmentSettingsTests(unittest.TestCase):
         self.assertEqual(body["telegram_chat_id"], "-100555")
         self.assertNotIn("telegram_bot_token_source", body)
         self.assertNotIn("telegram_chat_id_source", body)
+
+    def test_an_unmarked_stored_value_does_not_hide_a_rotated_environment(self):
+        # A row written by the old migration has no origin marker. It must not
+        # keep an old environment token alive after the environment changes.
+        self._add_user_setting("telegram_bot_token", "999:old-environment")
+        self._add_user_setting("telegram_chat_id", "-100old")
+
+        with self._environment():
+            response = self.client.get("/api/settings/")
+            token_response = self.client.get("/api/settings/telegram_bot_token")
+
+        body = response.json()
+        self.assertNotIn("telegram_bot_token", body)
+        self.assertNotEqual(body.get("telegram_chat_id"), "-100old")
+        self.assertNotIn("999:old-environment", response.text)
+        self.assertNotIn("-100old", response.text)
+        self.assertEqual(body["telegram_bot_token_source"], "environment")
+        self.assertEqual(body["telegram_chat_id_source"], "environment")
+        self.assertEqual(token_response.json()["source"], "environment")
+
+    def test_saving_a_personal_value_marks_it_and_overrides_the_environment(self):
+        from models import UserSetting
+
+        with self._environment():
+            token_response = self.client.post(
+                "/api/settings/telegram_bot_token", json={"value": "555:personal"}
+            )
+            chat_response = self.client.post(
+                "/api/settings/telegram_chat_id", json={"value": "-100555"}
+            )
+            settings_response = self.client.get("/api/settings/")
+
+        self.assertEqual(token_response.status_code, 200)
+        self.assertEqual(chat_response.status_code, 200)
+        body = settings_response.json()
+        self.assertEqual(body["telegram_bot_token"], "555:personal")
+        self.assertEqual(body["telegram_chat_id"], "-100555")
+        self.assertNotIn("telegram_bot_token_source", body)
+
+        origins = {
+            row.key: row.value
+            for row in self.db.query(UserSetting).filter(
+                UserSetting.user_id == self.admin.id,
+                UserSetting.key.like("telegram_%_origin"),
+            )
+        }
+        self.assertEqual(origins["telegram_bot_token_origin"], "user")
+        self.assertEqual(origins["telegram_chat_id_origin"], "user")
+
+    def test_clearing_a_saved_value_restores_the_environment(self):
+        self._add_user_setting("telegram_bot_token", "555:personal")
+        self._add_user_setting("telegram_bot_token_origin", "user")
+
+        with self._environment():
+            self.client.post("/api/settings/telegram_bot_token", json={"value": ""})
+            response = self.client.get("/api/settings/")
+
+        body = response.json()
+        self.assertNotIn("telegram_bot_token", body)
+        self.assertEqual(body["telegram_bot_token_source"], "environment")
+
+    def test_internal_origin_keys_cannot_be_written(self):
+        post = self.client.post(
+            "/api/settings/telegram_bot_token_origin", json={"value": "user"}
+        )
+        put = self.client.put(
+            "/api/settings/", json={"telegram_bot_token_origin": "user"}
+        )
+        self.assertEqual(post.status_code, 422)
+        self.assertEqual(put.status_code, 422)
 
     def test_get_setting_explains_an_environment_value_without_revealing_it(self):
         with self._environment():
@@ -326,6 +400,181 @@ class TelegramEnvironmentSettingsTests(unittest.TestCase):
         self.assertNotEqual(body.get("telegram_chat_id"), self.ENV_CHAT_ID)
         self.assertNotIn("telegram_bot_token_source", body)
         self.assertNotIn("telegram_chat_id_source", body)
+
+
+@unittest.skipUnless(API_TEST_DEPS_AVAILABLE, "FastAPI/httpx are not installed")
+class TelegramCredentialResolutionTests(unittest.TestCase):
+    ENV_TOKEN = "123456789:environment-token"
+    ENV_CHAT_ID = "-100987654321"
+
+    def setUp(self):
+        from database import Base
+        from models import User
+
+        self.engine = create_engine(
+            "sqlite://",
+            connect_args={"check_same_thread": False},
+            poolclass=StaticPool,
+        )
+        Base.metadata.create_all(self.engine)
+        self.Session = sessionmaker(bind=self.engine)
+        self.db = self.Session()
+        self.admin = User(username="admin", hashed_password="x", role="admin")
+        self.trainer = User(username="trainer", hashed_password="x", role="trainer")
+        self.db.add_all([self.admin, self.trainer])
+        self.db.commit()
+
+    def tearDown(self):
+        self.db.close()
+        self.engine.dispose()
+
+    def _environment(self):
+        return patch.dict(
+            os.environ,
+            {
+                "TELEGRAM_BOT_TOKEN": self.ENV_TOKEN,
+                "TELEGRAM_CHAT_ID": self.ENV_CHAT_ID,
+            },
+        )
+
+    def _add_user_setting(self, user_id, key, value):
+        from models import UserSetting
+
+        self.db.add(UserSetting(user_id=user_id, key=key, value=value))
+        self.db.commit()
+
+    def test_a_fresh_admin_uses_the_environment(self):
+        # bootstrap_admin creates the first administrator after init_db ran, so
+        # no per-user row exists yet. The user path must still resolve env values.
+        from services.telegram import _get_telegram_credentials
+
+        with self._environment():
+            credentials = _get_telegram_credentials(self.db, self.admin.id)
+
+        self.assertEqual(credentials, (self.ENV_TOKEN, self.ENV_CHAT_ID))
+
+    def test_a_marked_personal_value_wins(self):
+        from services.telegram import _get_telegram_credentials
+
+        self._add_user_setting(self.admin.id, "telegram_bot_token", "555:personal")
+        self._add_user_setting(self.admin.id, "telegram_bot_token_origin", "user")
+        self._add_user_setting(self.admin.id, "telegram_chat_id", "-100555")
+        self._add_user_setting(self.admin.id, "telegram_chat_id_origin", "user")
+
+        with self._environment():
+            credentials = _get_telegram_credentials(self.db, self.admin.id)
+
+        self.assertEqual(credentials, ("555:personal", "-100555"))
+
+    def test_an_unmarked_value_loses_to_a_rotated_environment(self):
+        from services.telegram import _get_telegram_credentials
+
+        self._add_user_setting(self.admin.id, "telegram_bot_token", "999:old-environment")
+        self._add_user_setting(self.admin.id, "telegram_chat_id", "-100old")
+
+        with self._environment():
+            credentials = _get_telegram_credentials(self.db, self.admin.id)
+
+        self.assertEqual(credentials, (self.ENV_TOKEN, self.ENV_CHAT_ID))
+
+    def test_an_unmarked_value_is_used_when_the_environment_is_unset(self):
+        from services.telegram import _get_telegram_credentials
+
+        self._add_user_setting(self.admin.id, "telegram_bot_token", "555:stored")
+        self._add_user_setting(self.admin.id, "telegram_chat_id", "-100555")
+
+        with patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("TELEGRAM_BOT_TOKEN", None)
+            os.environ.pop("TELEGRAM_CHAT_ID", None)
+            credentials = _get_telegram_credentials(self.db, self.admin.id)
+
+        self.assertEqual(credentials, ("555:stored", "-100555"))
+
+    def test_a_trainer_does_not_use_the_admin_environment(self):
+        from services.telegram import _get_telegram_credentials
+
+        with self._environment():
+            credentials = _get_telegram_credentials(self.db, self.trainer.id)
+
+        self.assertEqual(credentials, ("", ""))
+
+    def test_system_level_uses_the_environment(self):
+        from services.telegram import _get_telegram_credentials
+
+        with self._environment():
+            credentials = _get_telegram_credentials(self.db, None)
+
+        self.assertEqual(credentials, (self.ENV_TOKEN, self.ENV_CHAT_ID))
+
+
+@unittest.skipUnless(API_TEST_DEPS_AVAILABLE, "FastAPI/httpx are not installed")
+class AdminSettingsMigrationTests(unittest.TestCase):
+    def setUp(self):
+        from database import Base
+        from models import User
+
+        self.engine = create_engine(
+            "sqlite://",
+            connect_args={"check_same_thread": False},
+            poolclass=StaticPool,
+        )
+        Base.metadata.create_all(self.engine)
+        self.Session = sessionmaker(bind=self.engine)
+        self.db = self.Session()
+        self.admin = User(username="admin", hashed_password="x", role="admin")
+        self.db.add(self.admin)
+        self.db.commit()
+
+    def tearDown(self):
+        self.db.close()
+        self.engine.dispose()
+
+    def _user_settings(self, key):
+        from models import UserSetting
+
+        return self.db.query(UserSetting).filter(
+            UserSetting.user_id == self.admin.id,
+            UserSetting.key == key,
+        ).all()
+
+    def test_environment_telegram_credentials_are_not_copied(self):
+        from database import migrate_admin_user_settings
+
+        with patch.dict(
+            os.environ,
+            {
+                "TELEGRAM_BOT_TOKEN": "123:environment",
+                "TELEGRAM_CHAT_ID": "-100environment",
+                "GEMINI_API_KEY": "gemini-environment",
+            },
+            clear=False,
+        ):
+            self.assertTrue(migrate_admin_user_settings(self.db))
+
+        self.assertEqual(self._user_settings("telegram_bot_token"), [])
+        self.assertEqual(self._user_settings("telegram_chat_id"), [])
+        # The scanner still reads its key only from the user row.
+        self.assertEqual(
+            [row.value for row in self._user_settings("gemini_api_key")],
+            ["gemini-environment"],
+        )
+
+    def test_a_legacy_global_telegram_value_is_still_copied(self):
+        from database import migrate_admin_user_settings
+        from models import Setting
+
+        self.db.add(Setting(key="telegram_bot_token", value="global-token"))
+        self.db.commit()
+
+        with patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("TELEGRAM_BOT_TOKEN", None)
+            os.environ.pop("TELEGRAM_CHAT_ID", None)
+            self.assertTrue(migrate_admin_user_settings(self.db))
+
+        self.assertEqual(
+            [row.value for row in self._user_settings("telegram_bot_token")],
+            ["global-token"],
+        )
 
 
 if __name__ == "__main__":

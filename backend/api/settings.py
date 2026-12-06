@@ -1,5 +1,4 @@
 import logging
-import os
 import re
 from urllib.parse import urlsplit, urlunsplit
 
@@ -33,6 +32,15 @@ from services.scan_trace import (
     delete_user_traces,
     trace_available,
     trace_deletion_available,
+)
+from services.telegram_credentials import (
+    CHAT_ID_KEY,
+    ENVIRONMENT_ORIGIN,
+    INTERNAL_SETTING_KEYS,
+    TOKEN_KEY,
+    USER_ORIGIN,
+    record_user_origin,
+    resolve_telegram_credentials,
 )
 
 from services.scan_providers import (
@@ -215,11 +223,6 @@ def _apply_setting_side_effect(db: Session, key: str, value: str) -> None:
         )
 
 
-def _is_admin(db: Session, user_id: int) -> bool:
-    user = db.query(User).filter(User.id == user_id).first()
-    return user is not None and user.role == "admin"
-
-
 def _get_user_settings(db: Session, user_id: int) -> dict:
     """Get all settings for a user: per-user from user_settings, global from settings."""
     result = {}
@@ -229,29 +232,24 @@ def _get_user_settings(db: Session, user_id: int) -> dict:
         if row.key in ADMIN_ONLY_KEYS:
             result[row.key] = row.value
 
-    # Load this user's own settings
+    # Load this user's own settings. Telegram credentials are resolved below so
+    # an environment rotation is not hidden by a stale stored copy.
     for row in db.query(UserSetting).filter(UserSetting.user_id == user_id).all():
         if row.key not in MANAGED_SCANNER_KEYS:
             result[row.key] = row.value
 
-    # Environment-provided Telegram credentials are reported as a source flag
-    # instead of a value. The startup migration also copies them into the admin
-    # user's rows, so a stored value that matches the environment is treated the
-    # same way: GET /api/settings must not hand the bot token back to the browser
-    # or leave it in the settings cache. Saving a different value overrides it.
-    if _is_admin(db, user_id):
-        env_token = os.environ.get("TELEGRAM_BOT_TOKEN", "")
-        if env_token and result.get("telegram_bot_token") == env_token:
-            result.pop("telegram_bot_token", None)
-            result["telegram_bot_token_source"] = "environment"
-        elif env_token and "telegram_bot_token" not in result:
-            result["telegram_bot_token_source"] = "environment"
-        env_chat_id = os.environ.get("TELEGRAM_CHAT_ID", "")
-        if env_chat_id and result.get("telegram_chat_id") == env_chat_id:
-            result.pop("telegram_chat_id", None)
-            result["telegram_chat_id_source"] = "environment"
-        elif env_chat_id and "telegram_chat_id" not in result:
-            result["telegram_chat_id_source"] = "environment"
+    for key in (TOKEN_KEY, CHAT_ID_KEY, *INTERNAL_SETTING_KEYS):
+        result.pop(key, None)
+
+    credentials = resolve_telegram_credentials(db, user_id)
+    if credentials.token_source == USER_ORIGIN:
+        result[TOKEN_KEY] = credentials.token
+    elif credentials.token_source == ENVIRONMENT_ORIGIN:
+        result[f"{TOKEN_KEY}_source"] = ENVIRONMENT_ORIGIN
+    if credentials.chat_id_source == USER_ORIGIN:
+        result[CHAT_ID_KEY] = credentials.chat_id
+    elif credentials.chat_id_source == ENVIRONMENT_ORIGIN:
+        result[f"{CHAT_ID_KEY}_source"] = ENVIRONMENT_ORIGIN
 
     for key, value in DEFAULT_SETTINGS.items():
         result.setdefault(key, value)
@@ -721,6 +719,8 @@ def update_settings(data: dict, db: Session = Depends(get_db), current_user: Use
             status_code=409,
             detail="Use the atomic scanner configuration endpoint for scanner settings.",
         )
+    if INTERNAL_SETTING_KEYS.intersection(data):
+        raise HTTPException(status_code=422, detail="Internal setting")
     pending_side_effects = []
     for key, value in data.items():
         _refuse_dedicated_setting(key)
@@ -744,6 +744,7 @@ def update_settings(data: dict, db: Session = Depends(get_db), current_user: Use
                 row.value = coerced_value
             else:
                 db.add(UserSetting(user_id=current_user.id, key=key, value=coerced_value))
+        record_user_origin(db, current_user.id, key, coerced_value)
     for key, value in pending_side_effects:
         _apply_setting_side_effect(db, key, value)
     db.commit()
@@ -866,6 +867,8 @@ def set_setting(key: str, body: dict, db: Session = Depends(get_db), current_use
             status_code=409,
             detail="Use the atomic scanner configuration endpoint for scanner settings.",
         )
+    if key in INTERNAL_SETTING_KEYS:
+        raise HTTPException(status_code=422, detail="Internal setting")
     _refuse_dedicated_setting(key)
     value = _coerce_setting_value(key, body.get("value", ""))
     if key in ADMIN_ONLY_KEYS:
@@ -887,5 +890,6 @@ def set_setting(key: str, body: dict, db: Session = Depends(get_db), current_use
             db.add(UserSetting(user_id=current_user.id, key=key, value=value))
     if key in ADMIN_ONLY_KEYS:
         _apply_setting_side_effect(db, *pending_side_effect)
+    record_user_origin(db, current_user.id, key, value)
     db.commit()
     return {"key": key, "value": value}

@@ -1541,6 +1541,43 @@ def migrate_card_ids():
         db.close()
 
 
+def migrate_admin_user_settings(db) -> bool:
+    """Move legacy global per-user settings to the first administrator.
+
+    Environment credentials are deliberately not copied. Telegram values are
+    resolved from the environment at read time, so a copy would leave a stale
+    row behind when the environment is rotated. The Gemini key keeps its
+    environment seed because the scanner reads it only from the user row.
+    """
+    from models import Setting, User, UserSetting
+
+    admin = db.query(User).filter(User.role == "admin").first()
+    if not admin:
+        return False
+
+    per_user_keys = {
+        "language", "currency", "price_primary", "price_display",
+        "telegram_bot_token", "telegram_chat_id", "telegram_enabled",
+        "price_alerts_enabled", "price_alert_threshold",
+        "gemini_api_key", "trainer_name", "portfolio_display_mode",
+    }
+    for key in per_user_keys:
+        existing_user_setting = db.query(UserSetting).filter(
+            UserSetting.user_id == admin.id, UserSetting.key == key
+        ).first()
+        if existing_user_setting:
+            continue
+        global_row = db.query(Setting).filter(Setting.key == key).first()
+        if global_row:
+            db.add(UserSetting(user_id=admin.id, key=key, value=global_row.value))
+        elif key == "gemini_api_key":
+            value = os.environ.get("GEMINI_API_KEY", "").strip()
+            if value:
+                db.add(UserSetting(user_id=admin.id, key=key, value=value))
+    db.commit()
+    return True
+
+
 def init_db(*, enable_oidc_schema: bool | None = None):
     """Initialize the database: create tables, run migrations, seed settings.
 
@@ -1635,39 +1672,10 @@ def init_db(*, enable_oidc_schema: bool | None = None):
         db.rollback()
         logger.warning("Digital catalogue flag refresh: %s", e)
 
-    # v42: Migrate per-user settings from global to admin user
+    # v42: Move legacy global per-user settings to the first admin. Environment
+    # credentials are resolved at read time instead of being copied into rows.
     try:
-        from models import UserSetting
-        admin = db.query(User).filter(User.role == "admin").first()
-        if admin:
-            per_user_keys = {
-                "language", "currency", "price_primary", "price_display",
-                "telegram_bot_token", "telegram_chat_id", "telegram_enabled",
-                "price_alerts_enabled", "price_alert_threshold",
-                "gemini_api_key", "trainer_name", "portfolio_display_mode",
-            }
-            for key in per_user_keys:
-                existing_user_setting = db.query(UserSetting).filter(
-                    UserSetting.user_id == admin.id, UserSetting.key == key
-                ).first()
-                if existing_user_setting:
-                    continue
-                global_row = db.query(Setting).filter(Setting.key == key).first()
-                if global_row:
-                    db.add(UserSetting(user_id=admin.id, key=key, value=global_row.value))
-                elif key == "telegram_bot_token":
-                    val = os.environ.get("TELEGRAM_BOT_TOKEN", "")
-                    if val:
-                        db.add(UserSetting(user_id=admin.id, key=key, value=val))
-                elif key == "telegram_chat_id":
-                    val = os.environ.get("TELEGRAM_CHAT_ID", "")
-                    if val:
-                        db.add(UserSetting(user_id=admin.id, key=key, value=val))
-                elif key == "gemini_api_key":
-                    val = os.environ.get("GEMINI_API_KEY", "")
-                    if val:
-                        db.add(UserSetting(user_id=admin.id, key=key, value=val))
-            db.commit()
+        migrate_admin_user_settings(db)
     except Exception as e:
         db.rollback()
         logger.warning("User settings migration: %s", e)
