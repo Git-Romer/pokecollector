@@ -10,7 +10,8 @@ import { CardItem, CustomCardModal, CardModal } from '../components/CardItem'
 import { useSettings } from '../contexts/SettingsContext'
 import Sheet from '../components/ui/Sheet'
 import CardScanner from '../components/UnifiedCardScanner'
-import { getDefaultVariantOrNull } from '../utils/cardVariants'
+import { getDefaultVariant, getDefaultVariantOrNull } from '../utils/cardVariants'
+import { getPrimaryCardPrice } from '../utils/prices'
 import { cardNumberMatches } from '../utils/cardNumbers'
 import { normalizeSearchText, textIncludes } from '../utils/textSearch'
 import { useVisibleTcgdexLanguages } from '../hooks/useVisibleTcgdexLanguages'
@@ -163,7 +164,7 @@ export function buildCardSearchParams(filters, langFilter, page, pageSize) {
 }
 
 export default function CardSearch() {
-  const { t, settings, formatPrice } = useSettings()
+  const { t, settings, formatPrice, pricePrimary, pricePrimaryField } = useSettings()
   const visibleLanguages = useVisibleTcgdexLanguages()
   const queryClient = useQueryClient()
   const location = useLocation()
@@ -846,7 +847,7 @@ export default function CardSearch() {
             <WindowedCardGrid className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4" items={data.data || []} renderItem={(card) => {
                 const imgSrc = card.images?.small || card.images_small || (card.image ? `${card.image}/low.webp` : null)
                 const isSelected = selectedItems.has(card.id)
-                const cardPrice = card.price_market ?? card.price_trend ?? null
+                const cardPrice = getPrimaryCardPrice(card, getDefaultVariant(card), pricePrimary, pricePrimaryField)
                 return (
                   <CardDisplay
                     key={card.id}

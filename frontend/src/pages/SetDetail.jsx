@@ -9,7 +9,8 @@ import { useSettings } from '../contexts/SettingsContext'
 import toast from 'react-hot-toast'
 import clsx from 'clsx'
 import { resolveCardImageUrl, resolveSetImageUrl } from '../utils/imageUrl'
-import { HOLO_FIELD_MAP } from '../utils/prices'
+import { getEffectiveCardPrice } from '../utils/prices'
+import { getDefaultVariant } from '../utils/cardVariants'
 import { useDetailBackNavigation } from '../hooks/useListScrollRestoration'
 import { CardDisplay, CardLegend } from '../components/card-system'
 import { CardModal } from '../components/CardItem'
@@ -42,23 +43,8 @@ function compareNumberLike(a, b) {
   return String(a || '').localeCompare(String(b || ''), undefined, { numeric: true, sensitivity: 'base' })
 }
 
-function positivePrice(value) {
-  if (value == null) return null
-  const price = Number(value)
-  return Number.isFinite(price) && price > 0 ? price : null
-}
-
 function setSortPrice(card, pricePrimaryField) {
-  const holoField = HOLO_FIELD_MAP[pricePrimaryField]
-  const candidates = [
-    card?.[pricePrimaryField],
-    holoField ? card?.[holoField] : null,
-    card?.price_market_holo,
-    card?.price_market,
-  ]
-    .map(positivePrice)
-    .filter(price => price != null)
-  return candidates.length ? Math.max(...candidates) : 0
+  return getEffectiveCardPrice(card, getDefaultVariant(card), pricePrimaryField)
 }
 
 function sortSetCards(cards, sortBy, pricePrimaryField) {
