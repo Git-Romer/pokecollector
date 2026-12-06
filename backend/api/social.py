@@ -193,6 +193,10 @@ def _card_payload(card: Card | None):
         return None
     payload = _card_to_dict(card)
     custom_image_url = payload.pop("custom_image_url", None)
+    # The viewer is not the owner of this card, so no per-user override fields
+    # may travel with a shared or public payload.
+    payload.pop("custom_image_url_override", None)
+    payload.pop("custom_image_proxy_url", None)
     payload["has_custom_image_fallback"] = bool(
         custom_image_url and not (card.images_small or card.images_large)
     )

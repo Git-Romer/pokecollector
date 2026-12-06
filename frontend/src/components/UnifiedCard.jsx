@@ -27,7 +27,7 @@ export function getCardFallbackKinds(card = {}, priceField = 'price_trend') {
     || card.image,
   )
   const hasManualArtworkFallback = Boolean(card.has_custom_image_fallback)
-    || (Boolean(card.custom_image_url) && !hasOfficialArtwork)
+    || (Boolean(card.custom_image_url || card.custom_image_url_override) && !hasOfficialArtwork)
 
   return FALLBACK_KIND_ORDER.filter((kind) => (
     Boolean(card?.[`${kind}_source_lang`])

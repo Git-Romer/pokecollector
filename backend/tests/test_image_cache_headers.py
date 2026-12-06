@@ -278,7 +278,7 @@ class ImageCacheHeadersTests(unittest.TestCase):
         fetch.side_effect = save_fixture
         get_card_image("clear_en", "large", db=self.db)
         self.assertEqual(self.db.query(ImageCache).count(), 2)
-        update_card_custom_image("clear_en", CardCustomImageUpdate(custom_image_url=None), db=self.db, current_user=SimpleNamespace(id=1))
+        update_card_custom_image("clear_en", CardCustomImageUpdate(custom_image_url=None, scope="shared"), db=self.db, current_user=SimpleNamespace(id=1, role="admin"))
         self.assertEqual(self.db.query(ImageCache).count(), 1)
         self.assertEqual(self.db.query(ImageCache).one().image_key, "unrelated")
 

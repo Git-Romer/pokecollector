@@ -182,7 +182,7 @@ export default function Analytics() {
     selectedCard,
     settings.prefer_own_card_photos === 'true',
   )
-  const selectedHasCatalogueImage = hasCatalogueImage(selectedCard) || Boolean(selectedCard?.custom_image_url)
+  const selectedHasCatalogueImage = hasCatalogueImage(selectedCard) || Boolean(selectedCard?.custom_image_url || selectedCard?.custom_image_url_override)
   const selectedImage = selectedImageSource === 'own' && selectedOwnPhotoUrl
     ? selectedOwnPhotoUrl
     : resolveCardImageUrl(selectedCard, 'large')

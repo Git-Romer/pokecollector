@@ -541,8 +541,9 @@ export function CardModal({ card, onClose, onEdit, defaultLang = 'en', ownedItem
   const [collectionLang, setCollectionLang] = useState(card.lang || defaultLang || 'en')
   const [purchasePrice, setPurchasePrice] = useState('')
   const [resolvedCardId, setResolvedCardId] = useState(card.id)
-  const [customImageUrl, setCustomImageUrl] = useState(card.custom_image_url || '')
-  const [savedCustomImageUrl, setSavedCustomImageUrl] = useState(card.custom_image_url || '')
+  const [customImageUrl, setCustomImageUrl] = useState(card.custom_image_url_override || '')
+  const [savedCustomImageUrl, setSavedCustomImageUrl] = useState(card.custom_image_url_override || '')
+  const [customImageProxyUrlState, setCustomImageProxyUrlState] = useState(card.custom_image_proxy_url || null)
   const [customImageVersion, setCustomImageVersion] = useState(0)
   const [localOwnedItems, setLocalOwnedItems] = useState(() => ownedItems || card.owned_items || [])
   const customImageInputId = useId()
@@ -560,10 +561,11 @@ export function CardModal({ card, onClose, onEdit, defaultLang = 'en', ownedItem
   }, [card.id])
 
   useEffect(() => {
-    const nextUrl = card.custom_image_url || ''
+    const nextUrl = card.custom_image_url_override || ''
     setCustomImageUrl(nextUrl)
     setSavedCustomImageUrl(nextUrl)
-  }, [card.id, card.custom_image_url])
+    setCustomImageProxyUrlState(card.custom_image_proxy_url || null)
+  }, [card.id, card.custom_image_url_override, card.custom_image_proxy_url])
 
   useEffect(() => {
     setCollectionLang(card.lang || defaultLang || 'en')
@@ -576,8 +578,8 @@ export function CardModal({ card, onClose, onEdit, defaultLang = 'en', ownedItem
   const hasApiImage = Boolean(card?.images?.large || card?.images_large || card?.images?.small || card?.images_small || card?.image)
   const customImageCardId = card?.card_id || card?.id
   const canEditCustomImage = !card.is_custom && !hasApiImage && typeof customImageCardId === 'string'
-  const customImageProxyUrl = canEditCustomImage && savedCustomImageUrl
-    ? `${cardImageUrl(customImageCardId, 'large')}?v=${customImageVersion}`
+  const customImageProxyUrl = canEditCustomImage
+    ? `${customImageProxyUrlState || cardImageUrl(customImageCardId, 'large')}?v=${customImageVersion}`
     : null
   const manualImageProxyUrl = card.is_custom ? resolveCardImageUrl(card, 'large') : null
   const officialLargeProxyUrl = !card.is_custom && (card?.images?.large || card?.images_large)
@@ -679,9 +681,10 @@ export function CardModal({ card, onClose, onEdit, defaultLang = 'en', ownedItem
   const customImageMutation = useMutation({
     mutationFn: (url) => updateCardCustomImage(card.card_id || card.id, { custom_image_url: url || null }),
     onSuccess: (updatedCard) => {
-      const nextUrl = updatedCard?.custom_image_url || ''
+      const nextUrl = updatedCard?.custom_image_url_override || ''
       setCustomImageUrl(nextUrl)
       setSavedCustomImageUrl(nextUrl)
+      setCustomImageProxyUrlState(updatedCard?.custom_image_proxy_url || null)
       setCustomImageVersion((version) => version + 1)
       toast.success(t('card.customImageSaved'))
       invalidateCardState(queryClient)
@@ -815,7 +818,7 @@ export function CardModal({ card, onClose, onEdit, defaultLang = 'en', ownedItem
                   onChange={(e) => setCustomImageUrl(e.target.value)}
                   className="input w-full"
                 />
-                {customImageProxyUrl && (
+                {savedCustomImageUrl && customImageProxyUrl && (
                   <div className="w-20 h-28 rounded overflow-hidden border border-border">
                     <img src={customImageProxyUrl} alt="" className="w-full h-full object-cover" />
                   </div>

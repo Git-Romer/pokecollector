@@ -845,7 +845,7 @@ export default function CardSearch() {
             </div>
           ) : (
             <WindowedCardGrid className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4" items={data.data || []} renderItem={(card) => {
-                const imgSrc = card.images?.small || card.images_small || (card.image ? `${card.image}/low.webp` : null)
+                const imgSrc = card.images?.small || card.images_small || (card.image ? `${card.image}/low.webp` : null) || card.custom_image_proxy_url || null
                 const isSelected = selectedItems.has(card.id)
                 const cardPrice = getPrimaryCardPrice(card, getDefaultVariant(card), pricePrimary, pricePrimaryField)
                 return (

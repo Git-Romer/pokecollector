@@ -58,7 +58,7 @@ never performs implicit admin bootstrap.
 | GET | `/api/cards/{card_id}/lang/{lang}` | Resolve equivalent card in another language |
 | GET | `/api/cards/{card_id}/price-history` | Price history |
 | GET | `/api/cards/{card_id}/valuation` | Matching-variant value with source and selected-currency conversion |
-| PUT | `/api/cards/{card_id}/custom-image` | Set/clear a validated HTTPS fallback image for an API card with no TCGdex artwork |
+| PUT | `/api/cards/{card_id}/custom-image` | Set/clear the signed-in trainer's HTTPS fallback image for an API card with no TCGdex artwork; `scope="shared"` edits the installation-wide fallback and requires an administrator |
 | GET | `/api/cards/{card_id}` | Card detail |
 | POST | `/api/cards/recognize` | Card recognition through the user's configured vision provider |
 | POST | `/api/cards/recognize/jobs` | Sanitize and enqueue up to 50 persistent scan photos |
@@ -349,6 +349,7 @@ included in these species statistics, but remain reachable in Collection.
 | POST | `/api/sync/reschedule-prices` | Reschedule price sync |
 | GET | `/api/sync/status` | Sync status and history |
 | GET | `/api/images/card/{card_id}/{size}` | Card image proxy/cache |
+| GET | `/api/images/card-override/{override_id}` | Unguessable proxy/cache for one trainer's manual card image fallback |
 | GET | `/api/images/set/{set_id}/{image_type}` | Set logo/symbol proxy/cache |
 | GET | `/api/images/product/{product_id}` | Token-gated, size-limited proxy for a validated product image |
 | GET | `/api/settings/` | Effective settings for current user |

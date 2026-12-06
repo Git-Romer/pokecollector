@@ -713,6 +713,19 @@ def _run_migrations(conn):
             CONSTRAINT uq_push_subscription_endpoint UNIQUE (endpoint)
         )""",
         "CREATE INDEX IF NOT EXISTS ix_push_subscriptions_user_id ON push_subscriptions(user_id)",
+        # Per-user manual image fallbacks for catalogue cards without official
+        # artwork. The shared cards.custom_image_url stays admin-managed, so this
+        # table is the only place a trainer's own fallback is stored.
+        """CREATE TABLE IF NOT EXISTS card_image_overrides (
+            id VARCHAR(36) PRIMARY KEY,
+            user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            card_id VARCHAR NOT NULL REFERENCES cards(id) ON DELETE CASCADE,
+            url VARCHAR NOT NULL,
+            created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+            updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
+            CONSTRAINT uq_card_image_override_user_card UNIQUE (user_id, card_id)
+        )""",
+        "CREATE INDEX IF NOT EXISTS ix_card_image_overrides_card_id ON card_image_overrides(card_id)",
     ]
     for stmt in migrations:
         try:

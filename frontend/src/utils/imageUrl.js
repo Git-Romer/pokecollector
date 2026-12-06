@@ -24,7 +24,15 @@ export const resolveCardImageUrl = (card, size = 'small') => {
   // card_id is the actual card identifier (e.g. "sv1-1_de")
   // id might be a collection item integer ID, so prefer card_id or string id
   const cid = card?.card_id || (typeof card?.id === 'string' ? card.id : null)
-  if (cid) return cardImageUrl(cid, size)
+  const overrideUrl = card?.custom_image_proxy_url || null
+  if (cid) {
+    // Official TCGdex artwork wins over a manual fallback. The per-user
+    // override URL is unguessable and needs no bearer token, so an <img> can
+    // load it directly instead of the card-id proxy (which cannot know who is
+    // signed in).
+    if (!hasCatalogueImage(card) && overrideUrl) return overrideUrl
+    return cardImageUrl(cid, size)
+  }
 
   if (size === 'large') {
     return card?.images?.large
@@ -32,6 +40,7 @@ export const resolveCardImageUrl = (card, size = 'small') => {
       || (card?.image ? `${card.image}/high.webp` : null)
       || card?.images?.small
       || card?.images_small
+      || overrideUrl
       || card?.custom_image_url
       || card?.image_url
       || null
@@ -40,6 +49,7 @@ export const resolveCardImageUrl = (card, size = 'small') => {
   return card?.images?.small
     || card?.images_small
     || (card?.image ? `${card.image}/low.webp` : null)
+    || overrideUrl
     || card?.custom_image_url
     || card?.image_url
     || null

@@ -5,6 +5,7 @@ from api.collection import _annotate_scan_photos
 from database import get_db
 from models import CollectionItem, Card, Set, PortfolioSnapshot, SyncLog, User
 from services.card_values import effective_market_price, normalize_price_field
+from services.card_image_overrides import decorate_cards_with_overrides
 from services.card_visibility import visible_any_card_filter, visible_set_filter
 from services.portfolio_valuation import (
     PORTFOLIO_CALCULATION_VERSION,
@@ -33,6 +34,7 @@ def get_dashboard(
         visible_any_card_filter(db, current_user.id, "all"),
     ).all()
     _annotate_scan_photos(db, current_user, items)
+    decorate_cards_with_overrides(db, current_user.id, [item.card for item in items])
 
     total_cards = sum(item.quantity for item in items)
     unique_cards = len(items)
@@ -95,6 +97,8 @@ def get_dashboard(
             "rarity": card.rarity,
             "is_custom": card.is_custom,
             "custom_image_url": card.custom_image_url,
+            "custom_image_url_override": getattr(card, "custom_image_url_override", None),
+            "custom_image_proxy_url": getattr(card, "custom_image_proxy_url", None),
             "data_source_lang": card.data_source_lang,
             "price_source_lang": card.price_source_lang,
             "image_source_lang": card.image_source_lang,
@@ -147,6 +151,8 @@ def get_dashboard(
                 "price_market": effective_market_price(item.card, item.variant, price_field),
                 "is_custom": item.card.is_custom,
                 "custom_image_url": item.card.custom_image_url,
+                "custom_image_url_override": getattr(item.card, "custom_image_url_override", None),
+                "custom_image_proxy_url": getattr(item.card, "custom_image_proxy_url", None),
                 "data_source_lang": item.card.data_source_lang,
                 "price_source_lang": item.card.price_source_lang,
                 "image_source_lang": item.card.image_source_lang,
