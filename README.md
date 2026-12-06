@@ -262,7 +262,8 @@ For scanner keys, hosted OpenAI, Ollama, and other compatible vision servers, se
 
 - In single-user mode, login is skipped and the app auto-authenticates as admin
 - In multi-user mode, use the admin account created from `ADMIN_USERNAME` / `ADMIN_PASSWORD`
-- If `ADMIN_PASSWORD` is omitted, a random password may be logged during bootstrap
+- If `ADMIN_PASSWORD` is omitted, a random password is generated and written to `data/auth/initial_admin_password` (mode `0600`). The first-run log names that file and never prints the password; read it with `docker compose exec backend cat data/auth/initial_admin_password`, keep it safe, then delete it. The first multi-user sign-in requires choosing a new password.
+- In single-user mode the app signs in as the bootstrap admin directly, so any forced password change waits until multi-user mode is enabled and a password login happens.
 
 > [!WARNING]
 > Single-user mode has no authentication: every client that can reach the app is treated as the administrator. Use it only on a trusted local network. Do not expose a single-user installation to the internet; enable multi-user mode and protect public deployments with HTTPS and an appropriately configured reverse proxy.
@@ -299,7 +300,7 @@ The **Users** tab is only visible to admin users and only while multi-user mode 
 
 ### Enabling multi-user mode without locking yourself out
 
-Turning on multi-user mode enforces the login screen immediately and signs you out, and you then sign back in as the bootstrap admin. In single-user mode you never had to enter that password, so if you did not set `ADMIN_PASSWORD` it is the random one from the first-run log and you may not know it. Set a known password **before** enabling multi-user mode. From the host:
+Turning on multi-user mode enforces the login screen immediately and signs you out, and you then sign back in as the bootstrap admin. In single-user mode you never had to enter that password, so if you did not set `ADMIN_PASSWORD` it is the generated one in `data/auth/initial_admin_password` (the first-run log names the file); the first multi-user sign-in then requires choosing a new password. If that file is no longer available, reset the password **before** enabling multi-user mode. From the host:
 
 ```bash
 # Docker
@@ -353,7 +354,7 @@ registration, rollout, account linking/unlinking, recovery, and security details
 | Variable | Description | Default |
 |----------|-------------|---------|
 | `ADMIN_USERNAME` | Username for the bootstrap admin account | `admin` |
-| `ADMIN_PASSWORD` | Password for the bootstrap admin account | Random, optionally logged |
+| `ADMIN_PASSWORD` | Password for the bootstrap admin account | Random; written to `data/auth/initial_admin_password` (mode `0600`) |
 | `GEMINI_API_KEY` | Initial Gemini key for the admin user; other users configure their own key in Settings | *(empty)* |
 | `GEMINI_MODEL` | Gemini model used by the card scanner. Change this if Google retires the default model for new API keys. | `gemini-flash-latest` |
 | `OPENAI_SCANNER_ENABLED` | Exposes the OpenAI-compatible provider in Scanner Settings. It stays hidden until deliberately enabled by an administrator. | `false` |
@@ -392,6 +393,14 @@ backend deployments can also set advanced process-level variables such as
 `ADMIN_BOOTSTRAP_LOG` and the `POKEDEX_METADATA_BACKFILL_*` controls directly;
 adding those names only to the project `.env` file does not configure the
 standard Compose service.
+
+`ADMIN_BOOTSTRAP_LOG=false` only suppresses printing a generated password to the
+log when it cannot be written to the auth directory. A password supplied through
+`ADMIN_PASSWORD` is never logged, and the generated-password file path is always
+reported. `AUTH_DIR` overrides the directory that receives the generated-password
+file (default `data/auth/`, beside the JWT signing key; `DATA_DIR` and
+`JWT_SECRET_FILE` move that default as well). The file is created once and is
+never overwritten.
 
 The bundled exact version is the safe default. The separate frontend and
 backend `latest` aliases cannot be updated as one atomic registry operation, so

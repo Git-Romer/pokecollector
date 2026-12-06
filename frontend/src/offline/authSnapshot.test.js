@@ -62,9 +62,14 @@ describe('authSnapshot', () => {
     expect(readAuthSnapshot({ token: 't', now: () => NOW, storage: seeded({ user: { ...user, id: '3' } }) })).toBeNull()
   })
 
-  it('rejects must_change_password', () => {
+  it('rejects must_change_password in multi-user mode', () => {
     const storage = seeded({ user: { ...user, must_change_password: true } })
     expect(readAuthSnapshot({ token: 't', now: () => NOW, storage })).toBeNull()
+  })
+
+  it('accepts must_change_password in single-user mode', () => {
+    const storage = seeded({ multiUser: false, user: { ...user, must_change_password: true } })
+    expect(readAuthSnapshot({ now: () => NOW, storage })?.user.must_change_password).toBe(true)
   })
 
   it('accepts a snapshot exactly 90 days old and rejects an older one', () => {

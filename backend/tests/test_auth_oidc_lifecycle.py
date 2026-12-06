@@ -394,7 +394,7 @@ class BootstrapAndStartupTests(unittest.TestCase):
                 self.db.query(OidcIdentity).delete()
                 self.db.query(User).delete()
                 self.db.commit()
-                with self._bootstrap_env(), env(AUTH_MODE=mode, **extra):
+                with self._bootstrap_env(), env(AUTH_MODE=mode, ADMIN_PASSWORD=PASSWORD, **extra):
                     initialize_admin_accounts(self.db, policy_for(mode))
                 admin = self.db.query(User).filter(User.role == "admin").one()
                 self.assertTrue(has_valid_password_hash(admin.hashed_password))
