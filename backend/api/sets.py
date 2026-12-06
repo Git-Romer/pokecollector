@@ -8,6 +8,7 @@ from api.auth import get_current_user
 from database import get_db
 from models import Set, Card, CollectionItem, User
 from services.card_state import card_state_summaries
+from services.card_image_overrides import decorate_cards_with_overrides
 from schemas import SetBase
 from services import pokemon_api
 from services.card_fallbacks import (
@@ -292,6 +293,7 @@ def get_set_checklist(
     )
     owned_count = sum(1 for summary in summaries.values() if summary["owned"])
     total_count = len(cards)
+    decorate_cards_with_overrides(db, current_user.id, cards)
 
     checklist = []
     for card in cards:
@@ -315,6 +317,9 @@ def get_set_checklist(
             "rarity": card.rarity,
             "images_small": card.images_small,
             "images_large": card.images_large,
+            "custom_image_url": getattr(card, "custom_image_url", None),
+            "custom_image_url_override": getattr(card, "custom_image_url_override", None),
+            "custom_image_proxy_url": getattr(card, "custom_image_proxy_url", None),
             "image_source_lang": getattr(card, "image_source_lang", None),
             "data_source_lang": getattr(card, "data_source_lang", None),
             "price_source_lang": getattr(card, "price_source_lang", None),

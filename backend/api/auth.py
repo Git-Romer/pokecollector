@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 
 from database import get_db, get_setting, save_setting
 from models import User
+from services.card_image_overrides import clear_cached_override_images
 from services.auth import (
     create_access_token,
     decode_token,
@@ -1365,6 +1366,7 @@ def delete_user(
         Binder,
         BinderCard,
         Card,
+        CardImageOverride,
         CollectionCardPhoto,
         CollectionItem,
         CustomCardMatch,
@@ -1384,6 +1386,14 @@ def delete_user(
         card_id for (card_id,) in db.query(Card.id).filter(
             Card.is_custom == True,
             Card.custom_owner_id == user_id,
+        ).all()
+    ]
+    # Cached bytes for this trainer's manual image fallbacks are keyed by the
+    # override UUID, not by a card id, so gather the ids before the cascade (and
+    # before an explicit delete on SQLite, where cascades are optional).
+    image_override_ids = [
+        override_id for (override_id,) in db.query(CardImageOverride.id).filter(
+            CardImageOverride.user_id == user_id,
         ).all()
     ]
     db.query(BinderCard).filter(
@@ -1439,6 +1449,11 @@ def delete_user(
         db.query(Card).filter(Card.id.in_(owned_custom_card_ids)).delete(
             synchronize_session=False
         )
+    for override_id in image_override_ids:
+        clear_cached_override_images(db, override_id)
+    db.query(CardImageOverride).filter(
+        CardImageOverride.user_id == user_id
+    ).delete(synchronize_session=False)
     traces_revoked = False
     try:
         from services.scan_trace import revoke_user_traces

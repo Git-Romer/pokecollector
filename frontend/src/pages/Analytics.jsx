@@ -289,6 +289,9 @@ export default function Analytics() {
     rarity: printing.rarity,
     lang: printing.lang,
     images_small: printing.images_small,
+    custom_image_url: printing.custom_image_url,
+    custom_image_url_override: printing.custom_image_url_override,
+    custom_image_proxy_url: printing.custom_image_proxy_url,
     // The endpoint returns one weighted unit price; expose it as the market
     // price so the shared dialog's Prices tab has something to show.
     price_market: printing.price,

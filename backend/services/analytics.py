@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session, joinedload
 from models import Card, CollectionCardPhoto, CollectionItem
 from services.card_values import effective_market_price, normalize_price_field
 from services.card_visibility import visible_any_card_filter
+from services.card_image_overrides import decorate_cards_with_overrides
 from services.pokedex import normalize_dex_ids, pokedex_by_id
 
 _PHOTO_CHUNK_SIZE = 500
@@ -60,6 +61,9 @@ def _printing_payload(card: Card, rows: list[CollectionItem], price_field: str) 
         "lang": card.lang,
         "rarity": card.rarity,
         "images_small": card.images_small,
+        "custom_image_url": getattr(card, "custom_image_url", None),
+        "custom_image_url_override": getattr(card, "custom_image_url_override", None),
+        "custom_image_proxy_url": getattr(card, "custom_image_proxy_url", None),
         "quantity": quantity,
         "price": round(total_value / quantity, 2) if quantity else 0.0,
         "total_value": round(total_value, 2),
@@ -99,6 +103,9 @@ def aggregate_species_duplicates(db: Session, user_id: int, price_field: str = "
             rows_by_card.setdefault(item.card_id, []).append(item)
 
     with_photos = _scan_photo_card_ids(db, user_id, list(rows_by_card))
+    decorate_cards_with_overrides(
+        db, user_id, [rows[0].card for rows in rows_by_card.values() if rows and rows[0].card]
+    )
 
     catalogue = pokedex_by_id()
     printings: dict[str, tuple[dict, int, list[int]]] = {}
