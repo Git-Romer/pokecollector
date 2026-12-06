@@ -326,6 +326,25 @@ class TelegramEnvironmentSettingsTests(unittest.TestCase):
         self.assertEqual(origins["telegram_bot_token_origin"], "user")
         self.assertEqual(origins["telegram_chat_id_origin"], "user")
 
+    def test_put_settings_also_marks_a_personal_value(self):
+        from models import UserSetting
+
+        with self._environment():
+            response = self.client.put(
+                "/api/settings/", json={"telegram_bot_token": "555:personal-put"}
+            )
+
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["telegram_bot_token"], "555:personal-put")
+        self.assertNotIn("telegram_bot_token_source", body)
+        origin = self.db.query(UserSetting).filter(
+            UserSetting.user_id == self.admin.id,
+            UserSetting.key == "telegram_bot_token_origin",
+        ).first()
+        self.assertIsNotNone(origin)
+        self.assertEqual(origin.value, "user")
+
     def test_clearing_a_saved_value_restores_the_environment(self):
         self._add_user_setting("telegram_bot_token", "555:personal")
         self._add_user_setting("telegram_bot_token_origin", "user")
