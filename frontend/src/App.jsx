@@ -171,7 +171,7 @@ function PublicRoutes() {
   )
 }
 
-function ProtectedRoutes() {
+export function ProtectedRoutes() {
   const { user, loading, connectionError, multiUser, retryConnection } = useAuth()
 
   if (loading) {

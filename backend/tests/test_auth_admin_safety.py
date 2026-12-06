@@ -311,6 +311,67 @@ class BootstrapAdminTests(unittest.TestCase):
             with open(path, encoding="utf-8") as handle:
                 self.assertEqual(handle.read(), "existing-password\n")
 
+    def test_existing_password_file_is_left_untouched_and_fallback_explains_it(self):
+        with tempfile.TemporaryDirectory() as auth_dir:
+            path = os.path.join(auth_dir, INITIAL_ADMIN_PASSWORD_FILENAME)
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write("stale-password\n")
+
+            env = {
+                "ADMIN_USERNAME": "admin",
+                "ADMIN_BOOTSTRAP_LOG": "true",
+                "AUTH_DIR": auth_dir,
+                "GEMINI_API_KEY": "",
+            }
+            with patch.dict(os.environ, env):
+                os.environ.pop("ADMIN_PASSWORD", None)
+                with self.assertLogs("services.auth", level="INFO") as captured:
+                    bootstrap_admin(self.db)
+
+            with open(path, encoding="utf-8") as handle:
+                self.assertEqual(handle.read(), "stale-password\n")
+
+            output = "\n".join(captured.output)
+            self.assertIn("does not contain the password generated for this account", output)
+            fallback = next(
+                line for line in captured.output if "Initial admin password: " in line
+            )
+            generated = fallback.split("Initial admin password: ", 1)[1].strip()
+
+            admin = self.db.query(User).filter(User.role == "admin").one()
+            self.assertTrue(admin.must_change_password)
+            self.assertFalse(verify_password("stale-password", admin.hashed_password))
+            self.assertTrue(verify_password(generated, admin.hashed_password))
+
+    def test_existing_password_file_with_bootstrap_log_false_keeps_the_file_and_hides_the_password(self):
+        with tempfile.TemporaryDirectory() as auth_dir:
+            path = os.path.join(auth_dir, INITIAL_ADMIN_PASSWORD_FILENAME)
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write("stale-password\n")
+
+            env = {
+                "ADMIN_USERNAME": "admin",
+                "ADMIN_BOOTSTRAP_LOG": "false",
+                "AUTH_DIR": auth_dir,
+                "GEMINI_API_KEY": "",
+            }
+            with patch.dict(os.environ, env):
+                os.environ.pop("ADMIN_PASSWORD", None)
+                with self.assertLogs("services.auth", level="INFO") as captured:
+                    bootstrap_admin(self.db)
+
+            with open(path, encoding="utf-8") as handle:
+                self.assertEqual(handle.read(), "stale-password\n")
+
+            output = "\n".join(captured.output)
+            self.assertIn("does not contain the password generated for this account", output)
+            self.assertNotIn("Initial admin password: ", output)
+            self.assertIn("set_admin_password", output)
+            admin = self.db.query(User).filter(User.role == "admin").one()
+            self.assertTrue(admin.must_change_password)
+            self.assertFalse(verify_password("stale-password", admin.hashed_password))
+
+
     def test_generated_password_falls_back_to_the_log_when_the_file_cannot_be_written(self):
         env = {
             "ADMIN_USERNAME": "admin",

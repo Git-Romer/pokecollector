@@ -274,7 +274,8 @@ def bootstrap_admin(db: Session):
         except FileExistsError:
             logger.warning(
                 "Generated initial admin password was not stored: %s already exists "
-                "and was left untouched.",
+                "and does not contain the password generated for this account; the "
+                "file was left untouched.",
                 password_path,
             )
             _log_generated_password_fallback(password, log_credentials)
