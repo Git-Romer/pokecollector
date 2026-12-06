@@ -115,6 +115,8 @@ volumes:
 # backend rate-limits. A fixed subnet gives it a stable address across
 # recreations; if 172.28.0.0/24 is already used on the host, change the subnet
 # and frontend address together and set FORWARDED_ALLOW_IPS to the new address.
+# A clash fails startup with "Pool overlaps with other one on this address
+# space"; a second stack on this host needs different values.
 networks:
   default:
     ipam:

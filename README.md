@@ -397,10 +397,13 @@ adding those names only to the project `.env` file does not configure the
 standard Compose service.
 
 `FORWARDED_ALLOW_IPS` and the fixed frontend address exist because the backend
-matches trusted proxy addresses literally. See
-[Deployment](docs/DEPLOYMENT.md#reverse-proxy-client-addresses) if the default
-subnet conflicts with an existing network or another reverse proxy sits in
-front of the bundled nginx.
+matches trusted proxy addresses literally. The default subnet is fixed, so a
+host that already uses `172.28.0.0/24` (including a second stack) fails at
+`docker compose up` with `Pool overlaps`; change
+`POKECOLLECTOR_NETWORK_SUBNET`, `POKECOLLECTOR_FRONTEND_IP` and
+`FORWARDED_ALLOW_IPS` together. See
+[Deployment](docs/DEPLOYMENT.md#reverse-proxy-client-addresses) for the rules
+and an external reverse proxy in front of the bundled nginx.
 
 The bundled exact version is the safe default. The separate frontend and
 backend `latest` aliases cannot be updated as one atomic registry operation, so

@@ -48,11 +48,14 @@ a fixed subnet so the frontend keeps a stable address:
 | `POKECOLLECTOR_FRONTEND_IP` | Fixed frontend container address | `172.28.0.4` |
 | `FORWARDED_ALLOW_IPS` | Uvicorn's trusted proxy addresses | `172.28.0.4` |
 
-If `172.28.0.0/24` is already used on the host, change the subnet and frontend
-address together and set `FORWARDED_ALLOW_IPS` to the new frontend address. If
-only `FORWARDED_ALLOW_IPS` disagrees with the frontend address, the application
-still serves requests, but every request then shares the frontend's bucket, so
-clients are no longer distinguished.
+If `172.28.0.0/24` is already used on the host — by another Docker network
+or by a second PokéCollector stack — `docker compose up` fails with
+`Pool overlaps with other one on this address space` before any container
+starts. Set `POKECOLLECTOR_NETWORK_SUBNET`, `POKECOLLECTOR_FRONTEND_IP` and
+`FORWARDED_ALLOW_IPS` together to an unused subnet and an address inside it.
+If only `FORWARDED_ALLOW_IPS` disagrees with the frontend address, the
+application still serves requests, but every request then shares the
+frontend's bucket, so clients are no longer distinguished.
 
 If Authentik, Authelia, oauth2-proxy or another reverse proxy runs in front of
 the bundled nginx, add its address to `FORWARDED_ALLOW_IPS` as well, for

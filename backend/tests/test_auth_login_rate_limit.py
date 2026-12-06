@@ -182,6 +182,18 @@ class LoginRateLimiterTests(unittest.TestCase):
         self.assertFalse(self.limiter.check(CLIENT_A, "another").allowed)
         self.assertTrue(self.limiter.check(CLIENT_B, "another").allowed)
 
+    def test_bounded_store_fails_closed_then_reclaims_expired_keys(self):
+        small = LoginRateLimiter(max_keys=4, clock=lambda: self.now[0])
+        self.assertTrue(small.check(CLIENT_A, "alice").allowed)
+        self.assertTrue(small.check(CLIENT_B, "bob").allowed)
+
+        blocked = small.check("198.51.100.12", "carol")
+        self.assertFalse(blocked.allowed)
+        self.assertEqual(blocked.retry_after, 60)
+
+        self.now[0] += 61
+        self.assertTrue(small.check("198.51.100.12", "carol").allowed)
+
     def test_address_and_username_normalisation(self):
         self.assertEqual(normalize_client_address("2001:DB8::1"), "2001:db8::1")
         self.assertEqual(normalize_client_address(None), "unknown")
