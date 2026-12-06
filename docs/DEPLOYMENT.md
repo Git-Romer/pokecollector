@@ -39,27 +39,39 @@ is the bundled frontend container, so per-client limits such as password-login
 throttling apply to the browser rather than to nginx's container address.
 
 Uvicorn matches trusted proxy addresses literally; it accepts neither CIDR
-ranges nor service names. The Compose file therefore gives its default network
-a fixed subnet so the frontend keeps a stable address:
+ranges nor service names. The Compose file therefore puts the services on a
+dedicated `app` network with a fixed subnet, and gives the frontend a fixed
+address outside the range used for the other containers:
 
 | Variable | Purpose | Default |
 | --- | --- | --- |
-| `POKECOLLECTOR_NETWORK_SUBNET` | Subnet for the Compose network | `172.28.0.0/24` |
-| `POKECOLLECTOR_FRONTEND_IP` | Fixed frontend container address | `172.28.0.4` |
-| `FORWARDED_ALLOW_IPS` | Uvicorn's trusted proxy addresses | `172.28.0.4` |
+| `POKECOLLECTOR_NETWORK_SUBNET` | Subnet for the `app` network | `172.16.238.0/24` |
+| `POKECOLLECTOR_NETWORK_IP_RANGE` | Dynamic range for the other containers | `172.16.238.0/25` |
+| `POKECOLLECTOR_FRONTEND_IP` | Fixed frontend container address | `172.16.238.250` |
+| `FORWARDED_ALLOW_IPS` | Uvicorn's trusted proxy addresses | `POKECOLLECTOR_FRONTEND_IP` |
 
-If `172.28.0.0/24` is already used on the host — by another Docker network
-or by a second PokéCollector stack — `docker compose up` fails with
+On an existing installation, `docker compose up -d` creates the `app` network
+and recreates the containers on it; the previous default network is left
+unused and can be removed later with `docker network prune`. A changed
+`default` network is not used because older Docker Compose releases do not
+recreate an existing network whose subnet changed.
+
+The subnet lies outside Docker's default automatic address pools
+(172.17.0.0–172.31.255.255 and 192.168.0.0/16), so another Compose project is
+not given it automatically. If it is already in use on the host,
+`docker compose up` fails with
 `Pool overlaps with other one on this address space` before any container
-starts. Set `POKECOLLECTOR_NETWORK_SUBNET`, `POKECOLLECTOR_FRONTEND_IP` and
-`FORWARDED_ALLOW_IPS` together to an unused subnet and an address inside it.
-If only `FORWARDED_ALLOW_IPS` disagrees with the frontend address, the
-application still serves requests, but every request then shares the
-frontend's bucket, so clients are no longer distinguished.
+starts. Then set `POKECOLLECTOR_NETWORK_SUBNET` to another private /24,
+`POKECOLLECTOR_NETWORK_IP_RANGE` to its lower half, and
+`POKECOLLECTOR_FRONTEND_IP` to an address in its upper half;
+`FORWARDED_ALLOW_IPS` follows the frontend address automatically. If
+`FORWARDED_ALLOW_IPS` is set explicitly and no longer contains the frontend
+address, the application still serves requests, but every request then shares
+the frontend's bucket, so clients are no longer distinguished.
 
 If Authentik, Authelia, oauth2-proxy or another reverse proxy runs in front of
-the bundled nginx, add its address to `FORWARDED_ALLOW_IPS` as well, for
-example `FORWARDED_ALLOW_IPS=172.28.0.4,192.0.2.10`. The backend walks the
+the bundled nginx, set `FORWARDED_ALLOW_IPS` to the frontend address plus its
+address, for example `FORWARDED_ALLOW_IPS=172.16.238.250,192.0.2.10`. The backend walks the
 forwarded list from the right, skipping trusted hops, and uses the first
 untrusted address. Add every proxy in the chain, not only the outermost one.
 
