@@ -31,6 +31,7 @@ try:
     from database import Base, migrate_legacy_collection_binder_entries
     from models import Binder, BinderCard, Card, CollectionItem, Set, User, WishlistItem
     from schemas import BinderCardSwitch, BinderCardUpdate, BinderUpdate, CollectionItemUpdate
+    from services.printing_detail_tags import get_or_create_printing_detail_tags
     API_TEST_DEPS_AVAILABLE = True
 except ModuleNotFoundError:
     HTTPException = Exception
@@ -839,6 +840,52 @@ class BinderAllocatedQuantityTests(unittest.TestCase):
         self.assertIn("set_code,number,required_quantity,lang,variant,condition,collection_item_id", detail)
         self.assertIn("set_code,number,required_quantity,lang,variant,condition", detail)
         self.assertIn("set_code,number,required_quantity,lang", detail)
+
+    def test_collection_csv_roundtrip_restores_a_guarded_printing_detail(self):
+        guarded_tag = get_or_create_printing_detail_tags(
+            self.db, self.user.id, ["-1st Edition"]
+        )[0]
+        guarded_item = CollectionItem(
+            card_id=self.card.id,
+            user_id=self.user.id,
+            quantity=1,
+            condition="NM",
+            variant="Holo",
+            lang="en",
+            printing_detail_tags=[guarded_tag],
+        )
+        self.db.add(guarded_item)
+        self.db.commit()
+        add_collection_item_to_binder(
+            self.first.id,
+            guarded_item.id,
+            quantity=1,
+            current_user=self.user,
+            db=self.db,
+        )
+
+        response = export_binder_csv(self.first.id, current_user=self.user, db=self.db)
+
+        async def read_body():
+            chunks = []
+            async for chunk in response.body_iterator:
+                chunks.append(chunk.encode() if isinstance(chunk, str) else chunk)
+            return b"".join(chunks)
+
+        exported = asyncio.run(read_body())
+        self.assertIn(b"'-1st Edition", exported)
+        self.db.query(BinderCard).filter(BinderCard.binder_id == self.first.id).delete()
+        self.db.commit()
+        result = asyncio.run(import_binder_csv(
+            self.second.id,
+            UploadFile(filename="roundtrip.csv", file=io.BytesIO(exported)),
+            current_user=self.user,
+            db=self.db,
+        ))
+
+        self.assertEqual(result["added"], 1)
+        entry = self.db.query(BinderCard).filter(BinderCard.binder_id == self.second.id).one()
+        self.assertEqual(entry.collection_item_id, guarded_item.id)
 
     def test_collection_csv_roundtrip_preserves_identical_exact_rows(self):
         duplicate = CollectionItem(

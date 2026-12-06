@@ -13,6 +13,13 @@ prices (including negative ones) still export as numbers.
 # breaks are included because some spreadsheet versions trim them before
 # deciding, and a leading newline can still smuggle the formula through.
 FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r", "\n")
+SIGN_PREFIXES = ("=", "+", "-", "@")
+
+
+def _looks_like_formula(text: str) -> bool:
+    return text.startswith(FORMULA_PREFIXES) or text.lstrip(" \t\r\n").startswith(
+        SIGN_PREFIXES
+    )
 
 
 def csv_safe_cell(value):
@@ -31,7 +38,23 @@ def csv_safe_cell(value):
     if isinstance(value, (int, float)):
         return value
     text = str(value)
-    candidate = text.lstrip(" \t\r\n")
-    if text.startswith(FORMULA_PREFIXES) or candidate.startswith(("=", "+", "-", "@")):
+    if _looks_like_formula(text):
         return "'" + text
+    return text
+
+
+def csv_unguard_cell(value):
+    """Undo :func:`csv_safe_cell` when a guarded cell is imported again.
+
+    Removes exactly one leading apostrophe when what follows would have been
+    classified as a formula, so an exported-and-reimported binder keeps the
+    original text. ``None`` stays ``None`` and other text is returned
+    unchanged.
+    """
+
+    if value is None:
+        return None
+    text = str(value)
+    if text.startswith("'") and _looks_like_formula(text[1:]):
+        return text[1:]
     return text

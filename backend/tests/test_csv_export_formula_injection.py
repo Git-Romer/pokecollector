@@ -8,7 +8,7 @@ from unittest.mock import patch
 from api import binders as binders_api
 from api import export as export_api
 from models import Binder, BinderCard, User
-from services.csv_safety import csv_safe_cell
+from services.csv_safety import csv_safe_cell, csv_unguard_cell
 
 
 async def _read_stream(response):
@@ -40,6 +40,22 @@ class CsvSafeCellTests(unittest.TestCase):
         self.assertEqual(csv_safe_cell("Pikachu"), "Pikachu")
         self.assertEqual(csv_safe_cell("25"), "25")
         self.assertEqual(csv_safe_cell(None), "")
+
+
+class CsvUnguardCellTests(unittest.TestCase):
+    def test_guarded_cells_round_trip_through_the_import_path(self):
+        for original in ("-1st Edition", "=X", "+1", "@Tag", "\t-1", "\r=1", "\n+1"):
+            with self.subTest(original=original):
+                self.assertEqual(csv_unguard_cell(csv_safe_cell(original)), original)
+
+    def test_only_one_leading_apostrophe_is_removed(self):
+        self.assertEqual(csv_unguard_cell("'-1st"), "-1st")
+        self.assertEqual(csv_unguard_cell("''-1st"), "''-1st")
+
+    def test_plain_text_is_unchanged(self):
+        self.assertEqual(csv_unguard_cell("Pikachu"), "Pikachu")
+        self.assertEqual(csv_unguard_cell("'Pikachu"), "'Pikachu")
+        self.assertIsNone(csv_unguard_cell(None))
 
 
 class _ExportQuery:
