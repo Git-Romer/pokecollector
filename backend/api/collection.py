@@ -589,6 +589,46 @@ def get_collection_by_species(
     return result
 
 
+@router.get("/unfiled-summary")
+def get_collection_unfiled_summary(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Copies in collection rows with no allocation to a physical Card List.
+
+    Matches the collection filter's "Not in a physical list" option: a row is
+    filed when at least one of its copies is assigned to a binder or Real Deck.
+    Planned binders and decks reserve nothing, so they never count as filing.
+    """
+    filed = (
+        db.query(BinderCard.id)
+        .join(Binder, Binder.id == BinderCard.binder_id)
+        .filter(
+            BinderCard.collection_item_id == CollectionItem.id,
+            Binder.user_id == current_user.id,
+            or_(
+                Binder.binder_type.in_(("collection", "physical_deck")),
+                Binder.binder_type.is_(None),
+            ),
+        )
+        .exists()
+    )
+    items, copies = (
+        db.query(
+            func.count(CollectionItem.id),
+            func.coalesce(func.sum(CollectionItem.quantity), 0),
+        )
+        .join(Card, Card.id == CollectionItem.card_id)
+        .filter(
+            CollectionItem.user_id == current_user.id,
+            visible_any_card_filter(db, current_user.id, "all"),
+            ~filed,
+        )
+        .one()
+    )
+    return {"items": int(items or 0), "copies": int(copies or 0)}
+
+
 @router.get("/offline-manifest", response_model=CollectionOfflineManifestResponse)
 def get_collection_offline_manifest(
     response: Response,
