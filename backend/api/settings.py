@@ -234,16 +234,24 @@ def _get_user_settings(db: Session, user_id: int) -> dict:
         if row.key not in MANAGED_SCANNER_KEYS:
             result[row.key] = row.value
 
-    # Env var fallback ONLY for admin — other users get empty defaults
+    # Environment-provided Telegram credentials are reported as a source flag
+    # instead of a value. The startup migration also copies them into the admin
+    # user's rows, so a stored value that matches the environment is treated the
+    # same way: GET /api/settings must not hand the bot token back to the browser
+    # or leave it in the settings cache. Saving a different value overrides it.
     if _is_admin(db, user_id):
-        if "telegram_bot_token" not in result:
-            env_token = os.environ.get("TELEGRAM_BOT_TOKEN", "")
-            if env_token:
-                result["telegram_bot_token"] = env_token
-        if "telegram_chat_id" not in result:
-            env_chat_id = os.environ.get("TELEGRAM_CHAT_ID", "")
-            if env_chat_id:
-                result["telegram_chat_id"] = env_chat_id
+        env_token = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+        if env_token and result.get("telegram_bot_token") == env_token:
+            result.pop("telegram_bot_token", None)
+            result["telegram_bot_token_source"] = "environment"
+        elif env_token and "telegram_bot_token" not in result:
+            result["telegram_bot_token_source"] = "environment"
+        env_chat_id = os.environ.get("TELEGRAM_CHAT_ID", "")
+        if env_chat_id and result.get("telegram_chat_id") == env_chat_id:
+            result.pop("telegram_chat_id", None)
+            result["telegram_chat_id_source"] = "environment"
+        elif env_chat_id and "telegram_chat_id" not in result:
+            result["telegram_chat_id_source"] = "environment"
 
     for key, value in DEFAULT_SETTINGS.items():
         result.setdefault(key, value)
@@ -789,9 +797,13 @@ def delete_card_photos(
 @router.get("/telegram_status")
 def get_telegram_status(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     settings = _get_user_settings(db, current_user.id)
-    token = settings.get("telegram_bot_token", "")
-    chat_id = settings.get("telegram_chat_id", "")
-    return {"configured": bool(token and chat_id)}
+    token_configured = bool(settings.get("telegram_bot_token")) or (
+        settings.get("telegram_bot_token_source") == "environment"
+    )
+    chat_configured = bool(settings.get("telegram_chat_id")) or (
+        settings.get("telegram_chat_id_source") == "environment"
+    )
+    return {"configured": token_configured and chat_configured}
 
 
 @router.get("/exchange-rate")
@@ -833,9 +845,18 @@ def get_setting(key: str, db: Session = Depends(get_db), current_user: User = De
         days = int(settings.get("full_sync_interval_days", "5"))
         return {"key": key, "value": str(days * 24)}
     settings = _get_user_settings(db, current_user.id)
+    source = settings.get(f"{key}_source")
     if key in settings:
-        return {"key": key, "value": settings[key]}
-    raise HTTPException(status_code=404, detail=f"Setting {key} not found")
+        payload = {"key": key, "value": settings[key]}
+    elif source:
+        # The value is deliberately withheld (for example a token coming from
+        # the environment); report where it came from so the UI can explain it.
+        payload = {"key": key, "value": "", "source": source}
+    else:
+        raise HTTPException(status_code=404, detail=f"Setting {key} not found")
+    if source and "source" not in payload:
+        payload["source"] = source
+    return payload
 
 
 @router.post("/{key}")

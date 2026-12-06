@@ -382,6 +382,12 @@ export default function Settings() {
     queryFn: () => getTelegramStatus().catch(() => ({ configured: false })),
   })
 
+  // Values supplied by the server environment are not returned by the API, so
+  // the inputs stay empty and say where the value comes from. Typing a value
+  // marks the field dirty and saving it overrides the environment.
+  const telegramBotTokenFromEnvironment = telegramBotTokenData?.source === 'environment'
+  const telegramChatIdFromEnvironment = telegramChatIdData?.source === 'environment'
+
   useEffect(() => {
     if (priceAlertsData?.value) setPriceAlertsEnabled(priceAlertsData.value === 'true')
   }, [priceAlertsData])
@@ -1464,16 +1470,25 @@ export default function Settings() {
                 )}
               </SettingsRow>
               <SettingsRow label={t('settings.telegramBotToken')} description={t('settings.telegramBotTokenDesc')}>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap justify-end">
                   <input
                     type="password"
                     value={telegramBotToken}
                     onChange={e => { setTelegramBotToken(e.target.value); setTelegramBotTokenDirty(true) }}
                     placeholder="1234567890:AAF..."
+                    aria-label={t('settings.telegramBotToken')}
                     className="input text-xs font-mono"
                     style={{ minWidth: 0, width: 180 }}
                   />
-                  {telegramBotToken && !telegramBotTokenDirty && (
+                  {telegramBotTokenFromEnvironment && !telegramBotTokenDirty && (
+                    <span
+                      className="text-xs text-text-muted flex-shrink-0"
+                      title={t('settings.telegramSetByEnvironmentHint')}
+                    >
+                      {t('settings.telegramSetByEnvironment')}
+                    </span>
+                  )}
+                  {telegramBotToken && !telegramBotTokenDirty && !telegramBotTokenFromEnvironment && (
                     <span className="text-xs text-green flex-shrink-0">✅</span>
                   )}
                   {telegramBotTokenDirty && (
@@ -1493,16 +1508,25 @@ export default function Settings() {
                 </div>
               </SettingsRow>
               <SettingsRow label={t('settings.telegramChatId')} description={t('settings.telegramChatIdDesc')}>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap justify-end">
                   <input
                     type="text"
                     value={telegramChatId}
                     onChange={e => { setTelegramChatId(e.target.value); setTelegramChatIdDirty(true) }}
                     placeholder="-100123456789"
+                    aria-label={t('settings.telegramChatId')}
                     className="input text-xs font-mono"
                     style={{ minWidth: 0, width: 140 }}
                   />
-                  {telegramChatId && !telegramChatIdDirty && (
+                  {telegramChatIdFromEnvironment && !telegramChatIdDirty && (
+                    <span
+                      className="text-xs text-text-muted flex-shrink-0"
+                      title={t('settings.telegramSetByEnvironmentHint')}
+                    >
+                      {t('settings.telegramSetByEnvironment')}
+                    </span>
+                  )}
+                  {telegramChatId && !telegramChatIdDirty && !telegramChatIdFromEnvironment && (
                     <span className="text-xs text-green flex-shrink-0">✅</span>
                   )}
                   {telegramChatIdDirty && (

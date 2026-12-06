@@ -69,8 +69,10 @@ def send_message(text: str, db=None, user_id=None) -> bool:
             response = client.post(url, json=payload)
             response.raise_for_status()
             return True
-    except Exception as e:
-        logger.error(f"Failed to send Telegram message: {e}")
+    except Exception as exc:
+        # The request URL contains the bot token; log only the failure class so
+        # the credential never reaches stdout or the downloadable debug log.
+        logger.error("Failed to send Telegram message (%s)", type(exc).__name__)
         return False
 
 
