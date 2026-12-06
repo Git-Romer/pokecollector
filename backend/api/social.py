@@ -344,7 +344,6 @@ def _load_user_stats(db: Session, user_ids: list[int] | None = None, price_field
                 sets_completed += 1
 
         total_value = valuation.total_value
-        total_cost = valuation.active_cost_basis
         pnl = valuation.total_pnl
         pnl_pct = (pnl / valuation.performance_cost_basis) * 100 if valuation.performance_cost_basis > 0 else None
 
@@ -358,7 +357,6 @@ def _load_user_stats(db: Session, user_ids: list[int] | None = None, price_field
             "total_value": round(total_value, 2),
             "most_valuable_card": most_valuable,
             "sets_completed": sets_completed,
-            "total_invested": round(total_cost, 2),
             "pnl": round(pnl, 2),
             "pnl_pct": round(pnl_pct, 2) if pnl_pct is not None else None,
             "set_diversity": len(owned_set_ids),

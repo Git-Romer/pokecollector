@@ -195,7 +195,7 @@ so time-zone conversion cannot move a release into the preceding month.
 |--------|------|-------|
 | GET | `/api/collection/` | User-scoped collection |
 | GET | `/api/collection/by-species` | Owner-scoped groups with collection rows, copies and canonical value; accepts `price_field`, `rule_text`, and species-name `language` (`en` or `de`). Every visible row occurs once, under its first valid species, or in `other` for Trainer, Energy, custom and unclassified cards. `groups` use National Dex order; each group includes `dex_id`, `name`, `printing_count`, `copies`, `total_value`, `items`. `other` contains `copies`, `total_value`, `items`; `summary` covers `entries`, `copies`, `total_value`. The existing collection endpoint remains unchanged. |
-| GET | `/api/collection/user/{user_id}` | View another user's collection (read-only, auth required) |
+| GET | `/api/collection/user/{user_id}` | View another user's collection (read-only, auth required). Purchase prices and product sources are omitted unless the caller is the owner. |
 | POST | `/api/collection/` | Add to collection |
 | POST | `/api/collection/bulk-add` | Bulk-add selected cards; commits each item independently and reports added/updated/failed counts |
 | POST | `/api/collection/import-csv` | Strict CSV collection import with all-or-nothing validation |
@@ -275,8 +275,8 @@ responses.
 | GET | `/api/analytics/investment-tracker` | Portfolio history |
 | GET | `/api/analytics/species-duplicates` | Owner-scoped species with at least two distinct language-specific printings; accepts `price_field` and returns printing quantities, weighted unit prices, values and owner-photo flags |
 | GET | `/api/analytics/new-sets` | Analytics new sets |
-| GET | `/api/social/leaderboard` | Multi-user leaderboard |
-| GET | `/api/social/compare/{user_id}` | Multi-user comparison |
+| GET | `/api/social/leaderboard` | Multi-user leaderboard; rows carry value, P&L and role, not purchase-cost totals |
+| GET | `/api/social/compare/{user_id}` | Multi-user comparison; same per-user stats as the leaderboard |
 | GET | `/api/social/achievements/{user_id}` | Achievement progress |
 | GET | `/api/github/contributors` | Public GitHub contributors feed |
 | GET | `/api/community/supporters` | Fresh, strictly validated public supporter registry projection; returns `503` with `Cache-Control: no-store` on any upstream or validation failure |
