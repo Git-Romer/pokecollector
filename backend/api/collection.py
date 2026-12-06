@@ -531,10 +531,13 @@ def get_user_collection(
         visible_card_filter(db, user_id, "all"),
     )
     items = _annotate_standard_legality(query.all(), _collection_standard_legal_fingerprints(db))
+    # Attach the target owner's active product links, so the owner's own view is
+    # complete and the shared branch below has something concrete to withhold.
+    items = annotate_product_sources(db, target_user, items)
     if user_id == current_user.id:
         return items
     # Sharing another trainer's collection shares its card contents. What the
-    # owner paid for a card, and which shops they bought it from, stay private.
+    # owner paid for a card, and which products it came from, stay private.
     # Build redacted responses instead of mutating the ORM rows: a later flush
     # would otherwise write the redaction back into the owner's data.
     return [
