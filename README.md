@@ -189,9 +189,11 @@ curl -fsSL -o .env.new https://github.com/Git-Romer/pokecollector/releases/lates
 mv .env.new .env
 ```
 
-Edit `.env` and set a secure `POSTGRES_PASSWORD`. You may also set
-`JWT_SECRET_KEY` yourself; leaving it empty generates and persists a strong key
-under `data/auth/`:
+Edit `.env` and set a secure `POSTGRES_PASSWORD`. The backend refuses to
+start while it is empty or still `changeme`; an existing database must also be
+rotated first (see [Database password](docs/DEPLOYMENT.md#database-password)).
+You may also set `JWT_SECRET_KEY` yourself; leaving it empty generates and
+persists a strong key under `data/auth/`:
 
 ```env
 POSTGRES_PASSWORD=your_secure_password
@@ -207,8 +209,9 @@ TELEGRAM_CHAT_ID=your_chat_id
 TCGDEX_SYNC_LANGUAGES=en,de
 PUBLIC_MODE=false
 CORS_ORIGINS=https://yourdomain.com
-# Host ports, if 8000 or 3000 are already taken on this host
-BACKEND_PORT=8000
+# Host ports, if 3000 is already taken on this host. The API stays on
+# loopback unless you deliberately publish it further.
+BACKEND_PORT=127.0.0.1:8000
 FRONTEND_PORT=3000
 ```
 
@@ -231,6 +234,12 @@ docker compose up -d
 |---------|-------------|--------------------|
 | App | http://localhost:3000 | `FRONTEND_PORT` |
 | API docs | http://localhost:8000/docs | `BACKEND_PORT` |
+
+The API is published on `127.0.0.1:8000` by default and is reachable only from
+this host. The frontend reaches the backend over the Compose network, so normal
+use does not need a published API port. Set `BACKEND_PORT=0.0.0.0:8000` (or a
+bare `8000`) only when a remote client must call the API directly, and keep
+that behind a trusted firewall or reverse proxy.
 
 ### 4. First Sync
 
@@ -340,7 +349,7 @@ registration, rollout, account linking/unlinking, recovery, and security details
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `POSTGRES_PASSWORD` | PostgreSQL database password | `changeme` |
+| `POSTGRES_PASSWORD` | PostgreSQL database password. Required: the backend refuses to start while it is empty or still `changeme`. An existing database must also be rotated inside PostgreSQL first; see [Database password](docs/DEPLOYMENT.md#database-password). | *(required)* |
 
 ### Recommended
 
@@ -384,7 +393,7 @@ registration, rollout, account linking/unlinking, recovery, and security details
 | `PRE_UPGRADE_BACKUP_ENABLED` | Create an automatic SQL backup before startup migrations when an existing install starts on a new app version | `true` |
 | `PRE_UPGRADE_BACKUP_REQUIRED` | Stop startup if the automatic pre-upgrade backup fails. Set to `false` only if you have another verified backup process. | `true` |
 | `PRE_UPGRADE_BACKUP_KEEP` | Number of automatic pre-upgrade backups to retain in `/app/backups`; minimum `1` | `10` |
-| `BACKEND_PORT` | Host port the backend is published on. Change it if another stack on the same host already uses `8000`. The container port is unaffected. | `8000` |
+| `BACKEND_PORT` | Host address and port the backend API is published on. Defaults to loopback only, which is enough for the frontend over the Compose network. Set a bare port such as `8000` or `0.0.0.0:8000` only to expose the API deliberately. The container port is unaffected. | `127.0.0.1:8000` |
 | `FRONTEND_PORT` | Host port the frontend is published on. Change it if another stack on the same host already uses `3000`. The container port is unaffected. | `3000` |
 
 This table covers variables passed through by the bundled Compose file. Custom

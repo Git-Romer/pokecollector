@@ -12,7 +12,11 @@ This document reflects the current code layout at the repository root.
 | External APIs | TCGdex, Gemini or OpenAI-compatible scanner, Frankfurter, GitHub, PokéCollector supporter registry | external |
 | Containerization | Docker + docker compose | - |
 
-The table lists the default published host ports, set with `FRONTEND_PORT` and `BACKEND_PORT`. Inside the Compose network the frontend listens on `80`, the backend on `8000`, and PostgreSQL on `5432` without being published.
+The table lists the default published host ports. The backend port is bound to
+loopback by default and is reachable only from the Docker host; the frontend
+reaches it over the Compose network. Inside the Compose network the frontend
+listens on `80`, the backend on `8000`, and PostgreSQL on `5432` without being
+published. `FRONTEND_PORT` and `BACKEND_PORT` change the published host values.
 
 ## Directory Structure
 

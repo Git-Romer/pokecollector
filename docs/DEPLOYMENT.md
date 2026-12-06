@@ -63,9 +63,11 @@ curl -fsSL -o .env.new https://github.com/Git-Romer/pokecollector/releases/lates
 mv .env.new .env
 ```
 
-Set a secure `POSTGRES_PASSWORD` in `.env`. `JWT_SECRET_KEY` may be set
-explicitly or left empty so the backend creates a strong key under
-`./data/auth`. Then start the stack:
+Set a secure `POSTGRES_PASSWORD` in `.env`. The backend refuses to start
+while it is empty or still `changeme`; an existing database must also be
+rotated inside PostgreSQL first (see [Database password](#database-password)).
+`JWT_SECRET_KEY` may be set explicitly or left empty so the backend creates a
+strong key under `./data/auth`. Then start the stack:
 
 ```bash
 mkdir -p data/pokedex-images backups
@@ -101,6 +103,37 @@ row, so SQL dumps and the backups in `./backups` do not contain it: include
 `./data/auth` in your file backups. If it is lost, a new key is created and everyone
 turns notifications on again. `VAPID_SUBJECT` can set a contact URL or `mailto:`.
 
+## Database password
+
+`POSTGRES_PASSWORD` is required. The backend logs a multi-line error banner and
+exits non-zero when the password in `DATABASE_URL` is missing, empty or still
+the default `changeme`. There is no override switch.
+
+For a new installation, set a strong, unique password in `.env` before the
+first `docker compose up -d`. PostgreSQL applies `POSTGRES_PASSWORD` when it
+first initialises its data directory.
+
+For an existing installation, editing `.env` alone does not change the stored
+database password. Rotate it inside the running PostgreSQL container first:
+
+```bash
+docker compose exec postgres psql -U pokemon -d pokemon_tcg \
+  -c "ALTER USER pokemon WITH PASSWORD '<new-password>'"
+```
+
+Then set the same value in `.env`, apply it to the services, and confirm the
+backend responds with the new credentials:
+
+```bash
+docker compose up -d
+docker compose ps
+curl -fsS http://localhost:8000/api/health
+```
+
+Keep the database backup you created before the change until the new password
+is verified. A failed rotation can be corrected by running `ALTER USER` again
+while PostgreSQL is still running.
+
 ## Update
 
 First create and retain a manual database backup:
@@ -125,8 +158,9 @@ docker compose pull
 docker compose up -d
 ```
 
-Confirm that the services are running and the backend responds. Replace port
-`8000` if `BACKEND_PORT` is customized:
+Confirm that the services are running and the backend responds. The API is
+published on loopback only by default; replace the address and port below when
+`BACKEND_PORT` is customized:
 
 ```bash
 docker compose ps

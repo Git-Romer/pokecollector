@@ -7,6 +7,11 @@ import { checkComposePorts } from './check-compose-ports.mjs'
 const composeUrl = new URL('../docker-compose.yml', import.meta.url)
 const compose = await readFile(composeUrl, 'utf8')
 
+const backendPublished = '${BACKEND_PORT:-127.0.0.1:8000}'
+const backendUnsafe = '${BACKEND_PORT-127.0.0.1:8000}'
+const backendMapping = `"${backendPublished}:8000"`
+const backendUnsafeMapping = `"${backendUnsafe}:8000"`
+
 function replaceOnce(source, search, replacement) {
   assert.ok(source.includes(search), `Expected compose fixture to include ${search}`)
   return source.replace(search, replacement)
@@ -17,7 +22,7 @@ test('the current compose host-port mappings are correct', () => {
 })
 
 test('backend requires the colon default form so an empty variable keeps the stable host port', () => {
-  const mutated = replaceOnce(compose, '${BACKEND_PORT:-8000}', '${BACKEND_PORT-8000}')
+  const mutated = replaceOnce(compose, backendPublished, backendUnsafe)
 
   assert.ok(checkComposePorts(mutated).length > 0)
 })
@@ -28,14 +33,24 @@ test('frontend requires the colon default form so an empty variable keeps the st
   assert.ok(checkComposePorts(mutated).length > 0)
 })
 
-test('backend requires the expected published-port default', () => {
-  const mutated = replaceOnce(compose, '${BACKEND_PORT:-8000}', '${BACKEND_PORT:-9000}')
+test('backend requires the expected loopback published-port default', () => {
+  const mutated = replaceOnce(
+    compose,
+    backendPublished,
+    '${BACKEND_PORT:-127.0.0.1:9000}',
+  )
+
+  assert.ok(checkComposePorts(mutated).length > 0)
+})
+
+test('backend rejects a bare all-interface published-port default', () => {
+  const mutated = replaceOnce(compose, backendPublished, '${BACKEND_PORT:-8000}')
 
   assert.ok(checkComposePorts(mutated).length > 0)
 })
 
 test('backend rejects a fully hardcoded port mapping', () => {
-  const mutated = replaceOnce(compose, '"${BACKEND_PORT:-8000}:8000"', '"8000:8000"')
+  const mutated = replaceOnce(compose, backendMapping, '"8000:8000"')
 
   assert.ok(checkComposePorts(mutated).length > 0)
 })
@@ -49,8 +64,8 @@ test('frontend requires the expected container port', () => {
 test('another published port alongside the parameterised one is accepted', () => {
   const mutated = replaceOnce(
     compose,
-    '      - "${BACKEND_PORT:-8000}:8000"',
-    '      - "9000:9000"\n      - "${BACKEND_PORT:-8000}:8000"',
+    `      - ${backendMapping}`,
+    `      - "9000:9000"\n      - ${backendMapping}`,
   )
 
   assert.deepEqual(checkComposePorts(mutated), [])
@@ -59,21 +74,21 @@ test('another published port alongside the parameterised one is accepted', () =>
 test('the mapping only counts inside the service ports list', () => {
   const mutated = replaceOnce(
     compose,
-    '      - "${BACKEND_PORT:-8000}:8000"',
-    '      - "${BACKEND_PORT-8000}:8000"\n    x-port-check:\n      - "${BACKEND_PORT:-8000}:8000"',
+    `      - ${backendMapping}`,
+    `      - ${backendUnsafeMapping}\n    x-port-check:\n      - ${backendMapping}`,
   )
 
   assert.ok(checkComposePorts(mutated).length > 0)
 })
 
 test('a service-shaped block outside the services section cannot stand in for a service', () => {
-  const decoy = 'x-templates:\n  backend:\n    ports:\n      - "${BACKEND_PORT:-8000}:8000"\n\n'
+  const decoy = `x-templates:\n  backend:\n    ports:\n      - ${backendMapping}\n\n`
 
   // The decoy is ignored and the real services still satisfy the check.
   assert.deepEqual(checkComposePorts(decoy + compose), [])
 
   // The decoy cannot mask a real service that is broken.
-  const broken = replaceOnce(compose, '${BACKEND_PORT:-8000}', '${BACKEND_PORT-8000}')
+  const broken = replaceOnce(compose, backendPublished, backendUnsafe)
   assert.ok(checkComposePorts(decoy + broken).length > 0)
 })
 

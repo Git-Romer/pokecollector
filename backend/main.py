@@ -64,7 +64,11 @@ async def lifespan(app: FastAPI):
         logger.info("USER_MODE=multi: multi-user mode is forced; the in-app toggle is disabled.")
     current_version = read_app_version()
     from database import DATABASE_URL, SessionLocal, engine, init_db
+    from services.database_password import validate_database_password
     from services.auth_admin import initialize_admin_accounts
+    # Fail closed before any backup, migration or connection attempt. SQLite
+    # deployments (development and tests) do not have a server password.
+    validate_database_password(DATABASE_URL)
     from services.pre_upgrade_backup import maybe_create_pre_upgrade_backup, record_successful_app_version
     maybe_create_pre_upgrade_backup(engine, DATABASE_URL, current_version)
     # init_db() resolves the same policy itself: the OIDC schema migrations only

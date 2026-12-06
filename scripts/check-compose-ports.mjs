@@ -7,8 +7,8 @@ const portMappings = [
   {
     service: 'backend',
     variable: 'BACKEND_PORT',
-    published: '${BACKEND_PORT:-8000}',
-    unsafePublished: '${BACKEND_PORT-8000}',
+    published: '${BACKEND_PORT:-127.0.0.1:8000}',
+    unsafePublished: '${BACKEND_PORT-127.0.0.1:8000}',
     container: '8000',
   },
   {
