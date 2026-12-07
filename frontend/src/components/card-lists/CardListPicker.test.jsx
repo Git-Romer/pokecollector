@@ -61,8 +61,21 @@ describe('CardListPicker unavailable cards', () => {
     expect(markup).not.toContain('cardListPicker.showUnavailable')
   })
 
-  it('hides collection copies that have no free quantity', () => {
+  it('keeps physical collection copies visible when they have no free quantity', () => {
     const markup = renderPicker({ selectionMode: 'collection-item', maxQuantityById: { 1: 1, 2: 0 } })
+
+    expect(markup).toContain('Pikachu')
+    expect(markup).toContain('Ultra Ball')
+    expect(markup).toContain('binderTypes.alreadyUsed')
+    expect(markup).not.toContain('cardListPicker.showUnavailable')
+  })
+
+  it('hides deck cards with no free copies', () => {
+    const deckCollection = [
+      { id: 1, quantity: 2, available_quantity: 2, card: { id: 'pika', name: 'Pikachu', number: '025', lang: 'en', set_ref: { id: 'sv1', name: 'Scarlet & Violet' } } },
+      { id: 2, quantity: 1, available_quantity: 0, card: { id: 'ball', name: 'Ultra Ball', number: '196', lang: 'en', set_ref: { id: 'sv2', name: 'Paldea Evolved' } } },
+    ]
+    const markup = renderPicker({ collection: deckCollection, maximumQuantityField: 'available_quantity' })
 
     expect(markup).toContain('Pikachu')
     expect(markup).not.toContain('Ultra Ball')

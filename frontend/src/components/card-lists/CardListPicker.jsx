@@ -143,7 +143,10 @@ export default function CardListPicker({
     const normalized = pickerItem(item, selectionMode, maxQuantityById)
     const alreadyAdded = !exactCopyMode && existingIds.has(String(normalized.card.id))
     const unavailable = unavailableIds.has(String(normalized.id)) || binderPickerQuantityMaximum(normalized) < 1
-    return { item, normalized, alreadyAdded, unavailable, blocked: alreadyAdded || unavailable }
+    // Physical copies stay listed even without a free quantity: the disabled tile
+    // is how the user sees that a copy is filed elsewhere. Only aggregated card
+    // entries are hidden when they cannot be added.
+    return { item, normalized, alreadyAdded, unavailable, blocked: alreadyAdded || (!exactCopyMode && unavailable) }
   }), [exactCopyMode, existingIds, filteredOwnedItems, maxQuantityById, selectionMode, unavailableIds])
   const blockedOwnedCount = ownedEntries.filter(entry => entry.blocked).length
 
