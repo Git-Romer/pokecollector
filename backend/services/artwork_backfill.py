@@ -1,15 +1,16 @@
 """Set-level sweep for card artwork TCGdex publishes after a card was synced.
 
-A full sync can only write the artwork that existed when it ran: a set's card
-briefs carry no image URL (``/sets/{id}``), and the card catalogue refresh only
-sees cards TCGdex already had. Art added later to an existing card therefore
-never reached the database.
+A full sync refreshes a set's card list only on its own cadence, and only a
+bounded batch of complete sets per run. Artwork TCGdex publishes after that
+refresh therefore reaches the database late (or not until the next refresh),
+even though the set detail now carries image URLs.
 
 This module asks TCGdex for one set's full card list (``/cards?set=...``, one
 request, image base URLs included) and fills only the cards whose artwork is
-still missing locally. It never overwrites artwork that already exists, so it is
-safe to run repeatedly alongside a normal sync. Sets are revisited on a backoff
-schedule because most of them genuinely have no art to publish.
+still missing locally. It never rewrites a card that already has official
+artwork, so it is safe to run repeatedly alongside a normal sync. Sets are
+revisited on a backoff schedule because most of them genuinely have no art to
+publish.
 """
 
 from __future__ import annotations
