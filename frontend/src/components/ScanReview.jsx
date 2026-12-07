@@ -6,6 +6,7 @@ import { fetchScanCandidateImage, fetchScanJobItemImage } from '../api/client'
 import CardImage from './CardImage'
 import { useDialogBehavior } from './ui/dialogBehavior'
 import { formatRetryCountdown } from '../utils/retryCountdown'
+import { getDefaultVariant } from '../utils/cardVariants'
 
 // Shared between the queue page (ScanQueue) and, previously, the capture
 // modal — the capture modal now has its own inline results grid and its own
@@ -588,8 +589,8 @@ export function CardZoomModal({
             )}
           </div>
           {/* One tap, no add form: the reviewer has already said this is the
-              card, and only wants it counted. NM/normal are the defaults the
-              form would have offered anyway. On a wide screen the hairline
+              card, and only wants it counted. NM and the default finish are what
+              the add form would have offered anyway. On a wide screen the hairline
               separates it from the stepper so the two read as different
               kinds of action rather than one cluster. */}
           {onQuickAdd && (
@@ -607,7 +608,7 @@ export function CardZoomModal({
               {quickAddPending
                 ? <Loader2 size={15} className="animate-spin" aria-hidden />
                 : <Plus size={15} aria-hidden />}
-              {t('scanner.quickAdd')}
+              {t('scanner.quickAdd').replace('{variant}', getDefaultVariant(card))}
             </button>
           )}
         </div>

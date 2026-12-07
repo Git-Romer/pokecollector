@@ -24,6 +24,7 @@ import {
   scanJobPollInterval,
 } from '../utils/scanJobs'
 import { formatRetryCountdown } from '../utils/retryCountdown'
+import { getDefaultVariant } from '../utils/cardVariants'
 import { allocationNotice } from '../utils/scanAllocationNotice'
 import { invalidateCardState, invalidateTcgdexFilterLanguages } from '../utils/queryInvalidation'
 
@@ -208,7 +209,7 @@ function JobDetail({ jobId, onObscuredChange }) {
   }
 
   // Add the shown candidate exactly as the reviewer's default would be — one
-  // NM, normal-printing copy — without opening the add form. Everything the
+  // NM copy in the finish the add form would preselect — without opening it. Everything the
   // form would have prefilled is what the payload says, so this is the same
   // request the form sends, just without the round trip through a dialog.
   const quickAdd = async (item, card) => {
@@ -226,7 +227,7 @@ function JobDetail({ jobId, onObscuredChange }) {
         confirmed_card_id: card.tcg_card_id,
         quantity: 1,
         condition: 'NM',
-        variant: 'Normal',
+        variant: getDefaultVariant(card),
         printing_details: [],
         lang: card.lang || item.recognized?.language || 'en',
       })
