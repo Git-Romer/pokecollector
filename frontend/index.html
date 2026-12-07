@@ -2,7 +2,12 @@
 <html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- interactive-widget=resizes-content: Chrome otherwise shrinks only the
+         visual viewport when its address bar or the on-screen keyboard shows,
+         leaving the layout viewport (and every dvh or fixed inset-0 overlay
+         sized from it) behind the bar. This makes Chrome reflow layout to the
+         area that is actually visible. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
     <title>Pokemon TCG Collection</title>
     <!-- Favicons -->
     <link rel="icon" type="image/svg+xml" href="/pokeball.svg" />
