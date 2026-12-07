@@ -19,6 +19,7 @@ from services.card_values import effective_market_price, normalize_price_field
 from services.card_visibility import visible_any_card_filter, visible_set_filter
 from services.card_list_names import normalize_card_list_name
 from services.collection_csv import normalize_collection_variant
+from services.csv_safety import csv_safe_cell, csv_unguard_cell
 from services.printing_detail_tags import printing_detail_keys
 from services.printing_details import normalize_printing_details, parse_printing_details_csv
 from services.binder_csv import BINDER_CSV_DUPLICATE_QUANTITY_ERROR, combine_binder_required_quantity
@@ -2163,13 +2164,19 @@ def export_binder_csv(
                 continue
         set_ref = card.set_ref
         writer.writerow({
-            "set_code": (set_ref.abbreviation if set_ref and set_ref.abbreviation else card.set_id),
-            "number": card.number,
+            "set_code": csv_safe_cell(
+                set_ref.abbreviation if set_ref and set_ref.abbreviation else card.set_id
+            ),
+            "number": csv_safe_cell(card.number),
             "required_quantity": _safe_required_quantity(entry.required_quantity),
-            "lang": card.lang or "en",
-            "variant": entry.collection_item.variant if entry.collection_item else "",
-            "condition": entry.collection_item.condition if entry.collection_item else "",
-            "printing_details": (
+            "lang": csv_safe_cell(card.lang or "en"),
+            "variant": csv_safe_cell(
+                entry.collection_item.variant if entry.collection_item else ""
+            ),
+            "condition": csv_safe_cell(
+                entry.collection_item.condition if entry.collection_item else ""
+            ),
+            "printing_details": csv_safe_cell(
                 "|".join(tag.name for tag in entry.collection_item.printing_detail_tags)
                 if entry.collection_item else ""
             ),
@@ -2261,9 +2268,9 @@ async def import_binder_csv(
             raise HTTPException(status_code=413, detail=f"CSV import is limited to {BINDER_CSV_MAX_ROWS} rows")
 
         try:
-            set_code = (row.get("set_code") or "").strip()
-            number = (row.get("number") or "").strip()
-            lang = normalize_tcgdex_language(row.get("lang") or "en")
+            set_code = csv_unguard_cell(row.get("set_code") or "").strip()
+            number = csv_unguard_cell(row.get("number") or "").strip()
+            lang = normalize_tcgdex_language(csv_unguard_cell(row.get("lang") or "en"))
             if not is_supported_tcgdex_language(lang):
                 failed += 1
                 errors.append(f"row {row_number}: lang must be one of: {', '.join(SUPPORTED_TCGDEX_LANGUAGES)}")
@@ -2290,10 +2297,10 @@ async def import_binder_csv(
                     CollectionItem.card_id == card.id,
                     CollectionItem.user_id == current_user.id,
                 )
-                requested_variant = (row.get("variant") or "").strip()
-                requested_condition = (row.get("condition") or "").strip()
+                requested_variant = csv_unguard_cell(row.get("variant") or "").strip()
+                requested_condition = csv_unguard_cell(row.get("condition") or "").strip()
                 requested_printing_details = (
-                    parse_printing_details_csv(row.get("printing_details"))
+                    parse_printing_details_csv(csv_unguard_cell(row.get("printing_details")))
                     if "printing_details" in row else None
                 )
                 requested_item_id = (row.get("collection_item_id") or "").strip()
