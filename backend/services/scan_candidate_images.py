@@ -26,6 +26,7 @@ from urllib.parse import urlparse
 import httpx
 from sqlalchemy.orm import Session
 
+from database import release_idle_connection
 from models import ImageCache
 
 logger = logging.getLogger(__name__)
@@ -109,6 +110,8 @@ async def fetch_and_cache_candidate_image(
     if cached is not None:
         return cached
 
+    # No connection is held through the fetch.
+    release_idle_connection(db)
     try:
         # The candidate is expected to be a direct CDN object. Redirects are
         # refused so an upstream response cannot escape the trusted host
