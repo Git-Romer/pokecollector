@@ -157,7 +157,13 @@ export default function WindowedCardGrid({ items, renderItem, label, listKey, cl
   const virtualizer = useVirtualizer({
     // Empty ranges alone still subscribe every offscreen grid to every scroll.
     // Disable its observers as well; the wrapper retains the complete footprint.
-    enabled: windowingEnabled,
+    // Also wait for the first measurement, which decides which scroller this
+    // grid belongs to. A fresh virtualizer writes its own offset back to the
+    // scroller it attaches to, and until `measure()` runs these options still
+    // name the window — offset 0 while an open dialog has the body locked. A
+    // grid mounting in a dialog's scroller would therefore throw that dialog
+    // to the top instead of reading the scroller's real offset.
+    enabled: windowingEnabled && metrics.width > 0,
     // TanStack's default rounds measured rows to whole pixels, accumulating
     // error across many fractional-height rows. Preserve the CSS footprint.
     ...(measureRows ? { measureElement: element => parseFloat(getComputedStyle(element).height) } : {}),

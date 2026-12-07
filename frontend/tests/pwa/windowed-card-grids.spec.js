@@ -219,3 +219,33 @@ test('keyboard focus survives responsive regrouping and pins only its own offscr
   await action.evaluate(e => e.blur())
   await expect(item).toHaveCount(0)
 })
+
+test('a candidate grid mounting inside an open dialog keeps the dialog scroll position', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  // Scan rows arrive while the job is still processing. Each finished row
+  // mounts its candidate grid inside the dialog, long after the reviewer has
+  // scrolled the dialog down to it.
+  let matchesReady = false
+  const job = () => ({
+    id: 1, total: 12, processed: matchesReady ? 12 : 0, attention: matchesReady ? 12 : 0,
+    active: matchesReady ? 0 : 12, pending: matchesReady ? 0 : 12, processing: 0, retrying: 0,
+    items: Array.from({ length: 12 }, (_, n) => ({
+      id: n + 1, position: n, status: matchesReady ? 'done' : 'processing', resolved: false, has_image: false,
+      recognized: { name: `Photo ${n + 1}` },
+      matches: matchesReady ? Array.from({ length: 12 }, (_, m) => ({ id: `${n}-${m}_en`, name: `Candidate ${n}-${m}`, image: '/cardback.jpg' })) : [],
+    })),
+  })
+  await collectionFixture(page, {
+    routePath: '/scans/1',
+    readySelector: 'article',
+    extraResponses: () => ({ '/api/cards/recognize/jobs': { jobs: [] }, '/api/cards/recognize/jobs/1': job() }),
+  })
+  const scroller = page.locator('[role="dialog"] .overflow-y-auto').first()
+  await scroller.evaluate(element => { element.scrollTop = 900 })
+  await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBe(900)
+  matchesReady = true
+  await page.locator('[data-windowed-grid]').first().waitFor({ timeout: 15_000 })
+  // A virtualizer that attached to the locked window first would write its
+  // offset (0) back to the dialog's scroller and lose the reviewer's place.
+  await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(600)
+})
