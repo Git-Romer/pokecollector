@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { ChevronDown } from 'lucide-react'
 import Modal from './ui/Modal'
 import CardImage from './CardImage'
 import { resolveCardImageUrl } from '../utils/imageUrl'
@@ -7,10 +8,55 @@ import { createBulkCollectionDraft, bulkCollectionItems } from '../utils/bulkCol
 
 // Reuses the collection API's per-item commit contract. Never replay a batch
 // after a partial result or an uncertain transport failure.
-export default function BulkCollectionAddReview({ cards, lang, t, onClose, onFinished, onResult }) {
+export default function BulkCollectionAddReview({ cards, lang, t, onClose, onFinished, onResult, onSelectTarget }) {
   const [draft, setDraft] = useState(() => createBulkCollectionDraft(cards))
   const [pending, setPending] = useState(false)
   const [outcome, setOutcome] = useState(null)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const actionsRef = useRef(null)
+  const arrowRef = useRef(null)
+  useEffect(() => {
+    if (!menuOpen) return undefined
+    const dismiss = event => {
+      if (!actionsRef.current?.contains(event.target)) setMenuOpen(false)
+    }
+    document.addEventListener('pointerdown', dismiss)
+    actionsRef.current?.querySelector('[role="menuitem"]')?.focus()
+    return () => document.removeEventListener('pointerdown', dismiss)
+  }, [menuOpen])
+  const menuKeyDown = event => {
+    if (!menuOpen) return
+    const options = Array.from(actionsRef.current.querySelectorAll('[role="menuitem"]'))
+    const index = options.indexOf(document.activeElement)
+    if (event.key === 'Escape') {
+      event.stopPropagation()
+      setMenuOpen(false)
+      arrowRef.current?.focus()
+    } else if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+      event.preventDefault()
+      const next = event.key === 'Home' ? 0 : event.key === 'End' ? options.length - 1 : (index + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length
+      options[next]?.focus()
+    } else if (event.key === 'Tab') setMenuOpen(false)
+  }
+  const [wishlistError, setWishlistError] = useState(null)
+  const [wishlistUncertain, setWishlistUncertain] = useState(false)
+  const wishlistKey = useRef(null)
+  const wishlistSubmitting = useRef(false)
+  const selectTarget = async target => {
+    if (pending || wishlistSubmitting.current || wishlistUncertain) return
+    setMenuOpen(false)
+    if (target !== 'wishlist') { onSelectTarget(target); return }
+    wishlistSubmitting.current = true
+    setPending(true)
+    setWishlistError(null)
+    if (!wishlistKey.current) wishlistKey.current = globalThis.crypto?.randomUUID?.() || `wishlist_${Date.now()}_${Math.random().toString(36).slice(2)}`
+    try { await onSelectTarget(target, wishlistKey.current) }
+    catch (error) {
+      const uncertain = !error.response || error.response.status >= 500
+      setWishlistUncertain(uncertain)
+      setWishlistError(t(uncertain ? 'setSelection.wishlistUncertain' : 'setSelection.wishlistFailed'))
+    } finally { wishlistSubmitting.current = false; setPending(false) }
+  }
   const submitting = useRef(false)
   const items = bulkCollectionItems(draft, lang)
   const updateQuantity = (id, variant, value) => setDraft(previous => previous.map(row => row.card.id === id
@@ -70,10 +116,23 @@ export default function BulkCollectionAddReview({ cards, lang, t, onClose, onFin
             </div>
           </fieldset>)}
         </div>
+        {wishlistError && <p role="alert" className="text-sm text-brand-red">{wishlistError}</p>}
         {!items && <p role="status" className="text-sm text-brand-red">{t('setBulkAdd.invalid')}</p>}
         <div className="flex flex-col-reverse gap-2 border-t border-border pt-4 sm:flex-row sm:justify-end">
           <button type="button" className="btn-ghost" disabled={pending} onClick={onClose}>{t('common.cancel')}</button>
-          <button type="button" className="btn-primary" disabled={pending || !items} onClick={submit}>{pending ? t('card.adding') : t('cardSearch.addSelected')}</button>
+          <div className="relative flex" ref={actionsRef} onKeyDown={menuKeyDown}>
+            <button type="button" className={`btn-primary flex-1 ${onSelectTarget ? 'rounded-r-none' : ''}`} disabled={pending || wishlistUncertain || !items} onClick={submit}>{pending ? t('card.adding') : t('setSelection.toCollection')}</button>
+            {onSelectTarget && <>
+              <button type="button" ref={arrowRef} className="btn-primary rounded-l-none border-l border-white/30 px-1" disabled={pending || wishlistUncertain || cards.length > 500}
+                aria-label={t('setSelection.moreActions')} aria-haspopup="menu" aria-expanded={menuOpen}
+                onClick={() => setMenuOpen(open => !open)} onKeyDown={event => {
+                  if (['ArrowDown', 'ArrowUp'].includes(event.key)) { event.preventDefault(); setMenuOpen(true) }
+                }}><ChevronDown size={18} aria-hidden="true" /></button>
+              {menuOpen && <div role="menu" aria-label={t('setSelection.moreActions')} className="absolute bottom-full right-0 mb-2 min-w-56 rounded-xl border border-border bg-bg-card p-1 shadow-xl z-10">
+                {['wishlist', 'binder'].map(target => <button key={target} role="menuitem" type="button" className="w-full rounded-lg px-3 py-2.5 text-left text-sm hover:bg-bg-elevated focus:bg-bg-elevated focus:outline-none" onClick={() => selectTarget(target)}>{t(target === 'wishlist' ? 'setSelection.toWishlist' : 'setSelection.toBinder')}</button>)}
+              </div>}
+            </>}
+          </div>
         </div>
       </>}
     </div>
