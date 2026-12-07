@@ -38,13 +38,34 @@ def _escape_like(value: str) -> str:
     return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
+def _is_kana(character: str) -> bool:
+    """True for a hiragana or katakana character.
+
+    NFKD has already turned half-width kana into these full-width forms, so the
+    half-width blocks need no separate case here.
+    """
+    return 0x3040 <= ord(character) <= 0x30FF
+
+
 def strip_diacritics(value: str | None) -> str:
-    """Return a case-folded, accent-insensitive representation of text."""
+    """Return a case-folded, accent-insensitive representation of text.
+
+    Accents are dropped for Latin text ("Pokémon" matches "Pokemon"), but kana
+    keep their dakuten and handakuten: those marks name a different syllable,
+    so dropping them merges distinct card names (カラカラ is not ガラガラ, and
+    バ is not パ). Keeping them also matches the SQL-side normalisation, which
+    rewrites Latin characters only.
+    """
     if value is None:
         return ""
     normalized = unicodedata.normalize("NFKD", str(value))
-    stripped = "".join(char for char in normalized if not unicodedata.combining(char))
-    return stripped.casefold()
+    kept: list[str] = []
+    for character in normalized:
+        if not unicodedata.combining(character):
+            kept.append(character)
+        elif kept and _is_kana(kept[-1]):
+            kept[-1] = unicodedata.normalize("NFC", kept[-1] + character)
+    return "".join(kept).casefold()
 
 
 def _portable_unaccent_expr(column):

@@ -97,6 +97,17 @@ class AccentInsensitiveSearchTests(unittest.TestCase):
         self.assertEqual(strip_diacritics("Pokégear"), "pokegear")
         self.assertEqual(strip_diacritics("FLABÉBÉ"), "flabebe")
 
+    def test_strip_diacritics_keeps_kana_voicing_marks(self):
+        # Dakuten and handakuten belong to the syllable, so two names that
+        # differ only by them must not normalise to the same key: カラカラ
+        # (Cubone) and ガラガラ (Marowak) are different cards.
+        self.assertEqual(strip_diacritics("ガラル"), "ガラル")
+        self.assertEqual(strip_diacritics("フシギダネ"), "フシギダネ")
+        self.assertEqual(strip_diacritics("パルキア"), "パルキア")
+        self.assertNotEqual(strip_diacritics("カラカラ"), strip_diacritics("ガラガラ"))
+        # Half-width input reaches the same key.
+        self.assertEqual(strip_diacritics("ﾊﾟﾙｷｱ"), "パルキア")
+
     def test_name_search_matches_without_diacritics(self):
         self.assertEqual(self._search_names(name="Pokegear 3.0"), ["Pokégear 3.0"])
         self.assertEqual(self._search_names(name="pokegear"), ["Pokégear 3.0"])
