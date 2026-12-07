@@ -182,8 +182,15 @@ def _apply_briefs(db: Session, set_obj: Set, briefs: list) -> int:
     return updated
 
 
-def _record_check(db: Session, set_obj: Set, *, filled: bool) -> None:
-    """Stamp the set's sweep bookkeeping; a successful fill resets the backoff."""
+def _record_check(db: Session, set_obj: Set, *, filled: bool, failed: bool = False) -> None:
+    """Stamp the set's sweep bookkeeping; a successful fill resets the backoff.
+
+    A failed check is not recorded at all: it says nothing about whether TCGdex
+    has new art, so leaving the schedule untouched keeps the set due for the next
+    sweep instead of pushing it into the 3/7/14/30/90-day backoff.
+    """
+    if failed:
+        return
     attempts = set_obj.artwork_check_attempts or 0
     if filled:
         set_obj.artwork_check_attempts = 0
@@ -198,8 +205,9 @@ def _record_check(db: Session, set_obj: Set, *, filled: bool) -> None:
 def sweep_set(db: Session, set_obj: Set) -> dict:
     """Check one set for newly published artwork and commit the result.
 
-    Never raises: a failed request is reported in the returned dict and only
-    bumps that set's backoff, so one bad set cannot abort a sweep.
+    Never raises: a failed request is reported in the returned dict and leaves
+    the set's backoff untouched so the next sweep retries it, while one bad set
+    still cannot abort a sweep.
     """
     result = {"set_id": set_obj.id, "cards_updated": 0, "failed": False, "error": None}
     briefs: list = []
@@ -209,7 +217,7 @@ def sweep_set(db: Session, set_obj: Set) -> dict:
     else:
         try:
             briefs = pokemon_api.get_set_card_briefs(set_obj.tcg_set_id, set_obj.lang or "en")
-        except Exception as exc:  # network/API failure: back off, keep sweeping
+        except Exception as exc:  # network/API failure: report it, keep sweeping
             result["failed"] = True
             result["error"] = f"{type(exc).__name__}: {exc}"
             logger.warning("Artwork sweep could not fetch set %s: %s", set_obj.id, result["error"])
@@ -226,6 +234,7 @@ def sweep_set(db: Session, set_obj: Set) -> dict:
         db,
         set_obj,
         filled=result["cards_updated"] > 0,
+        failed=result["failed"],
     )
     try:
         db.commit()

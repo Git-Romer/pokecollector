@@ -235,6 +235,36 @@ class ArtworkSweepTests(unittest.TestCase):
 
         self.assertEqual(set_obj.artwork_check_attempts, 3)
 
+    def test_failed_check_keeps_set_due_for_the_next_sweep(self):
+        """A failed fetch is not evidence of no new art; retry it next run."""
+        set_obj = self._add_set("sv1", attempts=4, checked_at=_days_ago(91))
+        card = self._add_card("sv1", "1")
+        self.db.commit()
+        original_checked_at = set_obj.artwork_checked_at
+        self.assertTrue(artwork_backfill.is_set_due(set_obj))
+
+        with mock.patch.object(
+            pokemon_api,
+            "get_set_card_briefs",
+            side_effect=RuntimeError("tcgdex unavailable"),
+        ):
+            result = artwork_backfill.sweep_set(self.db, set_obj)
+
+        self.assertTrue(result["failed"])
+        # A 90-day backoff must not be applied for a check that never happened.
+        self.assertEqual(set_obj.artwork_check_attempts, 4)
+        self.assertEqual(set_obj.artwork_checked_at, original_checked_at)
+        self.assertTrue(artwork_backfill.is_set_due(set_obj))
+
+        with mock.patch.object(
+            pokemon_api, "get_set_card_briefs", return_value=[_brief("sv1-1")]
+        ):
+            stats = artwork_backfill.run_artwork_sweep(self.db)
+
+        self.assertEqual(stats["sets_checked"], 1)
+        self.assertEqual(stats["cards_updated"], 1)
+        self.assertIsNotNone(card.images_large)
+
     # -- whole-sweep behaviour -------------------------------------------
 
     def test_sweep_continues_past_a_failing_set(self):
@@ -259,8 +289,10 @@ class ArtworkSweepTests(unittest.TestCase):
             "remaining": 0,
         })
         self.assertIsNotNone(good_card.images_large)
-        self.assertEqual(bad.artwork_check_attempts, 1)
-        self.assertIsNotNone(bad.artwork_checked_at)
+        # The failed set keeps its schedule untouched so the next sweep retries it.
+        self.assertEqual(bad.artwork_check_attempts, 0)
+        self.assertIsNone(bad.artwork_checked_at)
+        self.assertTrue(artwork_backfill.is_set_due(bad))
 
     def test_sweep_respects_limit_and_reports_remaining(self):
         for set_id in ("sv1", "sv2", "sv3"):
