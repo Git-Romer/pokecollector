@@ -1,4 +1,5 @@
 import { bulkRemoveBinderEntries } from '../api/client'
+import BinderIcon from '../components/card-lists/BinderIcon'
 import { useBulkRemoval } from '../hooks/useBulkRemoval'
 import BulkRemovalToolbar, { BulkRemovalToggle, BulkRemovalActions } from '../components/BulkRemovalToolbar'
 import { useState, useRef, useEffect } from 'react'
@@ -27,7 +28,6 @@ import CardListGallery from '../components/card-lists/CardListGallery'
 import { useDynamicFilterUrlState } from '../hooks/useDynamicFilterUrlState'
 import PrintingDetailBadges from '../components/PrintingDetailBadges'
 
-const SPRITE_BASE_URL = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated'
 const BINDER_FILTER_DEFINITIONS = {
   binderFilterSet: { param: 'binder_set', default: '' },
   binderFilterStatus: { param: 'binder_status', default: '' },
@@ -446,7 +446,7 @@ export default function BinderDetail() {
           <div className="flex items-center gap-2 flex-wrap">
             <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: binder?.color }} />
             {binder?.icon_pokemon_id ? (
-              <img src={`${SPRITE_BASE_URL}/${binder.icon_pokemon_id}.gif`} alt="" className="h-8 w-8 pixelated flex-shrink-0" loading="lazy" />
+              <BinderIcon binder={binder} size={32} />
             ) : isWishlist ? (
               <Star size={20} className="flex-shrink-0" style={{ color: binder?.color }} />
             ) : (

@@ -1,6 +1,6 @@
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from sqlalchemy import text, func
@@ -23,6 +23,21 @@ from services.display_language import get_display_language, get_tcgdex_display_l
 from services.tcgdex_languages import DEFAULT_TCGDEX_SYNC_LANGUAGES, has_lang_suffix, is_supported_tcgdex_language, normalize_tcgdex_language
 
 router = APIRouter()
+
+
+from services.set_selection import SetSelectionRequest, add_set_selection
+
+
+@router.post('/{set_id}/selection')
+def add_selection_to_list(
+    set_id: str,
+    selection: SetSelectionRequest,
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Atomically add selected set cards to a wishlist or existing/new binder."""
+    return add_set_selection(db, current_user, set_id, selection, headers=request.headers)
 
 
 class MarkSetsSeenRequest(BaseModel):
