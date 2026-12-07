@@ -70,6 +70,44 @@ history, internal row IDs, owner photos, and private custom cards are excluded.
 Market values and price sorting follow the profile's separate public-values
 preference.
 
+## Adding a set selection
+
+On a set page, **Select cards** lets you add selected cards to the Wishlist or an
+existing/new Binder. Open **Review selected**, then use the arrow beside
+**Add to collection** to choose Wishlist or Binder. **Select filtered** also works with the Missing or Owned
+filter. Planned Binders accept missing cards. Collection Binders require an
+explicit owned collection entry for every selected card. Adding to these lists
+never creates ownership or changes existing destination quantities.
+
+The same operation is available through authenticated
+`POST /api/sets/{set_id}/selection`. Use the localized set and card IDs returned
+by the catalogue APIs, and send an `Idempotency-Key` header when you may need to
+retry a lost response, particularly when creating a Binder. Reuse the same key
+and identical request for that retry; changing the payload with a used key
+returns HTTP 422 (`idempotency_key_reused`).
+
+```json
+{
+  "target": "binder",
+  "new_binder": {"name": "My set plan", "binder_type": "wishlist"},
+  "items": [{"card_id": "sv01-001_en"}, {"card_id": "sv01-002_en"}]
+}
+```
+
+For an existing Binder, replace `new_binder` with `binder_id`. For a collection
+Binder, set its type to `collection` and include the exact `collection_item_id`
+for each item. For the global Wishlist, use `target: "wishlist"` and omit both
+Binder fields and collection-entry IDs. Requests accept 1 to 500 distinct cards.
+
+The complete selection is validated before any list entries or a new Binder
+are written. An HTTP 409 blocker response contains `detail.changed: false` and
+`detail.blockers`, each with the affected card/Binder ID and a `reason` such as
+`choose_owned_copy` or `no_unallocated_copies`. Resolve the listed blockers and
+submit a corrected request. Success returns `added`, `skipped`, both card-ID
+lists and `binder_id` when applicable. Already-present entries are skipped,
+not incremented; physical Binder entries are identified by their exact owned
+collection entry.
+
 ## Deck workflows
 
 Decks use target sizes of 20, 40, or 60 cards (60 by default) and formats

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import BinderIcon from '../components/card-lists/BinderIcon'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router-dom'
 import { Plus, Trash2, Edit2, BookOpen, Star, Package, PackageCheck, Check, X, Library, Heart, Globe, Lock, Copy, Layers3, Inbox } from 'lucide-react'
@@ -348,7 +349,7 @@ export default function Binders() {
                     <div className="absolute top-0 left-0 right-0 h-1 rounded-t-xl" style={{ backgroundColor: binder.color }} />
                     <div className="pt-2">
                       {binder.icon_pokemon_id ? (
-                        <img src={`${SPRITE_BASE_URL}/${binder.icon_pokemon_id}.gif`} alt="" className="max-h-10 max-w-10 object-contain mb-2 pixelated" loading="lazy" />
+                        <BinderIcon binder={binder} size={40} className="mb-2" />
                       ) : (
                         <TypeIcon size={32} className="mb-3" style={{ color: binder.color }} />
                       )}

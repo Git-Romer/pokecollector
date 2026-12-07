@@ -4,7 +4,7 @@ import { createPortal, flushSync } from 'react-dom'
 import { useParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, Plus, X, BookMarked, HelpCircle } from 'lucide-react'
-import { getSetChecklist, getBinders, addOwnedSetToBinder, addOwnedSetToAutoBinder } from '../api/client'
+import { getSetChecklist, addSetSelection, getBinders, addOwnedSetToBinder, addOwnedSetToAutoBinder } from '../api/client'
 import { useSettings } from '../contexts/SettingsContext'
 import toast from 'react-hot-toast'
 import clsx from 'clsx'
@@ -15,6 +15,7 @@ import { useDetailBackNavigation } from '../hooks/useListScrollRestoration'
 import { CardDisplay, CardLegend } from '../components/card-system'
 import { CardModal } from '../components/CardItem'
 import BulkCollectionAddReview from '../components/BulkCollectionAddReview'
+import SetSelectionListReview from '../components/SetSelectionListReview'
 import SelectionActions, { SelectionToggle } from '../components/SelectionActions'
 import { invalidateCardState, invalidateTcgdexFilterLanguages } from '../utils/queryInvalidation'
 
@@ -87,11 +88,23 @@ function SetDetailContent({ setId }) {
   const [selectMode, setSelectMode] = useState(false)
   const [selectedItems, setSelectedItems] = useState(new Map())
   const [reviewOpen, setReviewOpen] = useState(false)
+  const [listTarget, setListTarget] = useState(null)
 
   const exitSelectMode = () => {
     setSelectMode(false)
     setSelectedItems(new Map())
     setReviewOpen(false)
+    setListTarget(null)
+  }
+  const finishListSelection = result => {
+          invalidateCardState(queryClient, { setId })
+          queryClient.invalidateQueries({ queryKey: ['set-selection-copies'] })
+          queryClient.invalidateQueries({ queryKey: ['binders'] })
+          queryClient.invalidateQueries({ queryKey: ['binder-cards'] })
+          queryClient.invalidateQueries({ queryKey: ['wishlist'] })
+          toast.success(t('setSelection.result').replace('{added}', result.added).replace('{skipped}', result.skipped))
+          exitSelectMode()
+
   }
   const toggleSelected = card => setSelectedItems(previous => {
     const next = new Map(previous)
@@ -360,7 +373,15 @@ function SetDetailContent({ setId }) {
           />
         )} />
 
-      {reviewOpen && <BulkCollectionAddReview cards={Array.from(selectedItems.values())} lang={setLang} t={t}
+      {listTarget && <SetSelectionListReview cards={Array.from(selectedItems.values())} set={set} target={listTarget} t={t}
+        onClose={() => { setListTarget(null); setReviewOpen(true) }} onFinished={finishListSelection} />}
+
+      {reviewOpen && <BulkCollectionAddReview onSelectTarget={async (target, key) => {
+        if (target === 'wishlist') {
+          const result = await addSetSelection(set.id, { target: 'wishlist', items: Array.from(selectedItems.values(), card => ({ card_id: card.id })) }, key)
+          finishListSelection(result)
+        } else { setReviewOpen(false); setListTarget(target) }
+      }} cards={Array.from(selectedItems.values())} lang={setLang} t={t}
         onClose={() => setReviewOpen(false)} onFinished={exitSelectMode}
         onResult={result => {
           invalidateCardState(queryClient, { setId })

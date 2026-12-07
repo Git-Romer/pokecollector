@@ -275,6 +275,7 @@ export const getDeckProbability = (deckId, params = {}) => api.get(`/decks/${dec
 // Sets
 export const getSets = (params) => api.get('/sets/', { params })
 export const getSetChecklist = (id) => api.get(`/sets/${id}/checklist`)
+export const addSetSelection = (id, data, key) => api.post(`/sets/${id}/selection`, data, { headers: { 'Idempotency-Key': key } }).then(r => r.data)
 export const markSetsSeen = (setIds) => api.post('/sets/mark-seen', Array.isArray(setIds) ? { set_ids: setIds } : undefined)
 
 // Wishlist
