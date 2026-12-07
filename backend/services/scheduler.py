@@ -11,6 +11,13 @@ _SCAN_QUEUE_MISFIRE_GRACE_SECONDS = 60
 
 _DEFAULT_FULL_SYNC_DAYS = 5
 _DEFAULT_PRICE_SYNC_MINUTES = 30
+_DEFAULT_ARTWORK_SWEEP_INTERVAL_HOURS = 6
+_DEFAULT_ARTWORK_SWEEP_BATCH_SIZE = 40
+
+# The first artwork sweep waits for startup work, then repeats on the configured
+# interval. A late dispatch may still start within an hour.
+ARTWORK_SWEEP_STARTUP_DELAY = datetime.timedelta(minutes=3)
+ARTWORK_SWEEP_MISFIRE_GRACE_SECONDS = 60 * 60
 
 
 def _get_full_sync_interval_days() -> int:
@@ -39,6 +46,34 @@ def _get_price_sync_interval_minutes() -> int:
     except Exception:
         pass
     return _DEFAULT_PRICE_SYNC_MINUTES
+
+
+def _get_artwork_sweep_interval_hours() -> int:
+    """Read the artwork sweep interval from DB settings."""
+    try:
+        from database import SessionLocal
+        from models import Setting
+        with SessionLocal() as db:
+            row = db.query(Setting).filter(Setting.key == "artwork_sweep_interval_hours").first()
+            if row:
+                return int(row.value)
+    except Exception:
+        pass
+    return _DEFAULT_ARTWORK_SWEEP_INTERVAL_HOURS
+
+
+def _get_artwork_sweep_batch_size() -> int:
+    """Read the per-sweep set limit from DB settings."""
+    try:
+        from database import SessionLocal
+        from models import Setting
+        with SessionLocal() as db:
+            row = db.query(Setting).filter(Setting.key == "artwork_sweep_batch_size").first()
+            if row:
+                return int(row.value)
+    except Exception:
+        pass
+    return _DEFAULT_ARTWORK_SWEEP_BATCH_SIZE
 
 
 def run_full_sync():
@@ -71,6 +106,35 @@ def run_price_sync():
         logger.error(f"Scheduled price sync failed: {e}")
     finally:
         db.close()
+
+
+def run_artwork_sweep_job() -> dict:
+    """Backfill card artwork TCGdex published after a card was first synced.
+
+    ``services.artwork_backfill`` is imported inside the job body on purpose:
+    the scheduler must stay importable even if that module is unavailable.
+    """
+    try:
+        from services.artwork_backfill import run_artwork_sweep
+    except Exception as exc:
+        logger.warning("Artwork sweep unavailable: %s", exc)
+        return {"status": "skipped", "reason": str(exc)}
+
+    limit = _get_artwork_sweep_batch_size()
+    try:
+        result = run_artwork_sweep(limit=limit)
+        logger.info(
+            "Artwork sweep complete: sets_checked=%s cards_updated=%s sets_failed=%s remaining=%s (limit=%s)",
+            result.get("sets_checked"),
+            result.get("cards_updated"),
+            result.get("sets_failed"),
+            result.get("remaining"),
+            limit,
+        )
+        return result
+    except Exception as exc:
+        logger.exception("Artwork sweep failed")
+        return {"status": "error", "error": str(exc)}
 
 
 def run_scan_queue_maintenance():
@@ -204,6 +268,7 @@ def start_scheduler():
 
         full_interval_days = _get_full_sync_interval_days()
         price_interval_minutes = _get_price_sync_interval_minutes()
+        artwork_interval_hours = max(1, _get_artwork_sweep_interval_hours())
 
         # Job 1: Full sync (sets + cards + tracked prices)
         full_next_run = now_utc if needs_initial_sync else now_utc + datetime.timedelta(days=full_interval_days)
@@ -224,6 +289,20 @@ def start_scheduler():
             name="Pokemon TCG Price Sync",
             replace_existing=True,
             next_run_time=now_utc + datetime.timedelta(minutes=price_interval_minutes),
+        )
+
+        # Artwork sweep: recover artwork TCGdex publishes after a card was
+        # synced. The job imports services.artwork_backfill lazily.
+        scheduler.add_job(
+            run_artwork_sweep_job,
+            trigger=IntervalTrigger(hours=artwork_interval_hours),
+            id="artwork_sweep_job",
+            name="Card Artwork Sweep",
+            replace_existing=True,
+            next_run_time=now_utc + ARTWORK_SWEEP_STARTUP_DELAY,
+            coalesce=True,
+            max_instances=1,
+            misfire_grace_time=ARTWORK_SWEEP_MISFIRE_GRACE_SECONDS,
         )
 
         scheduler.add_job(
@@ -259,7 +338,8 @@ def start_scheduler():
         logger.info(
             f"Scheduler started — full sync every {full_interval_days} days "
             f"({'immediately' if needs_initial_sync else f'in {full_interval_days} days'}), "
-            f"small price sync every {price_interval_minutes} minutes"
+            f"small price sync every {price_interval_minutes} minutes, "
+            f"artwork sweep every {artwork_interval_hours} hours"
             f"{', one-time Pokédex metadata backfill scheduled' if needs_pokedex_backfill else ''}"
         )
     else:
