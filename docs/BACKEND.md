@@ -345,8 +345,8 @@ included in these species statistics, but remain reachable in Collection.
 | POST | `/api/sync/` | Admin-only full sync |
 | POST | `/api/sync/prices` | Admin-only small price sync |
 | POST | `/api/sync/prices/all` | Admin-only forced price sync for all tracked cards |
-| POST | `/api/sync/reschedule-full` | Reschedule full sync |
-| POST | `/api/sync/reschedule-prices` | Reschedule price sync |
+| POST | `/api/sync/reschedule-full` | Admin-only; reschedule full sync to an allowed day interval |
+| POST | `/api/sync/reschedule-prices` | Admin-only; reschedule price sync to an allowed minute interval |
 | GET | `/api/sync/status` | Sync status and history |
 | GET | `/api/images/card/{card_id}/{size}` | Card image proxy/cache |
 | GET | `/api/images/set/{set_id}/{image_type}` | Set logo/symbol proxy/cache |
@@ -598,7 +598,9 @@ Important behavior:
 - `/api/sync/prices` runs the small tracked-card price sync
 - `/api/sync/prices/all` force-refreshes prices for all tracked cards
 - Sync status returns current flags plus the last 10 sync log rows
-- Full sync and price sync can be rescheduled through dedicated endpoints
+- Full sync and price sync can be rescheduled through dedicated endpoints; both require admin access and reject a cadence outside the allowed set with `422`
+- The allowed cadences are shared by the Settings API and the scheduler (`services/sync_intervals.py`): full sync every `1`, `2`, `3`, `5`, `7`, `14` or `30` days, and price sync every `60`, `120`, `180`, `360`, `720` or `1440` minutes. These mirror the Settings dropdown options.
+- A stored interval outside that set (for example `0`) is ignored at scheduler startup with a warning and replaced by the default cadence, so APScheduler never receives a one-second interval
 
 ### Selective Backup
 

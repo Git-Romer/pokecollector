@@ -4,38 +4,69 @@ from apscheduler.triggers.date import DateTrigger
 import logging
 import datetime
 
+from services.sync_intervals import (
+    DEFAULT_FULL_SYNC_INTERVAL_DAYS,
+    DEFAULT_PRICE_SYNC_INTERVAL_MINUTES,
+    FULL_SYNC_INTERVAL_DAYS,
+    PRICE_SYNC_INTERVAL_MINUTES,
+)
+
 logger = logging.getLogger(__name__)
 # Give the persistent scan queue a short recovery window without changing other jobs.
 scheduler = BackgroundScheduler()
 _SCAN_QUEUE_MISFIRE_GRACE_SECONDS = 60
 
-_DEFAULT_FULL_SYNC_DAYS = 5
-_DEFAULT_PRICE_SYNC_MINUTES = 30
+_DEFAULT_FULL_SYNC_DAYS = DEFAULT_FULL_SYNC_INTERVAL_DAYS
+_DEFAULT_PRICE_SYNC_MINUTES = DEFAULT_PRICE_SYNC_INTERVAL_MINUTES
 
 
 def _get_full_sync_interval_days() -> int:
-    """Read full sync interval from DB settings."""
+    """Read the full sync interval, falling back when the stored value is unsafe."""
     try:
         from database import SessionLocal
         from models import Setting
         with SessionLocal() as db:
             row = db.query(Setting).filter(Setting.key == "full_sync_interval_days").first()
-            if row:
-                return int(row.value)
+            if row is None:
+                return _DEFAULT_FULL_SYNC_DAYS
+            try:
+                days = int(row.value)
+            except (TypeError, ValueError):
+                days = None
+            if days in FULL_SYNC_INTERVAL_DAYS:
+                return days
+            logger.warning(
+                "Ignoring stored full sync interval %r outside the allowlist; "
+                "using %s days",
+                row.value,
+                _DEFAULT_FULL_SYNC_DAYS,
+            )
     except Exception:
         pass
     return _DEFAULT_FULL_SYNC_DAYS
 
 
 def _get_price_sync_interval_minutes() -> int:
-    """Read price sync interval from DB settings."""
+    """Read the price sync interval, falling back when the stored value is unsafe."""
     try:
         from database import SessionLocal
         from models import Setting
         with SessionLocal() as db:
             row = db.query(Setting).filter(Setting.key == "price_sync_interval_minutes").first()
-            if row:
-                return int(row.value)
+            if row is None:
+                return _DEFAULT_PRICE_SYNC_MINUTES
+            try:
+                minutes = int(row.value)
+            except (TypeError, ValueError):
+                minutes = None
+            if minutes in PRICE_SYNC_INTERVAL_MINUTES:
+                return minutes
+            logger.warning(
+                "Ignoring stored price sync interval %r outside the allowlist; "
+                "using %s minutes",
+                row.value,
+                _DEFAULT_PRICE_SYNC_MINUTES,
+            )
     except Exception:
         pass
     return _DEFAULT_PRICE_SYNC_MINUTES
