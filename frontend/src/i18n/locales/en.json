@@ -1532,6 +1532,8 @@
     "telegramBotTokenDesc": "Bot Token from @BotFather",
     "telegramChatId": "Telegram Chat ID",
     "telegramChatIdDesc": "Chat ID for bot messages",
+    "telegramSetByEnvironment": "Set by server environment",
+    "telegramSetByEnvironmentHint": "Enter your own value to override the server environment.",
     "app": "App",
     "dataSource": "Data Source",
     "dataSourceDesc": "Card information & images",
