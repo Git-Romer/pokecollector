@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Clock3, Loader2, ScanLine, Trash2 } from 'lucide-react'
+import { ArrowLeft, BookOpen, Clock3, Loader2, PackageCheck, ScanLine, Trash2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
   deleteScanJob,
@@ -12,7 +12,7 @@ import {
   resolveScanJobItem,
   retryScanJobItem,
 } from '../api/client'
-import { ScanAddModal } from '../components/CardScanner'
+import { ScanAddModal, attachScanFallbackPhoto } from '../components/CardScanner'
 import { CardZoomModal, ScanItemPanel, useScanItemPhoto } from '../components/ScanReview'
 import ConfirmDialog from '../components/ui/ConfirmDialog'
 import Modal from '../components/ui/Modal'
@@ -24,6 +24,9 @@ import {
   scanJobPollInterval,
 } from '../utils/scanJobs'
 import { formatRetryCountdown } from '../utils/retryCountdown'
+import { getDefaultVariant } from '../utils/cardVariants'
+import { allocationNotice } from '../utils/scanAllocationNotice'
+import { invalidateCardState, invalidateTcgdexFilterLanguages } from '../utils/queryInvalidation'
 
 function useRetryClock(enabled) {
   const [now, setNow] = useState(() => Date.now())
@@ -43,8 +46,26 @@ function expiryLabel(job, t) {
   return `${t('scanner.expiresOn')} ${new Date(job.expires_at).toLocaleDateString()}`
 }
 
+function destinationIcon(binder) {
+  return binder?.binder_type === 'physical_deck' ? PackageCheck : BookOpen
+}
+
+function DestinationChip({ binder, t }) {
+  const Icon = destinationIcon(binder)
+  return (
+    <span className="mt-1.5 inline-flex max-w-full items-center gap-1.5 rounded-full border border-border bg-bg-card px-2 py-0.5 text-[11px] text-text-secondary">
+      <Icon size={11} className="flex-shrink-0 text-brand-red" aria-hidden />
+      <span className="truncate">{t('scanner.filingInto').replace('{name}', binder.name)}</span>
+    </span>
+  )
+}
+
+// Auto-filing is best effort: see utils/scanAllocationNotice.js for the
+// message rules. The chosen destination is copied onto the selection so it
+// stays known while the add form is open, even if a poll clears job.binder.
 function JobRow({ job, onOpen, retryNow, t }) {
   const waitingOnly = Number(job.retrying || 0) > 0 && Number(job.active || 0) === Number(job.retrying || 0)
+  const DestinationIcon = destinationIcon(job.binder)
   return (
     <button type="button" onClick={() => onOpen(job.id)}
       className="w-full rounded-2xl border border-border bg-bg-surface p-4 text-left transition-colors hover:border-brand-red/40">
@@ -58,6 +79,12 @@ function JobRow({ job, onOpen, retryNow, t }) {
             {job.attention > 0 && job.failed_attention > 0 && ' · '}
             {job.failed_attention > 0 && `${job.failed_attention} ${t('scanner.failed')}`}
           </p>
+          {job.binder && (
+            <p className="mt-1 flex items-center gap-1 text-[11px] text-text-muted">
+              <DestinationIcon size={11} className="flex-shrink-0" aria-hidden />
+              <span className="truncate">{job.binder.name}</span>
+            </p>
+          )}
           <p className="mt-1 flex items-center gap-1 text-[11px] text-text-muted">
             <Clock3 size={11} /> {expiryLabel(job, t)}
           </p>
@@ -87,6 +114,10 @@ function JobDetail({ jobId, onObscuredChange }) {
   const [addSelection, setAddSelection] = useState(null)
   const [confirmation, setConfirmation] = useState(null)
   const [itemModalOpen, setItemModalOpen] = useState(false)
+  // The quick add (no add form) in flight. Held here rather than in the modal
+  // so the row it came from can stay disabled while the request is pending —
+  // a second tap must not add the card twice.
+  const [quickAddItemId, setQuickAddItemId] = useState(null)
   // The full-screen review session: which photo is open and which of its
   // candidates. Owned here rather than by a single ScanItemPanel because
   // accepting a match from the zoom view walks on to the *next* unresolved
@@ -94,6 +125,10 @@ function JobDetail({ jobId, onObscuredChange }) {
   // see past its own item, so the page has to be the thing that remembers
   // where the reviewer is in the batch.
   const [review, setReview] = useState(null) // { itemId, matchIndex }
+  // The add modal only needs to know the add succeeded. The full response also
+  // carries the best-effort filing result, kept here so this page can explain
+  // a shortfall without making the modal aware of allocation at all.
+  const allocationRef = useRef(null)
 
   useEffect(() => {
     onObscuredChange(Boolean(addSelection || confirmation || itemModalOpen || review))
@@ -173,6 +208,56 @@ function JobDetail({ jobId, onObscuredChange }) {
     setReview(next ? { itemId: next.id, matchIndex: 0 } : null)
   }
 
+  // Add the shown candidate exactly as the reviewer's default would be — one
+  // NM copy in the finish the add form would preselect — without opening it. Everything the
+  // form would have prefilled is what the payload says, so this is the same
+  // request the form sends, just without the round trip through a dialog.
+  const quickAdd = async (item, card) => {
+    if (quickAddItemId != null) return
+    setQuickAddItemId(item.id)
+    try {
+      // Resolving a queued scan deletes its stored source photo, so the bytes
+      // are retained before the atomic add and attached afterwards — the same
+      // best-effort photo retention the add form does.
+      const photo = item.has_image
+        ? await fetchScanJobItemImageBlob(jobId, item.id).catch(() => null)
+        : null
+      const result = await resolveAndAddScanJobItem(jobId, item.id, {
+        card_id: card.id,
+        confirmed_card_id: card.tcg_card_id,
+        quantity: 1,
+        condition: 'NM',
+        variant: getDefaultVariant(card),
+        printing_details: [],
+        lang: card.lang || item.recognized?.language || 'en',
+      })
+      // Never allowed to undo the add.
+      await attachScanFallbackPhoto({
+        created: result.collection_item,
+        match: card,
+        getPhoto: photo ? () => Promise.resolve(photo) : undefined,
+      })
+      invalidateCardState(queryClient)
+      invalidateTcgdexFilterLanguages(queryClient)
+      toast.success(`${card.name} ${t('scanner.addedToCollection')}!`)
+      const notice = allocationNotice(result.binder_allocation, t, job.binder?.name || null)
+      if (notice) toast(notice, { duration: 6000 })
+      invalidate()
+      // Same walk-on as accepting a match from the form: the server has
+      // already added the card and resolved the item, so advancing here cannot
+      // duplicate anything.
+      const remaining = items.filter(candidate => candidate.id !== item.id && !candidate.resolved)
+      if (remaining.length === 0) navigate('/scans', { replace: true })
+      else openNextReview(item.id)
+    } catch (error) {
+      // Stay on this comparison: nothing was added, so advancing would skip a
+      // card the reviewer still has to deal with.
+      toast.error(error?.response?.data?.detail || t('scanner.actionFailed'))
+    } finally {
+      setQuickAddItemId(null)
+    }
+  }
+
   if (isLoading) {
     return <div className="flex justify-center py-16"><Loader2 size={28} className="animate-spin text-brand-red" /></div>
   }
@@ -200,8 +285,9 @@ function JobDetail({ jobId, onObscuredChange }) {
 
       <div className="rounded-2xl border border-border bg-bg-surface p-4">
         <div className="flex items-center justify-between gap-3">
-          <div>
+          <div className="min-w-0">
             <p className="font-bold text-text-primary">{job.processed}/{job.total} {t('scanner.processed')}</p>
+            {job.binder && <DestinationChip binder={job.binder} t={t} />}
             <p className="mt-1 text-xs text-text-muted">{expiryLabel(job, t)}</p>
           </div>
           {Number(job.retrying || 0) > 0 && Number(job.active || 0) === Number(job.retrying || 0) ? (
@@ -230,7 +316,11 @@ function JobDetail({ jobId, onObscuredChange }) {
             key={item.id}
             jobId={job.id}
             item={item}
-            onAdd={(scanItem, match) => setAddSelection({ item: scanItem, match })}
+            onAdd={(scanItem, match) => setAddSelection({
+              item: scanItem,
+              match,
+              binderName: job.binder?.name || null,
+            })}
             onRetry={itemToRetry => retryMutation.mutate(itemToRetry)}
             onDismiss={dismiss}
             onReview={(scanItem, matchIndex) => setReview({ itemId: scanItem.id, matchIndex })}
@@ -252,8 +342,19 @@ function JobDetail({ jobId, onObscuredChange }) {
           onIndex={matchIndex => setReview(current => ({ ...current, matchIndex }))}
           onAccept={reviewItem.resolved
             ? undefined
-            : card => setAddSelection({ item: reviewItem, match: card, fromReview: true })}
-          onClose={() => setReview(null)}
+            : card => setAddSelection({
+              item: reviewItem,
+              match: card,
+              fromReview: true,
+              binderName: job.binder?.name || null,
+            })}
+          onQuickAdd={reviewItem.resolved
+            ? undefined
+            : card => quickAdd(reviewItem, card)}
+          quickAddPending={quickAddItemId === reviewItem.id}
+          // Dismissing mid-add would let the finished request walk the batch on
+          // under a closed viewer, so the comparison stays put until it settles.
+          onClose={() => { if (quickAddItemId == null) setReview(null) }}
           t={t}
         />
       )}
@@ -275,8 +376,10 @@ function JobDetail({ jobId, onObscuredChange }) {
                 confirmed_card_id: addSelection.match.tcg_card_id,
               },
             )
+            allocationRef.current = result.binder_allocation || null
             return result.collection_item
           }}
+          binderName={addSelection.binderName || job.binder?.name || null}
           // Cancelling returns to the comparison for the same photo rather
           // than skipping it: backing out of the add form is not a decision
           // about the card, and silently advancing would strand the user.
@@ -290,6 +393,15 @@ function JobDetail({ jobId, onObscuredChange }) {
             const remaining = items.filter(
               candidate => candidate.id !== finishedItemId && !candidate.resolved
             )
+            // The success toast has already fired in the modal; this one only
+            // adds the filing outcome, and only when it fell short.
+            const notice = allocationNotice(
+              allocationRef.current,
+              t,
+              addSelection.binderName || job.binder?.name || null,
+            )
+            allocationRef.current = null
+            if (notice) toast(notice, { duration: 6000 })
             setAddSelection(null)
             invalidate()
             if (remaining.length === 0) navigate('/scans', { replace: true })

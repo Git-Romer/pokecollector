@@ -54,6 +54,12 @@ describe('submitScanBatch', () => {
     expect(outbox.enqueue.mock.calls[0][0].photos).toHaveLength(12)
   })
 
+  it('queues the destination Card List with every chunk so a replay files into it too', async () => {
+    const outbox = fakeOutbox()
+    await submitScanBatch({ files: Array.from({ length: 14 }, () => photo(10)), binderId: 7, outbox })
+    expect(outbox.enqueue.mock.calls.map(([arg]) => arg.payload.binderId)).toEqual([7, 7])
+  })
+
   it('sends when reachable and reports sent with job ids', async () => {
     const outbox = fakeOutbox()
     const result = await submitScanBatch({ files: [photo()], outbox, reachability: 'reachable' })

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { X, Loader2, Plus } from 'lucide-react'
+import { X, FolderInput, Loader2, Plus } from 'lucide-react'
 import { addToCollection, uploadCollectionItemPhoto } from '../api/client'
 import { useQueryClient } from '@tanstack/react-query'
 import { useSettings } from '../contexts/SettingsContext'
@@ -45,6 +45,7 @@ export function ScanAddModal({
   onAdded,
   addCard,
   preservePhotoBeforeAdd = false,
+  binderName = null,
 }) {
   const { t, exchangeRate, exchangeRateReady } = useSettings()
   const [quantity, setQuantity] = useState(1)
@@ -142,6 +143,15 @@ export function ScanAddModal({
               {match.rarity && <p className="text-[11px] text-text-muted">{match.rarity}</p>}
             </div>
           </div>
+
+          {binderName && (
+            <div className="mb-4 flex items-start gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2">
+              <FolderInput size={14} className="mt-px flex-shrink-0 text-text-muted" aria-hidden />
+              <p className="text-xs leading-relaxed text-text-secondary">
+                {t('scanner.addModalFilingInto').replace('{name}', binderName)}
+              </p>
+            </div>
+          )}
 
           <div className="space-y-3">
             {/* Language */}
