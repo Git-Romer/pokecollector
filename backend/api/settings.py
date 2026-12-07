@@ -28,6 +28,10 @@ from services.tcgdex_languages import (
     supported_tcgdex_language_payload,
     validate_tcgdex_sync_languages,
 )
+from services.sync_intervals import (
+    parse_full_sync_interval_days,
+    parse_price_sync_interval_minutes,
+)
 from services.scan_trace import (
     SCAN_DIAGNOSTICS_SETTING_KEY,
     delete_user_traces,
@@ -184,6 +188,16 @@ def _normalize_tcgdex_sync_languages(value) -> str:
 def _coerce_setting_value(key: str, value) -> str:
     if key == "tcgdex_sync_languages":
         return _normalize_tcgdex_sync_languages(value)
+    if key == "price_sync_interval_minutes":
+        try:
+            return str(parse_price_sync_interval_minutes(value))
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+    if key == "full_sync_interval_days":
+        try:
+            return str(parse_full_sync_interval_days(value))
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
     if key in {
         "debug_mode", "cross_language_price_fallback",
         "cross_language_image_fallback", DIGITAL_SETS_SETTING_KEY,
