@@ -206,6 +206,7 @@ export const dismissCustomMatch = (matchId) => api.post(`/cards/custom/dismiss/$
 
 // Collection
 export const getCollection = (params) => api.get('/collection/', { params })
+export const getCollectionUnfiledSummary = () => api.get('/collection/unfiled-summary').then(r => r.data)
 export const getCollectionOfflineManifest = (signal) => api.get('/collection/offline-manifest', { signal }).then(r => r.data)
 export const getUserCollection = (userId, params = {}) => api.get(`/collection/user/${userId}`, { params }).then(r => r.data)
 export const addToCollection = (data) => api.post('/collection/', data)

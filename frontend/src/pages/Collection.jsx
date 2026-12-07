@@ -33,6 +33,7 @@ import { invalidateCardState, invalidateCollectionPhotoState, invalidateTcgdexFi
 import { useVisibleTcgdexLanguages } from '../hooks/useVisibleTcgdexLanguages'
 import { formatMoneyInputValue, parseMoneyInputValue } from '../utils/moneyInput'
 import { useDynamicFilterUrlState } from '../hooks/useDynamicFilterUrlState'
+import { hasFilterUrlState } from '../utils/filterUrlState'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import PrintingDetailBadges from '../components/PrintingDetailBadges'
 import PrintingDetailSelector from '../components/PrintingDetailSelector'
@@ -71,10 +72,23 @@ const COLLECTION_FILTER_DEFINITIONS = {
   filterMinPrice: { param: 'min_price', default: '' },
   filterMaxPrice: { param: 'max_price', default: '' },
   filterDuplicates: { param: 'duplicates', default: false, type: 'boolean' },
+  filterListMembership: { param: 'list_membership', default: '' },
   ruleText: { param: 'rule_text', default: '' },
 }
 
 export const RULE_TEXT_DEBOUNCE_MS = 300
+
+// A row's allocation counts only physical Card Lists (binders and Real Decks);
+// planned binders and decks show shortages but reserve nothing, so a card there
+// still counts as unfiled.
+export function collectionItemMatchesListMembership(item, membership) {
+  if (membership !== 'unfiled' && membership !== 'has_unfiled') return true
+  const allocated = Number(item?.allocated_quantity) || 0
+  const available = item?.available_quantity == null
+    ? Math.max((Number(item?.quantity) || 0) - allocated, 0)
+    : Number(item.available_quantity) || 0
+  return membership === 'unfiled' ? allocated === 0 : available > 0
+}
 
 export function buildCollectionQuery(ruleText) {
   const normalizedRuleText = String(ruleText || '').trim()
@@ -501,6 +515,8 @@ function CollectionEditModal({ item, onClose }) {
     onSuccess: () => {
       toast.success(t('collection.addedToBinder'))
       queryClient.invalidateQueries({ queryKey: ['binders'] })
+      // The row's allocated/available copies drive the list-membership filter.
+      queryClient.invalidateQueries({ queryKey: ['collection'] })
       invalidateTcgdexFilterLanguages(queryClient)
     },
     onError: (err) => toast.error(err?.response?.data?.detail || t('card.addFailed')),
@@ -1033,7 +1049,6 @@ export default function Collection() {
   const [sortBy, setSortBy] = useState('added_at')
   const [sortOrder, setSortOrder] = useState('desc')
   const [searchText, setSearchText] = useState('')
-  const [showFilters, setShowFilters] = useState(false)
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false)
   const [showCsvImportModal, setShowCsvImportModal] = useState(false)
   const [showPrintingDetailManager, setShowPrintingDetailManager] = useState(false)
@@ -1046,6 +1061,9 @@ export default function Collection() {
     searchParams,
     setSearchParams,
   } = useDynamicFilterUrlState(COLLECTION_FILTER_DEFINITIONS)
+  // A deep link that already carries filters (Card Lists -> "Not in a list") should
+  // show the panel that explains why the collection is narrowed.
+  const [showFilters, setShowFilters] = useState(() => hasFilterUrlState(searchParams, COLLECTION_FILTER_DEFINITIONS))
   const {
     filterRarity,
     filterCondition,
@@ -1060,6 +1078,7 @@ export default function Collection() {
     filterMinPrice,
     filterMaxPrice,
     filterDuplicates,
+    filterListMembership,
     ruleText,
   } = filters
 
@@ -1231,7 +1250,7 @@ export default function Collection() {
     facetItems.flatMap(item => printingDetailNames(item.printing_details))
   )].sort((left, right) => left.localeCompare(right)), [facetItems])
 
-  const hasActiveFilters = filterRarity || filterCondition || filterVariant || filterPrintingDetail || filterSet || filterType || filterCategories.length > 0 || filterSubtypes.length > 0 || filterLegality || filterLang || filterMinPrice || filterMaxPrice || filterDuplicates || ruleText.trim()
+  const hasActiveFilters = filterRarity || filterCondition || filterVariant || filterPrintingDetail || filterSet || filterType || filterCategories.length > 0 || filterSubtypes.length > 0 || filterLegality || filterLang || filterMinPrice || filterMaxPrice || filterDuplicates || filterListMembership || ruleText.trim()
   const hasAdvancedFilters = filterCategories.length > 0 || filterSubtypes.length > 0 || filterLegality || filterLang || filterMinPrice || filterMaxPrice || filterDuplicates || ruleText.trim()
 
   const filtered = useMemo(() => {
@@ -1266,6 +1285,7 @@ export default function Collection() {
       if (filterMinPrice && marketPrice < parseFloat(filterMinPrice)) return false
       if (filterMaxPrice && marketPrice > parseFloat(filterMaxPrice)) return false
       if (filterDuplicates && item.quantity < 2) return false
+      if (!collectionItemMatchesListMembership(item, filterListMembership)) return false
       if (searchText) {
         const q = normalizeSearchText(searchText)
         const nameMatch = textIncludes(card?.name, q)
@@ -1306,7 +1326,7 @@ export default function Collection() {
     })
 
     return result
-  }, [items, filterRarity, filterCondition, filterVariant, filterPrintingDetail, filterSet, filterType, filterCategories, filterSubtypes, filterLegality, filterLang, filterMinPrice, filterMaxPrice, filterDuplicates, searchText, sortBy, sortOrder, pricePrimaryField])
+  }, [items, filterRarity, filterCondition, filterVariant, filterPrintingDetail, filterSet, filterType, filterCategories, filterSubtypes, filterLegality, filterLang, filterMinPrice, filterMaxPrice, filterDuplicates, filterListMembership, searchText, sortBy, sortOrder, pricePrimaryField])
 
   const bulkRemoval = useBulkRemoval({
     items: filtered, kind: 'collection', scopeKey: 'collection', t,
@@ -1559,6 +1579,14 @@ export default function Collection() {
               <select id="collection-filter-energy-type" className="select py-1.5 text-sm" value={filterType} onChange={(e) => setDynamicFilter('filterType', e.target.value)}>
                 <option value="">{t('collection.allEnergyTypes')}</option>
                 {types.map(tp => <option key={tp} value={tp}>{tp}</option>)}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="collection-filter-list-membership" className="text-xs text-text-muted mb-1 block">{t('collection.filterListMembership')}</label>
+              <select id="collection-filter-list-membership" className="select py-1.5 text-sm" value={filterListMembership} onChange={(e) => setDynamicFilter('filterListMembership', e.target.value)}>
+                <option value="">{t('common.all')}</option>
+                <option value="unfiled">{t('collection.listMembershipUnfiled')}</option>
+                <option value="has_unfiled">{t('collection.listMembershipHasUnfiled')}</option>
               </select>
             </div>
             </div>
