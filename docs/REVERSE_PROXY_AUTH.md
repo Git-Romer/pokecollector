@@ -68,6 +68,16 @@ If the installation uses HTTP or a non-standard port internally, match the URL t
 
 These exceptions expose the files and endpoints needed to render anonymous public views. Compiled frontend assets and globally visible card artwork are available through the listed routes, but protected collection data and administration APIs remain behind authentication. These forward-auth exceptions do not enable native OIDC sign-in; see [OpenID Connect Authentication](OIDC_AUTHENTICATION.md) for the application's OIDC integration. Do not bypass authentication for all `/api` routes.
 
+## Client addresses
+
+When another proxy runs in front of the bundled nginx, it must forward the
+browser address, and its address must be added to the backend's
+`FORWARDED_ALLOW_IPS` list. Otherwise the backend cannot distinguish clients
+behind that proxy, and per-client limits such as password-login throttling
+apply to the proxy instead. See
+[Reverse proxy client addresses](DEPLOYMENT.md#reverse-proxy-client-addresses)
+for the trusted-address rules and defaults.
+
 ## Verification
 
 Test from a private browser window without an Authentik session:

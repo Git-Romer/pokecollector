@@ -30,9 +30,11 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    networks:
+      - app
 
   backend:
-    image: ghcr.io/git-romer/pokecollector-backend:${POKECOLLECTOR_VERSION:-1.65.0}
+    image: ghcr.io/git-romer/pokecollector-backend:${POKECOLLECTOR_VERSION:-1.65.1}
     container_name: pokemon-backend
     restart: unless-stopped
     environment:
@@ -60,6 +62,14 @@ services:
       OPENAI_API_KEY_REQUIRED: ${OPENAI_API_KEY_REQUIRED:-}
       TCGDEX_SYNC_LANGUAGES: ${TCGDEX_SYNC_LANGUAGES:-en,de}
       CORS_ORIGINS: ${CORS_ORIGINS:-}
+      # Trust the forwarded client address only from the bundled frontend
+      # proxy. Uvicorn matches trusted addresses literally (no CIDR and no
+      # service names), so the frontend has a fixed address on the app network
+      # and this defaults to it. To add a reverse proxy in front of the bundled
+      # nginx, set the full comma-separated list, frontend address included;
+      # never use `*` while the backend port is reachable from outside the
+      # Compose network.
+      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-${POKECOLLECTOR_FRONTEND_IP:-172.16.238.250}}
       PRE_UPGRADE_BACKUP_ENABLED: ${PRE_UPGRADE_BACKUP_ENABLED:-true}
       PRE_UPGRADE_BACKUP_REQUIRED: ${PRE_UPGRADE_BACKUP_REQUIRED:-true}
       PRE_UPGRADE_BACKUP_KEEP: ${PRE_UPGRADE_BACKUP_KEEP:-10}
@@ -82,9 +92,11 @@ services:
       - ./data/scan-traces:/app/data/scan-traces
     ports:
       - "${BACKEND_PORT:-8000}:8000"
+    networks:
+      - app
 
   frontend:
-    image: ghcr.io/git-romer/pokecollector-frontend:${POKECOLLECTOR_VERSION:-1.65.0}
+    image: ghcr.io/git-romer/pokecollector-frontend:${POKECOLLECTOR_VERSION:-1.65.1}
     container_name: pokemon-frontend
     restart: unless-stopped
     depends_on:
@@ -93,8 +105,33 @@ services:
       PUBLIC_MODE: ${PUBLIC_MODE:-false}
       PWA_ENABLED: ${PWA_ENABLED:-}
       OFFLINE_QUEUE_ENABLED: ${OFFLINE_QUEUE_ENABLED:-}
+    # Static address so the backend can trust this container's
+    # X-Forwarded-For headers. It sits outside the network's dynamic range, so
+    # no other container can be given it.
+    networks:
+      app:
+        ipv4_address: ${POKECOLLECTOR_FRONTEND_IP:-172.16.238.250}
     ports:
       - "${FRONTEND_PORT:-3000}:80"
 
 volumes:
   postgres_data:
+
+# The bundled nginx is the only component that may set the client address the
+# backend rate-limits, so it needs a stable address. A dedicated, named network
+# (rather than a changed `default` network) lets `docker compose up -d` create
+# it fresh on an existing installation; the old default network is simply left
+# unused. The subnet lies outside Docker's default automatic address pools
+# (172.17.0.0-172.31.255.255 and 192.168.0.0/16), so another Compose project
+# is not given it automatically. Dynamic addresses come from the lower half; the frontend's
+# fixed address is in the upper half. If the subnet is already used on the
+# host, `docker compose up` fails with "Pool overlaps with other one on this
+# address space": set POKECOLLECTOR_NETWORK_SUBNET,
+# POKECOLLECTOR_NETWORK_IP_RANGE and POKECOLLECTOR_FRONTEND_IP to another
+# private /24, its lower half and an address in its upper half.
+networks:
+  app:
+    ipam:
+      config:
+        - subnet: ${POKECOLLECTOR_NETWORK_SUBNET:-172.16.238.0/24}
+          ip_range: ${POKECOLLECTOR_NETWORK_IP_RANGE:-172.16.238.0/25}
