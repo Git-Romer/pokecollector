@@ -167,13 +167,67 @@ def decode_token(token: str) -> dict:
     return decoded.claims
 
 
+INITIAL_ADMIN_PASSWORD_FILENAME = "initial_admin_password"
+
+
+def _auth_data_dir() -> str:
+    """Directory that holds authentication material (the JWT key lives here too).
+
+    ``AUTH_DIR`` lets a custom deployment relocate it; otherwise it follows the
+    JWT secret file, which defaults to ``<DATA_DIR>/auth``.
+    """
+    configured = (os.getenv("AUTH_DIR") or "").strip()
+    if configured:
+        return configured
+    return os.path.dirname(_default_secret_file()) or "."
+
+
+def _initial_admin_password_path() -> str:
+    return os.path.join(_auth_data_dir(), INITIAL_ADMIN_PASSWORD_FILENAME)
+
+
+def _write_initial_admin_password(password: str) -> str:
+    """Store a generated bootstrap password in a new mode-0600 file.
+
+    Uses an exclusive create, so an existing file is never overwritten. Raises
+    ``FileExistsError`` when the path already exists and ``OSError`` when the
+    directory or file cannot be written.
+    """
+    auth_dir = _auth_data_dir()
+    os.makedirs(auth_dir, mode=0o700, exist_ok=True)
+    path = _initial_admin_password_path()
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    try:
+        os.fchmod(fd, 0o600)
+        os.write(fd, f"{password}\n".encode("utf-8"))
+    finally:
+        os.close(fd)
+    return path
+
+
+def _log_generated_password_fallback(password: str, log_credentials: bool) -> None:
+    """Emit a generated password only when it could not be stored safely."""
+    if log_credentials:
+        logger.warning("Initial admin password: %s", password)  # nosec - explicit fallback
+    else:
+        logger.warning(
+            "The generated initial admin password could not be stored. Reset it with "
+            "`python -m scripts.set_admin_password`."
+        )
+
+
 def bootstrap_admin(db: Session):
     """Create admin user on first run if no users exist."""
     if db.query(User).count() > 0:
         return
 
     username = os.getenv("ADMIN_USERNAME", "admin")
-    password = os.getenv("ADMIN_PASSWORD") or secrets.token_urlsafe(20)
+    configured_password = os.getenv("ADMIN_PASSWORD") or None
+    generated_password = configured_password is None
+    password = configured_password or secrets.token_urlsafe(20)
+    # ADMIN_BOOTSTRAP_LOG only governs the fallback that prints a generated
+    # password when it cannot be stored. A configured password and the path of
+    # the credential file are never secrets, so they are always reported.
     log_credentials = os.getenv("ADMIN_BOOTSTRAP_LOG", "true").lower() != "false"
 
     admin = User(
@@ -182,10 +236,11 @@ def bootstrap_admin(db: Session):
         role="admin",
         is_active=True,
         # Bootstrap creates a password-capable account only in local/mixed mode
-        # (main.py never calls it for oidc-only), so it starts without a forced
-        # password change. SSO-only accounts are provisioned separately with a
-        # NULL password and this flag false.
-        must_change_password=False,
+        # (main.py never calls it for oidc-only). A configured password is the
+        # operator's choice; a generated one must be replaced at the first
+        # password login in multi-user mode. SSO-only accounts are provisioned
+        # separately with a NULL password and this flag false.
+        must_change_password=generated_password,
     )
     db.add(admin)
     db.commit()
@@ -212,8 +267,34 @@ def bootstrap_admin(db: Session):
         db.execute(text(f"UPDATE {table} SET user_id = :uid WHERE user_id IS NULL"), {"uid": admin.id})
     db.commit()
 
-    if log_credentials:
-        logger.info("Initial admin user created — username: %s", username)
-        logger.info("Initial admin password: %s", password)  # nosec — intentional, user can set ADMIN_PASSWORD env var instead
+    if generated_password:
+        password_path = _initial_admin_password_path()
+        try:
+            stored_path = _write_initial_admin_password(password)
+        except FileExistsError:
+            logger.warning(
+                "Generated initial admin password was not stored: %s already exists "
+                "and does not contain the password generated for this account; the "
+                "file was left untouched.",
+                password_path,
+            )
+            _log_generated_password_fallback(password, log_credentials)
+        except OSError as exc:
+            logger.warning(
+                "Could not store the generated initial admin password at %s: %s",
+                password_path,
+                exc,
+            )
+            _log_generated_password_fallback(password, log_credentials)
+        else:
+            logger.warning(
+                "Initial admin user %r created with a generated password. It is stored "
+                "in %s (mode 0600); read it, keep it safe, then delete the file.",
+                username,
+                stored_path,
+            )
     else:
-        logger.info("Initial admin user created (credentials suppressed)")
+        logger.info(
+            "Initial admin user %r created with the password from ADMIN_PASSWORD.",
+            username,
+        )

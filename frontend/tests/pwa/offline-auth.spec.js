@@ -137,6 +137,19 @@ test.describe('cached sign-in (degraded mode)', () => {
     expect(await page.evaluate(() => localStorage.getItem('token'))).toBeNull()
   })
 
+  test('a single-user snapshot with a pending password change still reopens offline', async ({ page, context }) => {
+    const state = await mockApi(context, { user: { ...admin, must_change_password: true } })
+    await page.goto('/')
+    await expect(page.getByText('Hello,')).toBeVisible()
+    expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).user.must_change_password, SNAPSHOT_KEY)).toBe(true)
+
+    state.offline = true
+    await page.reload()
+
+    await expect(page.getByText('Hello,')).toBeVisible()
+    await expect(connectionHeading(page)).toHaveCount(0)
+  })
+
   test('without a snapshot the connection screen shows as before', async ({ page, context }) => {
     await mockApi(context, { state: { offline: true } })
     await page.goto('/')
@@ -144,12 +157,12 @@ test.describe('cached sign-in (degraded mode)', () => {
     await expect(page.getByText('Hello,')).toHaveCount(0)
   })
 
-  test('a snapshot that requires a password change is not used', async ({ page, context }) => {
-    await mockApi(context, { state: { offline: true } })
+  test('a multi-user snapshot that requires a password change is not used', async ({ page, context }) => {
+    await mockApi(context, { multiUser: true, state: { offline: true } })
     await page.addInitScript(key => {
       localStorage.setItem(key, JSON.stringify({
         v: 1,
-        multiUser: false,
+        multiUser: true,
         locked: false,
         user: { id: 1, username: 'admin', role: 'admin', avatar_id: null, must_change_password: true },
         savedAt: Date.now(),

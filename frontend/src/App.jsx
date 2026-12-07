@@ -171,7 +171,7 @@ function PublicRoutes() {
   )
 }
 
-function ProtectedRoutes() {
+export function ProtectedRoutes() {
   const { user, loading, connectionError, multiUser, retryConnection } = useAuth()
 
   if (loading) {
@@ -190,7 +190,11 @@ function ProtectedRoutes() {
     )
   }
 
-  if (user.must_change_password) {
+  // A forced change applies to a password login, so it only gates multi-user
+  // mode. Single-user mode auto-authenticates as the bootstrap admin and never
+  // asks for that password; the flag is still honoured if the install later
+  // switches to multi-user, where the login screen collects it.
+  if (user.must_change_password && multiUser) {
     return <ForcePasswordChangeScreen />
   }
 
