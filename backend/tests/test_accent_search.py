@@ -108,6 +108,15 @@ class AccentInsensitiveSearchTests(unittest.TestCase):
         # Half-width input reaches the same key.
         self.assertEqual(strip_diacritics("ﾊﾟﾙｷｱ"), "パルキア")
 
+    def test_strip_diacritics_returns_one_normal_form(self):
+        # NFKD decomposes Hangul as well as kana; the key is NFC so a name is
+        # one form here and in the catalogue.
+        self.assertEqual(strip_diacritics("가라르"), "가라르")
+        # A combining mark that is not a voicing mark is still dropped, and it
+        # must not break the following character.
+        self.assertEqual(strip_diacritics("カ\u0301"), "カ")
+        self.assertEqual(strip_diacritics("カ\u0301\u0301"), "カ")
+
     def test_name_search_matches_without_diacritics(self):
         self.assertEqual(self._search_names(name="Pokegear 3.0"), ["Pokégear 3.0"])
         self.assertEqual(self._search_names(name="pokegear"), ["Pokégear 3.0"])

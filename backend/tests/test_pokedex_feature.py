@@ -205,6 +205,17 @@ class PokedexMetadataTests(unittest.TestCase):
         )
         self.assertEqual(classify_pokedex_entries("超級噴火龍Y ex", [6]), ["6:mega-y"])
 
+    def test_classifier_keeps_kana_voicing_marks_in_form_markers(self):
+        # ガラル, パルデア and メガ each carry a voicing mark. Losing it made every
+        # Japanese regional and Mega printing classify as the base form.
+        self.assertEqual(classify_pokedex_entries("ガラルヒヒダルマ", [555]), ["555:galar"])
+        self.assertEqual(classify_pokedex_entries("ガラルヤドン", [79]), ["79:galar"])
+        self.assertEqual(classify_pokedex_entries("パルデアウパー", [194]), ["194:paldea"])
+        self.assertEqual(classify_pokedex_entries("メガリザードンY", [6]), ["6:mega-y"])
+        # The Korean markers are spelled with precomposed syllables, so they
+        # only match once the name is returned in one normal form.
+        self.assertEqual(classify_pokedex_entries("가라르 히히달마", [555]), ["555:galar"])
+
     def test_classifier_uses_legacy_mega_artwork_overrides(self):
         self.assertEqual(
             classify_pokedex_entries("M Charizard EX", [6], tcg_card_id="xy2-69"),
