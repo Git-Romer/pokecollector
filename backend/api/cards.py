@@ -6,7 +6,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from typing import Optional, List
 from api.auth import get_current_user
 from database import get_db
-from models import Binder, BinderCard, Card, Set, PriceHistory, CustomCardMatch, CollectionCardPhoto, CollectionItem, WishlistItem, User, ImageCache, ProductCard, ProductLedgerEntry, TradeItem
+from models import Binder, BinderCard, Card, CardImageOverride, Set, PriceHistory, CustomCardMatch, CollectionCardPhoto, CollectionItem, WishlistItem, User, ImageCache, ProductCard, ProductLedgerEntry, TradeItem
 from schemas import CardBase, PriceHistoryResponse, CardCustomCreate, CustomCardUpdate, CardCustomImageUpdate
 from services.collection_variants import CollectionVariant
 from services import pokemon_api
@@ -39,6 +39,11 @@ from services.collection_variants import CANONICAL_VARIANTS
 from services.tcgdex_languages import english_fallback_languages, has_lang_suffix, is_supported_tcgdex_language, normalize_tcgdex_language, strip_lang_suffix
 from services.text_search import accent_insensitive_contains, json_array_text_matches, normalize_search_term
 from services.card_state import card_state_summaries
+from services.card_image_overrides import (
+    clear_cached_override_images,
+    override_for_card,
+    overrides_for_cards,
+)
 from services.artist_gallery import select_artist_previews
 from services.card_values import effective_market_price, cross_language_tcgplayer_fallback_enabled
 from models import Setting
@@ -74,8 +79,14 @@ def get_pricing_warnings(
 _CODE_NUMBER_RE = re.compile(r'^([A-Za-z0-9]+)\s+(\d+)$')
 
 
-def _card_to_dict(card: Card, current_user_id: int | None = None) -> dict:
-    """Convert a Card ORM object to a dict matching the search result format."""
+def _card_to_dict(card: Card, current_user_id: int | None = None, image_override=None) -> dict:
+    """Convert a Card ORM object to a dict matching the search result format.
+
+    ``image_override`` is the signed-in viewer's own manual image fallback, if
+    any. It only fills the viewer-scoped fields; the shared
+    ``custom_image_url`` stays the installation-wide value. Public callers pass
+    no user and therefore never receive another trainer's override.
+    """
     set_ref = getattr(card, 'set_ref', None)
     is_custom_owner = bool(
         card.is_custom
@@ -124,6 +135,11 @@ def _card_to_dict(card: Card, current_user_id: int | None = None) -> dict:
         "image_source_lang": getattr(card, "image_source_lang", None),
         "data_source_lang": getattr(card, "data_source_lang", None),
         "custom_image_url": getattr(card, "custom_image_url", None),
+        "custom_image_url_override": getattr(image_override, "url", None),
+        "custom_image_proxy_url": (
+            f"/api/images/card-override/{image_override.id}"
+            if getattr(image_override, "id", None) else None
+        ),
         "is_custom": card.is_custom or False,
         "custom_owner_id": getattr(card, "custom_owner_id", None) if is_custom_owner else None,
         "custom_owner_username": (
@@ -477,7 +493,10 @@ def _search_by_code_number(
     start = (page - 1) * page_size
     page_cards = cards[start:start + page_size]
     _schedule_search_page_metadata_enrichment(background_tasks, page_cards)
-    card_dicts = _with_collection_summary(db, current_user, [_card_to_dict(c, current_user.id) for c in page_cards])
+    overrides = overrides_for_cards(db, current_user.id, page_cards)
+    card_dicts = _with_collection_summary(db, current_user, [
+        _card_to_dict(c, current_user.id, overrides.get(c.id)) for c in page_cards
+    ])
     return {
         "data": card_dicts,
         "total_count": len(cards),
@@ -935,10 +954,11 @@ def search_cards(
                 owned_count = query.filter(owned_exists).count()
 
         _schedule_search_page_metadata_enrichment(background_tasks, cards)
+        overrides = overrides_for_cards(db, current_user.id, cards)
         card_dicts = _with_collection_summary(
             db,
             current_user,
-            [_card_to_dict(c, current_user.id) for c in cards],
+            [_card_to_dict(c, current_user.id, overrides.get(c.id)) for c in cards],
         )
 
         return {
@@ -1257,7 +1277,11 @@ def artist_checklist(
                         break
             if representative_card is None:
                 continue
-            card_dict = _card_to_dict(representative_card, current_user.id)
+            card_dict = _card_to_dict(
+                representative_card,
+                current_user.id,
+                override_for_card(db, current_user.id, representative_card),
+            )
             card_dict.update({
                 "owned": group["owned"],
                 "owned_quantity": group["owned_quantity"],
@@ -1795,10 +1819,10 @@ def get_card_in_lang(
     ).first()
 
     if sibling:
-        return _card_to_dict(sibling, current_user.id)
+        return _card_to_dict(sibling, current_user.id, override_for_card(db, current_user.id, sibling))
 
     # Fallback: return original card
-    return _card_to_dict(source, current_user.id)
+    return _card_to_dict(source, current_user.id, override_for_card(db, current_user.id, source))
 
 
 @router.get("/{card_id}/price-history", response_model=List[PriceHistoryResponse])
@@ -1831,7 +1855,12 @@ def update_card_custom_image(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Set or clear a manual image URL for API cards that have no TCGdex image yet."""
+    """Set or clear a manual image fallback for a catalogue card.
+
+    A trainer edits only their own fallback, which no other account sees. The
+    installation-wide fallback stays available through ``scope="shared"`` and
+    requires an administrator.
+    """
     card = db.query(Card).filter(
         Card.id == card_id,
         visible_card_filter(db, current_user.id, "all"),
@@ -1841,18 +1870,6 @@ def update_card_custom_image(
     if card.is_custom:
         raise HTTPException(status_code=400, detail="Use the custom card editor for manually created cards")
 
-    custom_cache_keys = [
-        f"card:{card_id}:small:custom",
-        f"card:{card_id}:large:custom",
-    ]
-    if card.images_small or card.images_large:
-        if card.custom_image_url:
-            card.custom_image_url = None
-            db.query(ImageCache).filter(ImageCache.image_key.in_(custom_cache_keys)).delete(synchronize_session=False)
-            db.commit()
-            db.refresh(card)
-        return _card_to_dict(card)
-
     image_url = (update.custom_image_url or "").strip()
     if image_url:
         try:
@@ -1860,12 +1877,69 @@ def update_card_custom_image(
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
 
+    if update.scope == "shared":
+        if getattr(current_user, "role", None) != "admin":
+            raise HTTPException(status_code=403, detail="Only administrators can change the shared card image")
+        card = _set_shared_custom_image(card, image_url, db)
+        return _card_to_dict(card, current_user.id, override_for_card(db, current_user.id, card))
+
+    override = override_for_card(db, current_user.id, card)
+    if not image_url:
+        if override is not None:
+            clear_cached_override_images(db, override.id)
+            db.delete(override)
+            db.commit()
+        return _card_to_dict(card, current_user.id, None)
+
+    if override is None:
+        override = CardImageOverride(
+            id=str(uuid4()),
+            user_id=current_user.id,
+            card_id=card.id,
+            url=image_url,
+        )
+        db.add(override)
+        try:
+            db.commit()
+        except IntegrityError:
+            # A concurrent request created the same (user, card) row first.
+            db.rollback()
+            override = override_for_card(db, current_user.id, card)
+            if override is None:
+                raise
+            if override.url != image_url:
+                clear_cached_override_images(db, override.id)
+                override.url = image_url
+                db.commit()
+    elif override.url != image_url:
+        clear_cached_override_images(db, override.id)
+        override.url = image_url
+        db.commit()
+    return _card_to_dict(card, current_user.id, override)
+
+
+def _set_shared_custom_image(card: Card, image_url: str, db: Session) -> Card:
+    """Apply the administrator-managed fallback used while no API image exists."""
+    custom_cache_keys = [
+        f"card:{card.id}:small:custom",
+        f"card:{card.id}:large:custom",
+    ]
+    if card.images_small or card.images_large:
+        # Official artwork wins the resolution order, so a shared fallback could
+        # never be served. Keep the old behaviour of not retaining one.
+        if card.custom_image_url:
+            card.custom_image_url = None
+            db.query(ImageCache).filter(ImageCache.image_key.in_(custom_cache_keys)).delete(synchronize_session=False)
+            db.commit()
+            db.refresh(card)
+        return card
+
     if card.custom_image_url != (image_url or None):
         db.query(ImageCache).filter(ImageCache.image_key.in_(custom_cache_keys)).delete(synchronize_session=False)
     card.custom_image_url = image_url or None
     db.commit()
     db.refresh(card)
-    return _card_to_dict(card)
+    return card
 
 
 @router.get("/{card_id}/valuation")
@@ -1923,7 +1997,7 @@ def get_card(
         visible_any_card_filter(db, current_user.id, "all"),
     ).first()
     if card:
-        return _card_to_dict(card, current_user.id)
+        return _card_to_dict(card, current_user.id, override_for_card(db, current_user.id, card))
 
     # Fetch full card detail from TCGdex (includes pricing)
     # strip_lang_suffix handles both composite IDs (sv1-1_de) and legacy IDs (sv1-1)

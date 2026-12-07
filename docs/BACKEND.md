@@ -58,7 +58,7 @@ never performs implicit admin bootstrap.
 | GET | `/api/cards/{card_id}/lang/{lang}` | Resolve equivalent card in another language |
 | GET | `/api/cards/{card_id}/price-history` | Price history |
 | GET | `/api/cards/{card_id}/valuation` | Matching-variant value with source and selected-currency conversion |
-| PUT | `/api/cards/{card_id}/custom-image` | Set/clear a validated HTTPS fallback image for an API card with no TCGdex artwork |
+| PUT | `/api/cards/{card_id}/custom-image` | Set/clear the signed-in trainer's HTTPS fallback image for an API card with no TCGdex artwork; `scope="shared"` edits the installation-wide fallback and requires an administrator |
 | GET | `/api/cards/{card_id}` | Card detail |
 | POST | `/api/cards/recognize` | Card recognition through the user's configured vision provider |
 | POST | `/api/cards/recognize/jobs` | Sanitize and enqueue up to 50 persistent scan photos |
@@ -158,6 +158,8 @@ Artwork can be requested through `/api/images/card/{id}/small`. Ranking uses
 locally synchronized prices and does not trigger provider requests or updates.
 
 Custom cards belong to exactly one user. Owners may publish a card as a shared template, but other users must clone it before using it in collections, wishlists, binders, products, or trades. Clones have independent IDs, metadata, images, and prices. Manual image URLs must use public HTTPS destinations and are fetched through the size-limited image proxy. During upgrade, existing custom cards become shared templates owned by the first-created admin account, while each other referencing user receives one private clone and keeps their existing references.
+
+Catalogue card image fallbacks are per trainer. `PUT /api/cards/{card_id}/custom-image` stores the caller's own fallback in `card_image_overrides`; resolution is official TCGdex artwork, then the viewer's own fallback, then the installation-wide `cards.custom_image_url`, then the card back. The source URL (`custom_image_url_override`) and an unguessable `/api/images/card-override/{uuid}` path (`custom_image_proxy_url`) are returned only in that owner's authenticated payloads; public profile and binder payloads never carry them. The installation-wide fallback is edited with `scope="shared"` on the same endpoint and requires an administrator; there is no separate administrator UI for it. Per-user fallbacks are not included in the offline collection manifest, and that UUID image route is deliberately not service-worker cached because the URL is account-scoped and would outlive logout. Offline, a card whose only artwork is a per-user fallback therefore renders the frontend's "artwork unavailable" placeholder rather than the card back. Scanner candidate and recognition images also keep using official or shared fallback artwork rather than per-user fallbacks, so recogniser comparisons stay on trusted catalogue artwork.
 
 #### Card valuation
 
@@ -349,6 +351,7 @@ included in these species statistics, but remain reachable in Collection.
 | POST | `/api/sync/reschedule-prices` | Reschedule price sync |
 | GET | `/api/sync/status` | Sync status and history |
 | GET | `/api/images/card/{card_id}/{size}` | Card image proxy/cache |
+| GET | `/api/images/card-override/{override_id}` | Unguessable proxy/cache for one trainer's manual card image fallback |
 | GET | `/api/images/set/{set_id}/{image_type}` | Set logo/symbol proxy/cache |
 | GET | `/api/images/product/{product_id}` | Token-gated, size-limited proxy for a validated product image |
 | GET | `/api/settings/` | Effective settings for current user |

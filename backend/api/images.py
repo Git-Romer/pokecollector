@@ -8,7 +8,8 @@ from urllib.parse import urljoin
 from sqlalchemy.orm import Session
 
 from database import get_db
-from models import Card, ImageCache, ProductPurchase, Set, Setting
+from models import Card, CardImageOverride, ImageCache, ProductPurchase, Set, Setting
+from services.card_image_overrides import override_cache_key
 from services.card_visibility import get_configured_sync_languages, get_pinned_set_language_pairs
 from services.image_url_security import validate_public_https_image_url
 from services.product_images import (
@@ -295,6 +296,35 @@ def get_card_image(
     except (HTTPException, ValueError):
         return _card_back_response()
     return _image_response(data, content_type, request, cache_control)
+
+
+@router.get("/card-override/{override_id}")
+def get_card_override_image(
+    override_id: str,
+    request: Request = None,
+    db: Session = Depends(get_db),
+):
+    """Serve one trainer's manual image fallback through its unguessable id.
+
+    The path is only returned in that owner's authenticated card payloads, so
+    an ``<img>`` element can load the image without a bearer token. The id is a
+    random UUID: possession of the URL is the capability, and public or shared
+    views never receive it.
+    """
+    override = db.query(CardImageOverride).filter(CardImageOverride.id == override_id).first()
+    if not override:
+        raise HTTPException(status_code=404, detail="Image not found")
+
+    try:
+        data, content_type = _get_or_fetch_custom_image(
+            db,
+            override_cache_key(override.id, override.url),
+            override.url,
+            allowed_content_types=_ALLOWED_CUSTOM_IMAGE_TYPES,
+        )
+    except (HTTPException, ValueError):
+        return _card_back_response()
+    return _image_response(data, content_type, request, "private, no-cache")
 
 
 @router.get("/set/{set_id}/{image_type}")

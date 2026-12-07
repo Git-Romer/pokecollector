@@ -64,6 +64,8 @@ class LeaderboardCardDetailTests(unittest.TestCase):
         # the card-id proxy, so the raw value never needs to travel.
         payload = _card_payload(_StubCard(custom_image_url="https://example.invalid/secret.png"))
         self.assertNotIn("custom_image_url", payload)
+        self.assertNotIn("custom_image_url_override", payload)
+        self.assertNotIn("custom_image_proxy_url", payload)
         self.assertNotIn("example.invalid", str(payload))
 
     def test_a_custom_image_fallback_is_still_signalled(self):

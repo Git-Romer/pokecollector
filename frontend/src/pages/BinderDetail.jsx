@@ -89,7 +89,7 @@ export default function BinderDetail() {
   const preferOwnPhotos = settings.prefer_own_card_photos === 'true'
   const selectedCardOwnPhoto = showsOwnPhoto(selectedCardPhotoItem, selectedCard, preferOwnPhotos)
   const selectedCardPhotoUrl = useCollectionPhotoUrl(selectedCardPhotoItem, { eager: true })
-  const selectedCardHasReference = hasCatalogueImage(selectedCard) || Boolean(selectedCard?.custom_image_url)
+  const selectedCardHasReference = hasCatalogueImage(selectedCard) || Boolean(selectedCard?.custom_image_url || selectedCard?.custom_image_url_override)
   const selectedCardDefaultSource = selectedCardOwnPhoto ? 'own' : 'catalogue'
   const selectedCardImage = selectedImageSource === 'own' && selectedCardPhotoUrl
     ? selectedCardPhotoUrl

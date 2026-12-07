@@ -322,8 +322,9 @@ function CollectionEditModal({ item, onClose }) {
   const [newVersionPrintingDetails, setNewVersionPrintingDetails] = useState([])
   const [newVersionLang, setNewVersionLang] = useState(item.lang || 'en')
   const [newVersionPrice, setNewVersionPrice] = useState('')
-  const [customImageUrl, setCustomImageUrl] = useState(card?.custom_image_url || '')
-  const [savedCustomImageUrl, setSavedCustomImageUrl] = useState(card?.custom_image_url || '')
+  const [customImageUrl, setCustomImageUrl] = useState(card?.custom_image_url_override || '')
+  const [savedCustomImageUrl, setSavedCustomImageUrl] = useState(card?.custom_image_url_override || '')
+  const [customImageProxyUrlState, setCustomImageProxyUrlState] = useState(card?.custom_image_proxy_url || null)
   const [customImageVersion, setCustomImageVersion] = useState(0)
   const [activeTab, setActiveTab] = useState('manage')
   const [actionError, setActionError] = useState(null)
@@ -348,7 +349,8 @@ function CollectionEditModal({ item, onClose }) {
     printingDetails: printingDetailNames(item.printing_details),
     lang: item.lang || 'en',
     price: itemPriceInput,
-    customImageUrl: card?.custom_image_url || '',
+    customImageUrl: card?.custom_image_url_override || '',
+    customImageProxyUrl: card?.custom_image_proxy_url || null,
   })
 
   useEffect(() => {
@@ -360,7 +362,8 @@ function CollectionEditModal({ item, onClose }) {
       printingDetails: printingDetailNames(item.printing_details),
       lang: item.lang || 'en',
       price: itemPriceInput,
-      customImageUrl: card?.custom_image_url || '',
+      customImageUrl: card?.custom_image_url_override || '',
+      customImageProxyUrl: card?.custom_image_proxy_url || null,
     }
 
     const prevItem = prevItemRef.current
@@ -375,6 +378,7 @@ function CollectionEditModal({ item, onClose }) {
       setPrice(nextItem.price)
       setCustomImageUrl(nextItem.customImageUrl)
       setSavedCustomImageUrl(nextItem.customImageUrl)
+      setCustomImageProxyUrlState(nextItem.customImageProxyUrl)
     } else {
       if (quantity === prevItem.quantity && nextItem.quantity !== prevItem.quantity) {
         setQuantity(nextItem.quantity)
@@ -401,10 +405,13 @@ function CollectionEditModal({ item, onClose }) {
         setCustomImageUrl(nextItem.customImageUrl)
         setSavedCustomImageUrl(nextItem.customImageUrl)
       }
+      if (customImageProxyUrlState === prevItem.customImageProxyUrl && nextItem.customImageProxyUrl !== prevItem.customImageProxyUrl) {
+        setCustomImageProxyUrlState(nextItem.customImageProxyUrl)
+      }
     }
 
     prevItemRef.current = nextItem
-  }, [item.id, item.quantity, item.condition, item.variant, item.lang, item.purchase_price, item.printing_details, itemPriceInput, card?.custom_image_url])
+  }, [item.id, item.quantity, item.condition, item.variant, item.lang, item.purchase_price, item.printing_details, itemPriceInput, card?.custom_image_url_override, card?.custom_image_proxy_url])
 
   const { data: binders = [] } = useQuery({
     queryKey: ['binders'],
@@ -414,8 +421,8 @@ function CollectionEditModal({ item, onClose }) {
 
   const hasApiImage = hasCatalogueImage(card)
   const canEditCustomImage = card && !card.is_custom && !hasApiImage && typeof item.card_id === 'string'
-  const customImageProxyUrl = canEditCustomImage && savedCustomImageUrl
-    ? `${cardImageUrl(item.card_id, 'large')}?v=${customImageVersion}`
+  const customImageProxyUrl = canEditCustomImage
+    ? `${customImageProxyUrlState || cardImageUrl(item.card_id, 'large')}?v=${customImageVersion}`
     : null
   const ownPhotoUrl = useCollectionPhotoUrl(photoItem, { eager: true })
   const catalogueImage = customImageProxyUrl || resolveCardImageUrl(card, 'large')
@@ -425,7 +432,7 @@ function CollectionEditModal({ item, onClose }) {
   // here, and it meant a custom card with NO image_url was still treated as
   // "has reference artwork", which permanently hid an uploaded own photo
   // behind an actually-blank placeholder.
-  const hasReferenceArtwork = Boolean(customImageProxyUrl) || hasApiImage
+  const hasReferenceArtwork = Boolean(savedCustomImageUrl || card?.custom_image_url || card?.custom_image_url_override) || hasApiImage
   const preferOwnPhoto = settings.prefer_own_card_photos === 'true'
   const defaultImageSource = hasOwnPhoto && (preferOwnPhoto || !hasReferenceArtwork)
     ? 'own'
@@ -509,9 +516,10 @@ function CollectionEditModal({ item, onClose }) {
   const customImageMutation = useMutation({
     mutationFn: (url) => updateCardCustomImage(item.card_id, { custom_image_url: url || null }),
     onSuccess: (updatedCard) => {
-      const nextUrl = updatedCard?.custom_image_url || ''
+      const nextUrl = updatedCard?.custom_image_url_override || ''
       setCustomImageUrl(nextUrl)
       setSavedCustomImageUrl(nextUrl)
+      setCustomImageProxyUrlState(updatedCard?.custom_image_proxy_url || null)
       setCustomImageVersion((version) => version + 1)
       toast.success(t('card.customImageSaved'))
       invalidateCardState(queryClient)
@@ -860,7 +868,7 @@ function CollectionEditModal({ item, onClose }) {
                         onChange={(e) => setCustomImageUrl(e.target.value)}
                         className="input w-full"
                       />
-                      {customImageProxyUrl && (
+                      {savedCustomImageUrl && customImageProxyUrl && (
                         <div className="w-20 h-28 rounded overflow-hidden border border-border">
                           <img src={customImageProxyUrl} alt="" className="w-full h-full object-cover" />
                         </div>

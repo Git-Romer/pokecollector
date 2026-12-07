@@ -21,7 +21,7 @@ import { useSettings } from '../contexts/SettingsContext'
 import { useAuth } from '../contexts/AuthContext'
 import { hasCatalogueImage, resolveCardImageUrl } from '../utils/imageUrl'
 
-const hasReferenceImage = (card) => Boolean(card?.custom_image_url) || hasCatalogueImage(card)
+const hasReferenceImage = (card) => Boolean(card?.custom_image_url || card?.custom_image_url_override) || hasCatalogueImage(card)
 
 // Personal photos are a fallback by default. A manually created card is no
 // exception: its only other artwork slot (image_url) needs a public HTTPS

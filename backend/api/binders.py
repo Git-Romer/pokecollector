@@ -15,6 +15,7 @@ from api.collection import ensure_card_exists, _find_card_by_code, _annotate_sca
 from services import pokemon_api
 from services.card_fallbacks import apply_cross_language_fallbacks
 from services.card_upsert import upsert_card
+from services.card_image_overrides import decorate_cards_with_overrides
 from services.card_values import effective_market_price, normalize_price_field
 from services.card_visibility import visible_any_card_filter, visible_set_filter
 from services.card_list_names import normalize_card_list_name
@@ -358,6 +359,8 @@ def _binder_card_summary(
         "images_small": card.images_small,
         "images_large": card.images_large,
         "custom_image_url": card.custom_image_url,
+        "custom_image_url_override": getattr(card, "custom_image_url_override", None),
+        "custom_image_proxy_url": getattr(card, "custom_image_proxy_url", None),
         "lang": card.lang or "en",
         "price_market": price,
         "price_low": card.price_low,
@@ -377,6 +380,9 @@ def _binder_card_summary(
         "name": card.name,
         "images_small": card.images_small,
         "images_large": card.images_large,
+        "custom_image_url": card.custom_image_url,
+        "custom_image_url_override": getattr(card, "custom_image_url_override", None),
+        "custom_image_proxy_url": getattr(card, "custom_image_proxy_url", None),
     }
     summary["has_scan_photo"] = bool(getattr(collection_item, "has_scan_photo", False))
     if collection_item:
@@ -943,6 +949,7 @@ def get_binder_cards(
         visible_any_card_filter(db, current_user.id, "all"),
     )
     binder_cards = _deck_plan_query(binder_cards_query, binder_type).order_by(BinderCard.added_at.desc()).all()
+    decorate_cards_with_overrides(db, current_user.id, [bc.card for bc in binder_cards if bc.card])
     _annotate_scan_photos(
         db,
         current_user,
@@ -1655,6 +1662,7 @@ def get_binder_entry_equivalent_prints(
             visible_any_card_filter(db, current_user.id, "all"),
         ).all()
         _annotate_scan_photos(db, current_user, collection_items)
+        decorate_cards_with_overrides(db, current_user.id, [item.card for item in collection_items])
 
         summaries = []
         for item in collection_items:
@@ -1703,6 +1711,7 @@ def get_binder_entry_equivalent_prints(
         Card.is_custom.is_(False),
         visible_any_card_filter(db, current_user.id, "all"),
     ).all()
+    decorate_cards_with_overrides(db, current_user.id, [source_card, *candidates])
 
     summaries = [
         _binder_card_summary(

@@ -19,6 +19,7 @@ from schemas import (
 from services import pokemon_api
 from services.card_fallbacks import apply_cross_language_fallbacks, build_missing_language_card
 from services.card_upsert import update_existing_card
+from services.card_image_overrides import decorate_cards_with_overrides
 from services.card_numbers import card_number_matches
 from services.collection_photos import MAX_UPLOAD_BYTES, InvalidPhoto, normalize_photo
 from services.card_visibility import visible_any_card_filter, visible_card_filter
@@ -149,6 +150,7 @@ def _annotate_collection_items(db: Session, current_user: User, items: list[Coll
         item.available_quantity = max(int(item.quantity or 0) - allocated, 0)
     _annotate_standard_legality(items, _collection_standard_legal_fingerprints(db))
     _annotate_scan_photos(db, current_user, items)
+    decorate_cards_with_overrides(db, current_user.id, [item.card for item in items])
     return annotate_product_sources(db, current_user, items)
 
 
@@ -530,7 +532,11 @@ def get_user_collection(
         # binders and template browser.
         visible_card_filter(db, user_id, "all"),
     )
-    return _annotate_standard_legality(query.all(), _collection_standard_legal_fingerprints(db))
+    items = _annotate_standard_legality(query.all(), _collection_standard_legal_fingerprints(db))
+    # Viewer-scoped fields always reflect the signed-in account, never the
+    # collection's owner, so a manual fallback cannot leak between trainers.
+    decorate_cards_with_overrides(db, current_user.id, [item.card for item in items])
+    return items
 
 
 @router.get("/", response_model=List[CollectionItemResponse])
