@@ -1,7 +1,8 @@
-"""Build runtime source bindings from the existing researched printing evidence.
+"""Historical reconstruction of the retired bundled binding evidence.
 
-Run from any directory: python backend/scripts/build_printing_treatment_bindings.py
-This prepares local identity data only; it does not qualify or publish assets.
+Not a runtime generation workflow. The publisher API owns live per-card bindings;
+see docs/HOLO_EFFECT_SELECTION.md. build_bindings() remains importable to reproduce
+old research evidence, never to grant runtime availability.
 """
 import json
 from pathlib import Path
@@ -42,6 +43,4 @@ def build_bindings():
 
 
 if __name__ == '__main__':
-    output = ROOT / 'backend' / 'services' / 'printing_treatment_bindings.json'
-    output.write_text(json.dumps(build_bindings(), indent=2) + '\n')
-    print(f'Prepared {len(build_bindings())} source bindings in {output.relative_to(ROOT)}; no publication.')
+    raise SystemExit('Retired runtime generator. Use the contribution API; see docs/HOLO_EFFECT_SELECTION.md. Historical reconstruction is importable as build_bindings().')

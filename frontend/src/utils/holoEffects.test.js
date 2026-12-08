@@ -501,6 +501,16 @@ it('falls back to validated expired metadata during an outage, but honours onlin
   } finally { clock.mockRestore() }
 })
 
+it('keeps distinct tagged collection downloads without legacy backend effect hints', async () => {
+  const { downloadCollectionHoloEffects } = await import('../offline/collectionHoloDownload')
+  const { fetchImpl } = await fixture({ list: jsonResponse({ schemaVersion: 1, entries: [] }) })
+  const result = await downloadCollectionHoloEffects([
+    { card, variant: 'Holo', printing_details: ['@holo/cosmos'] },
+    { card, variant: 'Holo', printing_details: ['@holo/striped'] },
+  ], { cachesImpl: browserCaches(), fetchImpl, baseUrl: 'https://effects.example' })
+  expect(result).toMatchObject({ completed: 2, total: 2 })
+})
+
 it('does not silently mark an explicit download complete when durable storage fails', async () => {
   const { downloadCollectionHoloEffects } = await import('../offline/collectionHoloDownload')
   const { fetchImpl } = await fixture()
@@ -546,6 +556,29 @@ it('recovers cleanly when asset persistence fails after metadata was saved', asy
   expect(await downloadCollectionHoloEffects([{ card, variant: 'Holo' }], { cachesImpl, fetchImpl: recovered.fetchImpl, baseUrl: 'https://effects.example' })).toMatchObject({ available: 1 })
 })
 
+it('selects an API-published profile using the global tag without a bundled card binding', async () => {
+  const base = await fixture()
+  const response = await fixture({
+    list: jsonResponse({ schemaVersion: 1, entries: [base.design, { ...base.design, foilProfile: 'cosmos' }] }),
+    current: jsonResponse({ ...base.current, foilProfile: 'cosmos' }),
+    manifest: jsonResponse({ ...base.manifest, foilProfile: 'cosmos' }),
+  })
+  const result = await getHoloEffectForCard(card, {
+    enabled: true, variant: 'Holo', imageUrl, printingDetails: ['@holo/cosmos'],
+    fetchImpl: response.fetchImpl, createObjectURL: () => 'blob:verified', baseUrl: 'https://effects.example',
+  })
+  expect(result).toMatchObject({ foilProfile: 'cosmos' })
+})
+
+it('counts another published base-image variant before deciding a card is automatic', async () => {
+  const base = await fixture()
+  const { fetchImpl } = await fixture({ list: jsonResponse({ schemaVersion: 1, entries: [
+    base.design, { ...base.design, foilProfile: 'cosmos', baseImageSha256: 'f'.repeat(64) },
+  ] }) })
+  expect(await getHoloEffectForCard(card, { enabled: true, variant: 'Holo', imageUrl,
+    fetchImpl, createObjectURL: () => 'blob:verified', baseUrl: 'https://effects.example' })).toBeNull()
+})
+
 it('does not silently pick between competing physical treatments', async () => {
   const base = await fixture()
   const { fetchImpl } = await fixture({ list: jsonResponse({schemaVersion:1, entries:[base.design, {...base.design,foilProfile:'cosmos'}]}) })
@@ -556,7 +589,7 @@ it('does not render a mapped treatment on an incompatible card', async () => {
   expect(await getHoloEffectForCard(card,{enabled:true,variant:'Holo',imageUrl,printingDetails:['@holo/cosmos'],fetchImpl,createObjectURL:()=> 'blob:verified',baseUrl:'https://effects.example'})).toBeNull()
 })
 
-it.each(['mask', 'foilMap'])('does not substitute a different %s from the same rendering profile', async role => {
+it.each(['mask', 'foilMap'])('uses publisher %s fingerprints rather than obsolete bundled hints', async role => {
   const base = await fixture({}, 'reverse')
   const response = await fixture({}, 'reverse')
   const result = await getHoloEffectForCard(card, {
@@ -568,21 +601,21 @@ it.each(['mask', 'foilMap'])('does not substitute a different %s from the same r
         [role]: '0'.repeat(64) } },
     fetchImpl: response.fetchImpl, createObjectURL: () => 'blob:verified', baseUrl: 'https://effects.example',
   })
-  expect(result).toBeNull()
-  expect(response.fetchImpl.mock.calls.some(([url]) => url.includes('/assets/'))).toBe(false)
+  expect(result).toMatchObject({ foilProfile: 'reverse' })
+  expect(response.fetchImpl.mock.calls.some(([url]) => url.includes('/assets/'))).toBe(true)
 })
 
-it('does not select a mapped effect without an exact source binding', async () => {
+it('does not select an effect missing from the publisher even if an old backend hint says otherwise', async () => {
   const { fetchImpl } = await fixture()
   const result = await getHoloEffectForCard(card, { enabled: true, variant: 'Holo', imageUrl,
     printingDetails: ['@holo/cosmos'], printingEffect: { value: '@holo/cosmos', card_id: cardKey,
       language: 'en', variant: 'Holo', foil_profile: 'reverse' },
     fetchImpl, createObjectURL: () => 'blob:verified', baseUrl: 'https://effects.example' })
   expect(result).toBeNull()
-  expect(fetchImpl).not.toHaveBeenCalled()
+  expect(fetchImpl.mock.calls.map(([url]) => url)).toEqual(['https://effects.example/api/holo/list'])
 })
 
-it('loads the exact bound reverse source online and after restarting offline', async () => {
+it('loads the publisher-verified reverse source online and after restarting offline', async () => {
   const base = await fixture({}, 'reverse'), cachesImpl = browserCaches()
   const printingEffect = { value: '@holo/reverse-standard', card_id: cardKey, language: 'en',
     variant: 'Reverse Holo', foil_profile: 'reverse', base_image_sha256: baseHash,
@@ -596,18 +629,18 @@ it('loads the exact bound reverse source online and after restarting offline', a
   expect(await getHoloEffectForCard(card, { ...options, fetchImpl: offline })).toMatchObject({ foilProfile: 'reverse' })
   expect(offline).not.toHaveBeenCalled()
   expect(await getHoloEffectForCard(card, { ...options, fetchImpl: offline,
-    printingEffect: { ...printingEffect, asset_sha256: { ...printingEffect.asset_sha256, mask: '0'.repeat(64) } } })).toBeNull()
+    printingEffect: { ...printingEffect, asset_sha256: { ...printingEffect.asset_sha256, mask: '0'.repeat(64) } } })).toMatchObject({ foilProfile: 'reverse' })
 })
 
-it('does not render a mapped treatment against a different base-image binding', async () => {
+it('uses the publisher base-image binding rather than an obsolete backend fingerprint', async () => {
   const base = await fixture({}, 'reverse')
   const result = await getHoloEffectForCard(card, { enabled: true, variant: 'Reverse Holo', imageUrl,
     printingDetails: ['@holo/reverse-standard'], printingEffect: { value: '@holo/reverse-standard', card_id: cardKey,
       language: 'en', variant: 'Reverse Holo', foil_profile: 'reverse', base_image_sha256: '0'.repeat(64),
       asset_sha256: { mask: base.manifest.assets.mask.sha256, foilMap: base.manifest.assets.foilMap.sha256 } },
     fetchImpl: base.fetchImpl, createObjectURL: () => 'blob:verified', baseUrl: 'https://effects.example' })
-  expect(result).toBeNull()
-  expect(base.fetchImpl.mock.calls.some(([url]) => url.includes('/manifest') || url.includes('/current?'))).toBe(false)
+  expect(result).toMatchObject({ baseImageSha256: baseHash })
+  expect(base.fetchImpl.mock.calls.some(([url]) => url.includes('/manifest') || url.includes('/current?'))).toBe(true)
 })
 
 it('selects the bound profile, not the first profile in the publisher list', async () => {

@@ -28,15 +28,21 @@ export default function PrintingDetailSelector({ value = [], onChange, disabled 
     staleTime: 60000,
   })
   const cardId = card?.card_id || card?.id || card?.tcg_card_id
-  const { data: options = [] } = useQuery({
+  const { data: rawOptions, isError: optionsError, isPending: optionsLoading } = useQuery({
     queryKey: ['printing-detail-options', cardId, lang, variant],
     queryFn: () => getPrintingDetailOptions({ card_id: cardId, lang, variant }),
-    enabled: Boolean(cardId && lang && variant), staleTime: 60000,
+    enabled: Boolean(cardId && lang && variant), staleTime: 60000, retry: false,
   })
-  const tags = [...(Array.isArray(options) ? options.map(option => ({ ...option, effect_key: option.key })) : []),
+  const optionsUnavailable = optionsError || (rawOptions !== undefined && !Array.isArray(rawOptions))
+  const options = Array.isArray(rawOptions) ? rawOptions : []
+  const offeredOptions = optionsUnavailable ? [] : options
+  const tags = [...(Array.isArray(offeredOptions) ? offeredOptions.map(option => ({ ...option, effect_key: option.key })) : []),
     ...(Array.isArray(tagData) ? tagData.filter(tag => !tag.effect_key) : [])]
   const selectedMapped = mappedPrintingDetail(selected)
-  const invalidMapping = selectedMapped.some(value => !options.some(option => option.value === value))
+  const invalidMapping = !optionsUnavailable && !optionsLoading
+    && selectedMapped.some(value => !options.some(option => option.value === value))
+  const labelFor = value => options.find(option => option.value === value)?.name
+    || tagData.find(tag => printingDetailValue(tag) === value)?.name || printingDetailLabel(value)
 
   const normalizedSearch = normalizePrintingDetailName(search)
   const exact = tags.find(tag => normalizePrintingDetailName(tag.name) === normalizedSearch)
@@ -54,7 +60,7 @@ export default function PrintingDetailSelector({ value = [], onChange, disabled 
       toast.error(t('printingDetails.maxReached'))
       return
     }
-    if (name.startsWith('@holo/') && (selectedMapped.length || !options.some(option => option.value === name))) {
+    if (name.startsWith('@holo/') && (selectedMapped.length || !offeredOptions.some(option => option.value === name))) {
       toast.error(t('printingDetails.oneMapped'))
       return
     }
@@ -89,13 +95,13 @@ export default function PrintingDetailSelector({ value = [], onChange, disabled 
       <div className="flex flex-wrap gap-1.5">
         {selected.map(name => (
           <span key={normalizePrintingDetailName(name)} className="inline-flex items-center gap-1 rounded-full border border-blue/30 bg-blue/10 px-2 py-1 text-xs font-medium text-blue">
-            {printingDetailLabel(name)}{name.startsWith('@holo/') && <PrintingEffectSparkle />}
+            {labelFor(name)}{name.startsWith('@holo/') && <PrintingEffectSparkle />}
             <button
               type="button"
               onClick={() => onChange(selected.filter(item => normalizePrintingDetailName(item) !== normalizePrintingDetailName(name)))}
               disabled={disabled}
               className="rounded-full hover:bg-blue/20"
-              aria-label={`${t('common.remove')} ${printingDetailLabel(name)}`}
+              aria-label={`${t('common.remove')} ${labelFor(name)}`}
             >
               <X size={12} />
             </button>
@@ -148,6 +154,8 @@ export default function PrintingDetailSelector({ value = [], onChange, disabled 
         )}
       </div>
       {invalidMapping && <p role="alert" className="text-xs text-yellow">{t('printingDetails.incompatible')}</p>}
+      {optionsUnavailable && <p role="status" className="text-xs text-yellow">{t('printingDetails.availabilityUnavailable')}</p>}
+      {optionsLoading && cardId && <p role="status" className="text-xs text-text-muted">{t('printingDetails.availabilityLoading')}</p>}
       {similar && (
         <p className="text-xs text-yellow">
           {t('printingDetails.similarWarning')} “{similar.name}”
