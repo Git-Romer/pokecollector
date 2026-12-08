@@ -844,7 +844,7 @@ def get_printing_detail_options(
     current_user: User = Depends(get_current_user),
 ):
     from services.printing_treatments import treatment_options
-    return treatment_options(card_id, lang, variant)
+    return treatment_options(card_id, lang, variant, strict=True)
 
 
 @router.get("/printing-detail-tags", response_model=List[PrintingDetailTagResponse])

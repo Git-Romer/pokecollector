@@ -1,4 +1,6 @@
 import unittest
+from unittest.mock import patch
+from test_dynamic_printing_treatments import entry
 import test_printing_detail_tags as legacy
 from models import Card, Set
 
@@ -7,6 +9,10 @@ class MappedPrintingApiTests(unittest.TestCase):
     _add = legacy.PrintingDetailTagApiTests._add
     def setUp(self):
         legacy.PrintingDetailTagApiTests.setUp(self)
+        self.catalogue = [entry(profile, card="swsh10.5-052", lang="en") for profile in ["cosmos", "swholo"]]
+        self.catalogue_patch = patch("services.printing_treatments._catalogue", return_value=self.catalogue)
+        self.catalogue_patch.start()
+        self.addCleanup(self.catalogue_patch.stop)
         self.db.add(Set(id="swsh10.5_en", tcg_set_id="swsh10.5", name="Pokemon GO", lang="en"))
         self.db.add(Card(id="swsh10.5-052_en", tcg_card_id="swsh10.5-052", name="Blissey", set_id="swsh10.5", lang="en"))
         self.db.commit()
@@ -33,9 +39,9 @@ class MappedPrintingApiTests(unittest.TestCase):
         self.assertEqual(mapped.status_code, 200, mapped.text)
         effect = mapped.json()['printing_effect']
         self.assertEqual(effect['value'], '@holo/cosmos')
-        self.assertEqual(set(effect['asset_sha256']), {'mask'})
-        self.assertEqual(len(effect['base_image_sha256']), 64)
-        self.assertIn('en_swsh10.5-052_holo_cosmos_', effect['candidate_key'])
+        self.assertEqual(effect['foil_profile'], 'cosmos')
+        self.assertNotIn('asset_sha256', effect)
+        self.assertNotIn('candidate_key', effect)
         details = mapped.json()["printing_details"]
         self.assertEqual(details[0]["name"], "Holo · Cosmos")
         self.assertEqual(details[0]["effect_key"], "cosmos")
@@ -85,6 +91,26 @@ class MappedPrintingApiTests(unittest.TestCase):
             item.printing_detail_tags = tags
             self.assertEqual(item.printing_effect['foil_profile'], 'cosmos')
             item.lang = 'de'
-            self.assertIsNone(item.printing_effect)
+            self.assertEqual(item.printing_effect['language'], 'de')
         for schema in [ProductCardResponse, ProductLedgerEntryResponse, TradeItemResponse]:
             self.assertIn('printing_effect', schema.model_fields)
+
+    def test_new_language_availability_requires_publisher_data_not_app_card_code(self):
+        params = dict(card_id='future-999_de', lang='de', variant='Holo')
+        self.assertEqual(self.client.get('/api/collection/printing-detail-options', params=params).json(), [])
+        self.catalogue.extend([entry('cosmos'), entry('swholo')])
+        response = self.client.get('/api/collection/printing-detail-options', params=params)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([o['value'] for o in response.json()], ['@holo/cosmos', '@holo/striped'])
+        self.catalogue[:] = []
+        self.assertEqual(self.client.get('/api/collection/printing-detail-options', params=params).json(), [])
+
+    def test_unknown_availability_returns_503_without_rewriting_saved_tags(self):
+        from services.holo_catalogue import CatalogueUnavailable
+        self.catalogue_patch.stop()
+        with patch('services.holo_catalogue.published_catalogue.entries', side_effect=CatalogueUnavailable('Synthetic outage')):
+            response = self.client.get('/api/collection/printing-detail-options', params=dict(card_id='future-999_de', lang='de', variant='Holo'))
+            self.assertEqual(response.status_code, 503)
+            response = self.client.post('/api/collection/', json=dict(card_id='swsh10.5-052_en', variant='Holo', lang='en', printing_details=['@holo/cosmos']))
+            self.assertEqual(response.status_code, 503)
+            self.assertEqual(self.client.get('/api/collection/').json(), [])

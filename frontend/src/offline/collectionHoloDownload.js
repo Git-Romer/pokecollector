@@ -1,6 +1,7 @@
 import { getHoloEffectForCard } from '../utils/holoEffects'
 import { getCardVariantEffectType } from '../utils/cardVariantEffect'
 import { HOLO_COLLECTION_CACHE } from './holoCache'
+import { mappedPrintingDetail } from '../utils/printingDetails'
 
 // Pin only the owner's official collection printings, not the whole public library.
 // This is an exported client operation over the existing offline-manifest and public
@@ -19,17 +20,18 @@ export async function downloadCollectionHoloEffects(items, {
     const id = card.card_id || card.id
     if (!id) continue
     const variant = type === 'holo' ? 'Holo' : 'Reverse Holo'
-    candidates.set(`${id}:${card.lang}:${variant}:${item.printing_effect?.key || ""}`, { card, variant, id, printingDetails: item.printing_details, printingEffect: item.printing_effect })
+    const selection = JSON.stringify(mappedPrintingDetail(item.printing_details).sort())
+    candidates.set(`${id}:${card.lang}:${variant}:${selection}`, { card, variant, id, printingDetails: item.printing_details })
   }
   let completed = 0, available = 0
-  for (const { card, variant, id, printingDetails, printingEffect } of candidates.values()) {
+  for (const { card, variant, id, printingDetails } of candidates.values()) {
     signal?.throwIfAborted()
     if (!isCurrentUser()) throw new Error('account_changed')
     const estimate = await storage?.estimate?.()
     if (Number.isFinite(estimate?.quota) && Number.isFinite(estimate?.usage)
       && estimate.quota - estimate.usage < 32 * 1024 * 1024) throw new Error('storage_low')
     const effect = await getHoloEffectForCard(card, {
-      enabled: true, variant, printingDetails, printingEffect, imageUrl: `/api/images/card/${encodeURIComponent(id)}/large`,
+      enabled: true, variant, printingDetails, imageUrl: `/api/images/card/${encodeURIComponent(id)}/large`,
       cachesImpl, cacheName: HOLO_COLLECTION_CACHE, requirePersistence: true,
       canPersist: () => !signal?.aborted && isCurrentUser(), signal, fetchImpl,
       ...(baseUrl === undefined ? {} : { baseUrl }),

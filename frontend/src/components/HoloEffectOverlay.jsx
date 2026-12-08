@@ -24,14 +24,14 @@ export default function HoloEffectOverlay({ card, imageUrl, variantSource, mode 
   const { settings } = useSettings()
   const variant = getVariant(variantSource)
   const printingDetails = variantSource?.printing_details || []
-  const printingEffect = variantSource?.printing_effect || null
+
   const enabled = settings?.holo_effects_enabled === 'true'
   const eligible = isHoloEffectSurface({ card, imageUrl, variant, enabled })
   const queryClient = useContext(QueryClientContext) || fallbackQueryClient
   const largeImage = officialId(card) ? `/api/images/card/${encodeURIComponent(officialId(card))}/large` : null
   const { data } = useQuery({
-    queryKey: ['holo-effect', card?.tcg_card_id, card?.lang, variant, printingDetails, printingEffect, officialId(card), largeImage],
-    queryFn: () => getHoloEffectForCard(card, { enabled, variant, printingDetails, printingEffect, imageUrl: largeImage }),
+    queryKey: ['holo-effect', card?.tcg_card_id, card?.lang, variant, printingDetails, officialId(card), largeImage],
+    queryFn: () => getHoloEffectForCard(card, { enabled, variant, printingDetails, imageUrl: largeImage }),
     enabled: eligible, networkMode: 'offlineFirst', staleTime: 300_000, gcTime: 300_000, retry: false, refetchOnWindowFocus: true,
   }, queryClient)
   const effect = eligible && hasProfileAssets(data) ? data : null

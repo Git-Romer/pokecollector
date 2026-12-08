@@ -736,6 +736,40 @@ test('Collection price tabs reuse the complete shared card price details', async
   await expect(dialog.getByText('Price History')).toBeVisible()
 })
 
+for (const profiles of [[], ['cosmos'], ['cosmos', 'swholo']]) {
+  test(`API-driven Printing details offers exactly ${profiles.length} published effects`, async ({ page }) => {
+    let optionRequests = 0
+    await page.route('**/api/collection/printing-detail-options?*', async route => {
+      optionRequests++
+      await route.fulfill({ json: profiles.map(profile => ({
+        key: profile === 'swholo' ? 'striped' : profile,
+        value: profile === 'swholo' ? '@holo/striped' : '@holo/cosmos',
+        name: profile === 'swholo' ? 'Holo · Striped' : 'Holo · Cosmos', foil_profile: profile,
+      })) })
+    })
+    await page.goto('/collection')
+    await page.getByRole('button', { name: /^Visual card 4/ }).click()
+    const dialog = page.getByRole('dialog')
+    await dialog.getByRole('tab', { name: 'Manage copies' }).click()
+    const search = dialog.getByPlaceholder('Search or create a printing detail').first()
+    await search.fill('Holo')
+    await expect.poll(() => optionRequests).toBeGreaterThan(0)
+    for (const [profile, label] of [['cosmos', 'Holo · Cosmos'], ['swholo', 'Holo · Striped']]) {
+      const option = dialog.getByRole('button', { name: new RegExp(`^${label}(?: |$)`) })
+      if (profiles.includes(profile)) await expect(option).toBeEnabled()
+      else await expect(option).toHaveCount(0)
+    }
+    if (profiles.length) {
+      await dialog.getByRole('button', { name: /^Holo · Cosmos(?: |$)/ }).click()
+      await expect(dialog.getByRole('button', { name: 'Remove Holo · Cosmos', exact: true })).toBeVisible()
+      await search.fill('Holo')
+      if (profiles.length > 1) {
+        await expect(dialog.getByRole('button', { name: /^Holo · Striped(?: |$)/ })).toHaveCount(0)
+      }
+    }
+  })
+}
+
 test('Collection displays and reuses printing-detail tags in the owned-card editor', async ({ page }) => {
   await page.goto('/collection')
   // Printing details belong in the editor/list, never over the artwork.
@@ -758,6 +792,10 @@ for (const surface of ['Collection', 'card search']) {
       const detail = action === 'remove without detail' ? '' : removing
         ? 'This collection item is linked to a product. Sell or unlink the product card before removing it from the active collection.'
         : 'Collection quantity cannot be lower than 2 active product-linked copies. Sell or unlink those product cards first.'
+      // Availability and mutation failures have independent accessible status messages.
+      const availabilityWarning = 'Effect availability could not be checked. Your saved tags have not been changed.'
+      await page.route('**/api/collection/printing-detail-options?*', route =>
+        route.fulfill({ status: 503, json: { detail: 'Effect catalogue unavailable' } }))
       const requests = []
       await page.route('**/api/collection/1', route => {
         requests.push(route.request().method())
@@ -790,7 +828,11 @@ for (const surface of ['Collection', 'card search']) {
         }
       }
       await expect.poll(() => requests).toEqual([removing ? 'DELETE' : 'PUT'])
-      await expect(page.getByRole('status')).toHaveText(detail || 'Failed to remove')
+      const rejectionMessage = detail || 'Failed to remove'
+      await expect(page.getByRole('status').filter({ hasText: rejectionMessage })).toHaveText(rejectionMessage)
+      if (surface === 'Collection') {
+        await expect(dialog.getByRole('status').filter({ hasText: availabilityWarning })).toHaveText(availabilityWarning)
+      }
       await expect(dialog).toBeVisible()
       await expect(dialog.getByTitle('Remove from collection', { exact: true })).toBeEnabled()
     })

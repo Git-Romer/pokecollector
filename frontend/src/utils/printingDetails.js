@@ -1,3 +1,5 @@
+import { HOLO_PROFILE_INPUTS } from './holoProfileInputs'
+
 export const PRINTING_DETAIL_MAX_TAGS = 10
 
 export function normalizePrintingDetailName(value) {
@@ -67,6 +69,12 @@ export function printingDetailValues(details) {
 }
 export function mappedPrintingDetail(details) {
   return printingDetailValues(details).filter(value => value.startsWith('@holo/'))
+}
+export function printingDetailProfile(value) {
+  if (typeof value !== 'string' || !value.startsWith('@holo/')) return null
+  const key = value.slice(6)
+  const profile = { striped: 'swholo', 'reverse-standard': 'reverse' }[key] || key
+  return Object.hasOwn(HOLO_PROFILE_INPUTS, profile) ? profile : null
 }
 export function matchesPrintingDetailFilter(item, filter) {
   const values = printingDetailValues(item.printing_details)
