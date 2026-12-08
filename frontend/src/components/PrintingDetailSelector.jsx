@@ -2,21 +2,22 @@ import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus, X } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { createPrintingDetailTag, getPrintingDetailTags } from '../api/client'
+import { createPrintingDetailTag, getPrintingDetailTags, getPrintingDetailOptions } from '../api/client'
+import PrintingEffectSparkle from './PrintingEffectSparkle'
 import { useSettings } from '../contexts/SettingsContext'
 import {
   arePrintingDetailNamesSimilar,
   normalizePrintingDetailName,
   PRINTING_DETAIL_MAX_TAGS,
-  printingDetailNames,
+  printingDetailValues, printingDetailValue, printingDetailLabel, mappedPrintingDetail,
 } from '../utils/printingDetails'
 
-export default function PrintingDetailSelector({ value = [], onChange, disabled = false }) {
+export default function PrintingDetailSelector({ value = [], onChange, disabled = false, card, lang = card?.lang, variant }) {
   const { t } = useSettings()
   const queryClient = useQueryClient()
   const [search, setSearch] = useState('')
   const [focused, setFocused] = useState(false)
-  const selected = printingDetailNames(value)
+  const selected = printingDetailValues(value)
   const selectedKeys = useMemo(
     () => new Set(selected.map(normalizePrintingDetailName)),
     [selected],
@@ -26,12 +27,22 @@ export default function PrintingDetailSelector({ value = [], onChange, disabled 
     queryFn: getPrintingDetailTags,
     staleTime: 60000,
   })
-  const tags = Array.isArray(tagData) ? tagData : []
+  const cardId = card?.card_id || card?.id || card?.tcg_card_id
+  const { data: options = [] } = useQuery({
+    queryKey: ['printing-detail-options', cardId, lang, variant],
+    queryFn: () => getPrintingDetailOptions({ card_id: cardId, lang, variant }),
+    enabled: Boolean(cardId && lang && variant), staleTime: 60000,
+  })
+  const tags = [...(Array.isArray(options) ? options.map(option => ({ ...option, effect_key: option.key })) : []),
+    ...(Array.isArray(tagData) ? tagData.filter(tag => !tag.effect_key) : [])]
+  const selectedMapped = mappedPrintingDetail(selected)
+  const invalidMapping = selectedMapped.some(value => !options.some(option => option.value === value))
 
   const normalizedSearch = normalizePrintingDetailName(search)
   const exact = tags.find(tag => normalizePrintingDetailName(tag.name) === normalizedSearch)
   const suggestions = tags.filter(tag => (
-    !selectedKeys.has(normalizePrintingDetailName(tag.name))
+    !selectedKeys.has(normalizePrintingDetailName(printingDetailValue(tag)))
+    && (!tag.effect_key || !selectedMapped.length)
     && (!normalizedSearch || normalizePrintingDetailName(tag.name).includes(normalizedSearch))
   ))
   const similar = normalizedSearch && !exact
@@ -41,6 +52,10 @@ export default function PrintingDetailSelector({ value = [], onChange, disabled 
   const addName = (name) => {
     if (selected.length >= PRINTING_DETAIL_MAX_TAGS) {
       toast.error(t('printingDetails.maxReached'))
+      return
+    }
+    if (name.startsWith('@holo/') && (selectedMapped.length || !options.some(option => option.value === name))) {
+      toast.error(t('printingDetails.oneMapped'))
       return
     }
     const key = normalizePrintingDetailName(name)
@@ -65,7 +80,7 @@ export default function PrintingDetailSelector({ value = [], onChange, disabled 
   const createCurrent = () => {
     const name = search.trim().replace(/\s+/g, ' ')
     if (!name) return
-    if (exact) addName(exact.name)
+    if (exact) addName(printingDetailValue(exact))
     else createMutation.mutate(name)
   }
 
@@ -74,13 +89,13 @@ export default function PrintingDetailSelector({ value = [], onChange, disabled 
       <div className="flex flex-wrap gap-1.5">
         {selected.map(name => (
           <span key={normalizePrintingDetailName(name)} className="inline-flex items-center gap-1 rounded-full border border-blue/30 bg-blue/10 px-2 py-1 text-xs font-medium text-blue">
-            {name}
+            {printingDetailLabel(name)}{name.startsWith('@holo/') && <PrintingEffectSparkle />}
             <button
               type="button"
               onClick={() => onChange(selected.filter(item => normalizePrintingDetailName(item) !== normalizePrintingDetailName(name)))}
               disabled={disabled}
               className="rounded-full hover:bg-blue/20"
-              aria-label={`${t('common.remove')} ${name}`}
+              aria-label={`${t('common.remove')} ${printingDetailLabel(name)}`}
             >
               <X size={12} />
             </button>
@@ -119,8 +134,8 @@ export default function PrintingDetailSelector({ value = [], onChange, disabled 
         {focused && (normalizedSearch || suggestions.length > 0) && (
           <div className="mt-1 max-h-36 overflow-y-auto rounded-lg border border-border bg-bg-surface p-1 shadow-lg">
             {suggestions.slice(0, 8).map(tag => (
-              <button key={tag.id} type="button" onClick={() => addName(tag.name)} className="flex w-full items-center justify-between rounded px-2 py-1.5 text-left text-sm text-text-primary hover:bg-bg-card">
-                <span>{tag.name}</span>
+              <button key={printingDetailValue(tag)} type="button" onClick={() => addName(printingDetailValue(tag))} className="flex w-full items-center justify-between rounded px-2 py-1.5 text-left text-sm text-text-primary hover:bg-bg-card">
+                <span className="inline-flex items-center gap-1">{tag.name}{tag.effect_key && <PrintingEffectSparkle />}</span>
                 <span className="text-xs text-text-muted">{tag.usage_count || 0}</span>
               </button>
             ))}
@@ -132,6 +147,7 @@ export default function PrintingDetailSelector({ value = [], onChange, disabled 
           </div>
         )}
       </div>
+      {invalidMapping && <p role="alert" className="text-xs text-yellow">{t('printingDetails.incompatible')}</p>}
       {similar && (
         <p className="text-xs text-yellow">
           {t('printingDetails.similarWarning')} “{similar.name}”

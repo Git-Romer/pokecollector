@@ -428,9 +428,10 @@ def _serialize_card(bc: BinderCard, show_values: bool) -> dict:
         variant=_card_variant(bc),
     )
     data["printing_details"] = (
-        [tag.name for tag in bc.collection_item.printing_detail_tags]
+        [tag.value for tag in bc.collection_item.printing_detail_tags]
         if bc.collection_item else []
     )
+    data["printing_effect"] = bc.collection_item.printing_effect if bc.collection_item else None
     return data
 
 

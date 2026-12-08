@@ -37,7 +37,7 @@ import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import PrintingDetailBadges from '../components/PrintingDetailBadges'
 import PrintingDetailSelector from '../components/PrintingDetailSelector'
 import PrintingDetailTagManager from '../components/PrintingDetailTagManager'
-import { normalizePrintingDetailName, printingDetailNames } from '../utils/printingDetails'
+import { normalizePrintingDetailName, printingDetailNames, printingDetailValues, printingDetailLabel, matchesPrintingDetailFilter } from '../utils/printingDetails'
 import { CARD_VARIANTS } from '../utils/cardVariants'
 
 const CONDITIONS = ['Mint', 'NM', 'LP', 'MP', 'HP']
@@ -312,7 +312,7 @@ function CollectionEditModal({ item, onClose }) {
   const [quantity, setQuantity] = useState(item.quantity)
   const [condition, setCondition] = useState(item.condition || 'NM')
   const [variant, setVariant] = useState(item.variant || 'Normal')
-  const [printingDetails, setPrintingDetails] = useState(() => printingDetailNames(item.printing_details))
+  const [printingDetails, setPrintingDetails] = useState(() => printingDetailValues(item.printing_details))
   const [lang, setLang] = useState(item.lang || 'en')
   const [price, setPrice] = useState(itemPriceInput)
   const [showAddVersionForm, setShowAddVersionForm] = useState(false)
@@ -345,7 +345,7 @@ function CollectionEditModal({ item, onClose }) {
     quantity: item.quantity,
     condition: item.condition || 'NM',
     variant: item.variant || 'Normal',
-    printingDetails: printingDetailNames(item.printing_details),
+    printingDetails: printingDetailValues(item.printing_details),
     lang: item.lang || 'en',
     price: itemPriceInput,
     customImageUrl: card?.custom_image_url || '',
@@ -357,7 +357,7 @@ function CollectionEditModal({ item, onClose }) {
       quantity: item.quantity,
       condition: item.condition || 'NM',
       variant: item.variant || 'Normal',
-      printingDetails: printingDetailNames(item.printing_details),
+      printingDetails: printingDetailValues(item.printing_details),
       lang: item.lang || 'en',
       price: itemPriceInput,
       customImageUrl: card?.custom_image_url || '',
@@ -692,7 +692,7 @@ function CollectionEditModal({ item, onClose }) {
           </button>
         </div>
       ) : null}
-      variantEffectSource={variant}
+      variantEffectSource={{ ...item, variant, printing_details: printingDetails, printing_effect: variant === item.variant ? item.printing_effect : null }}
       price={marketPrice > 0 ? formatPrice(marketPrice) : null}
       tabs={dialogTabs}
       activeTab={activeTab}
@@ -823,7 +823,7 @@ function CollectionEditModal({ item, onClose }) {
 
               <div>
                 <label className="text-xs text-text-muted mb-1 block">{t('printingDetails.label')}</label>
-                <PrintingDetailSelector value={printingDetails} onChange={setPrintingDetails} />
+                <PrintingDetailSelector card={card} lang={lang} variant={variant} value={printingDetails} onChange={setPrintingDetails} />
               </div>
 
               <div>
@@ -981,7 +981,7 @@ function CollectionEditModal({ item, onClose }) {
 
               <div>
                 <label className="text-xs text-text-muted mb-1 block">{t('printingDetails.label')}</label>
-                <PrintingDetailSelector value={newVersionPrintingDetails} onChange={setNewVersionPrintingDetails} />
+                <PrintingDetailSelector card={card} lang={newVersionLang} variant={newVersionVariant} value={newVersionPrintingDetails} onChange={setNewVersionPrintingDetails} />
               </div>
 
               <div>
@@ -1228,7 +1228,7 @@ export default function Collection() {
   }, [facetItems])
 
   const printingDetailOptions = useMemo(() => [...new Set(
-    facetItems.flatMap(item => printingDetailNames(item.printing_details))
+    facetItems.flatMap(item => printingDetailValues(item.printing_details))
   )].sort((left, right) => left.localeCompare(right)), [facetItems])
 
   const hasActiveFilters = filterRarity || filterCondition || filterVariant || filterPrintingDetail || filterSet || filterType || filterCategories.length > 0 || filterSubtypes.length > 0 || filterLegality || filterLang || filterMinPrice || filterMaxPrice || filterDuplicates || ruleText.trim()
@@ -1241,12 +1241,7 @@ export default function Collection() {
       if (filterRarity && card?.rarity !== filterRarity) return false
       if (filterCondition && item.condition !== filterCondition) return false
       if (filterVariant && item.variant !== filterVariant) return false
-      if (
-        filterPrintingDetail
-        && !printingDetailNames(item.printing_details).some(
-          name => normalizePrintingDetailName(name) === normalizePrintingDetailName(filterPrintingDetail)
-        )
-      ) return false
+      if (!matchesPrintingDetailFilter(item, filterPrintingDetail)) return false
       if (filterSet) {
         if (item.card?.set_ref?.id !== filterSet) return false
       }
@@ -1368,7 +1363,7 @@ export default function Collection() {
         item={item}
         price={marketPrice > 0 ? formatPrice(marketPrice) : null}
         languageLabel={hasMixedCollectionLanguages && item.lang ? tcgdexLanguageLabel(item.lang) : null}
-        variantEffectSource={item.variant}
+        variantEffectSource={item}
         stateIndicatorProps={{ card: cardState, alwaysShowQuantity: true }}
         captionAccessory={viewMode === 'species' && cardDexIds(item).length > 1 ? (
           <span className="badge badge-gray px-1 py-0 text-[9px]"
@@ -1383,7 +1378,6 @@ export default function Collection() {
         overlay={(
           <>
             <ProductSourceBadge item={item} t={t} compact className="absolute bottom-2 left-2 z-20 h-6 w-6" />
-            <PrintingDetailBadges details={item.printing_details} limit={1} className="absolute left-2 top-2 z-20 max-w-[calc(100%-1rem)]" />
           </>
         )}
       />
@@ -1544,7 +1538,9 @@ export default function Collection() {
               <label htmlFor="collection-filter-printing-detail" className="text-xs text-text-muted mb-1 block">{t('printingDetails.label')}</label>
               <select id="collection-filter-printing-detail" className="select py-1.5 text-sm" value={filterPrintingDetail} onChange={(e) => setDynamicFilter('filterPrintingDetail', e.target.value)}>
                 <option value="">{t('printingDetails.all')}</option>
-                {printingDetailOptions.map(name => <option key={name} value={name}>{name}</option>)}
+                <option value="@filter/custom">{t('printingDetails.customOnly')}</option>
+                <option value="@filter/unselected">{t('printingDetails.unselected')}</option>
+                {printingDetailOptions.map(name => <option key={name} value={name}>{printingDetailLabel(name)}{name.startsWith('@holo/') ? ` (${t('printingDetails.mappedEffect')})` : ''}</option>)}
               </select>
             </div>
             <div>
@@ -1760,7 +1756,7 @@ export default function Collection() {
                               name={card?.name}
                               setNumber={[card?.set_ref?.abbreviation || card?.set_id, card?.number].filter(Boolean).join(' ').toUpperCase()}
                               languageLabel={item.lang ? tcgdexLanguageLabel(item.lang) : null}
-                              variantEffectSource={item.variant}
+                              variantEffectSource={item}
                               details={(
                                 <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-1">
                                   <ProductSourceBadge item={item} t={t} className="max-w-[180px]" />
@@ -1839,7 +1835,7 @@ export default function Collection() {
                     label: `${item.condition} ×${item.quantity || 1}`,
                     variant: item.condition === 'Mint' ? 'green' : item.condition === 'NM' ? 'blue' : 'yellow',
                   })
-                  printingDetailNames(item.printing_details).slice(0, 2).forEach(name => badges.push({ label: name, variant: 'blue' }))
+                  printingDetailValues(item.printing_details).slice(0, 2).forEach(name => badges.push({ label: <PrintingDetailBadges details={[name]} />, variant: 'blue' }))
                   const sourceSummary = getProductSourceSummary(item)
                   if (sourceSummary) badges.push({ label: `${t('collection.foundIn')}: ${sourceSummary.label}`, variant: 'gold' })
                   return (
@@ -1854,7 +1850,7 @@ export default function Collection() {
                       valueSecondary={pnl !== null ? `${pnl >= 0 ? '+' : ''}${formatPrice(pnl)}` : undefined}
                       onClick={() => bulkRemoval.active ? bulkRemoval.toggle(item) : setEditingCollectionItem(item)}
                       rightAction={bulkRemoval.active ? selectionCheckbox(item) : undefined}
-                      variantEffectSource={item.variant}
+                      variantEffectSource={item}
                     />
                   )
                 })}

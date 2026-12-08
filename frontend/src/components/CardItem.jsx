@@ -890,7 +890,7 @@ export function CardModal({ card, onClose, onEdit, defaultLang = 'en', ownedItem
               </div>
               <div>
                 <label className="text-xs text-text-muted mb-1 block font-medium">{t('printingDetails.label')}</label>
-                <PrintingDetailSelector value={printingDetails} onChange={setPrintingDetails} />
+                <PrintingDetailSelector card={card} lang={collectionLang} variant={variant} value={printingDetails} onChange={setPrintingDetails} />
               </div>
               {card.rarity && (
                 <div>

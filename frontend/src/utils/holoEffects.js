@@ -1,4 +1,5 @@
 import { profileAssetRoles } from './holoProfileInputs'
+import { mappedPrintingDetail } from './printingDetails'
 import { createHoloCache, HOLO_METADATA_TTL_MS } from '../offline/holoCache'
 
 const SHA256_PATTERN = /^[a-f0-9]{64}$/
@@ -380,9 +381,21 @@ async function fetchAsset({ asset, origin, fetchImpl, createObjectURL, cache, ca
   } catch (error) { assets.delete(key); throw error }
 }
 
+function validPrintingBinding(effect) {
+  if (!SHA256_PATTERN.test(effect?.base_image_sha256 || '')
+    || !effect?.asset_sha256 || typeof effect.asset_sha256 !== 'object'
+    || Array.isArray(effect.asset_sha256)) return false
+  try {
+    const roles = profileAssetRoles(effect.foil_profile)
+    return Object.keys(effect.asset_sha256).sort().join('|') === roles.sort().join('|')
+      && roles.every(role => SHA256_PATTERN.test(effect.asset_sha256[role] || ''))
+  } catch { return false }
+}
+
 export async function getHoloEffectForCard(card, {
   enabled = false,
   variant,
+  printingDetails = [], printingEffect = null,
   imageUrl,
   fetchImpl = globalThis.fetch,
   createObjectURL = globalThis.URL?.createObjectURL?.bind(globalThis.URL),
@@ -404,6 +417,13 @@ export async function getHoloEffectForCard(card, {
     || !globalThis.crypto?.subtle
   ) return null
 
+  const selected = mappedPrintingDetail(printingDetails)
+  if (selected.length && (selected.length !== 1
+    || printingEffect?.value !== selected[0]
+    || printingEffect?.card_id !== cardId
+    || printingEffect?.language !== card.lang
+    || printingEffect?.variant !== variant
+    || !validPrintingBinding(printingEffect))) return null
   try {
     const designs = await getPublishedDesigns(context)
     if (!designs) {
@@ -419,13 +439,17 @@ export async function getHoloEffectForCard(card, {
       return null
     }
 
-    const design = designs.find(candidate => (
+    if (selected.length && printingEffect.base_image_sha256 !== fingerprint.sha256) return null
+    const matches = designs.filter(candidate => (
       candidate.cardId === card.tcg_card_id
       && candidate.language === card.lang
       && candidate.finish === finish
       && candidate.baseImageSha256 === fingerprint.sha256
+      && (!selected.length || candidate.foilProfile === printingEffect.foil_profile)
     ))
-    if (!design) return null
+    // Unqualified ownership must not acquire an arbitrary special treatment.
+    if (matches.length !== 1) return null
+    const design = matches[0]
 
     const published = await readPublishedManifest(design, context)
     if (!published) {
@@ -434,6 +458,8 @@ export async function getHoloEffectForCard(card, {
     }
 
     const roles = profileAssetRoles(design.foilProfile)
+    if (selected.length && roles.some(role =>
+      published.manifest.assets[role].sha256 !== printingEffect.asset_sha256[role])) return null
     const urls = Object.fromEntries(await Promise.all(roles.map(async role => [role, await fetchAsset({ asset: published.manifest.assets[role], ...context, createObjectURL })])))
     if (roles.some(role => !urls[role])) {
       if (requirePersistence) throw new Error('holo_asset_unavailable')
