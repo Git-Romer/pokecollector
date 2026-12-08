@@ -9,7 +9,7 @@ export default function PrintingDetailBadges({ details, limit = null, className 
   const hiddenCount = values.length - visible.length
   return (
     <div className={`flex min-w-0 flex-wrap gap-1 ${className}`.trim()}>
-      {visible.map(value => <Badge key={value} variant="blue" size="sm"><span className="inline-flex items-center gap-1" data-printing-effect={value.startsWith('@holo/') ? value.slice(6) : undefined}>{printingDetailLabel(value)}{value.startsWith('@holo/') && <PrintingEffectSparkle />}</span></Badge>)}
+      {visible.map(value => <Badge key={value} variant="blue" size="sm">{value.startsWith('@holo/') ? <span className="inline-flex items-center gap-1" data-printing-effect={value.slice(6)}>{printingDetailLabel(value)}<PrintingEffectSparkle /></span> : printingDetailLabel(value)}</Badge>)}
       {hiddenCount > 0 && <Badge variant="gray" size="sm">+{hiddenCount}</Badge>}
     </div>
   )

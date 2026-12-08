@@ -35,6 +35,7 @@ import { formatMoneyInputValue, parseMoneyInputValue } from '../utils/moneyInput
 import { useDynamicFilterUrlState } from '../hooks/useDynamicFilterUrlState'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import PrintingDetailBadges from '../components/PrintingDetailBadges'
+import PrintingEffectSparkle from '../components/PrintingEffectSparkle'
 import PrintingDetailSelector from '../components/PrintingDetailSelector'
 import PrintingDetailTagManager from '../components/PrintingDetailTagManager'
 import { normalizePrintingDetailName, printingDetailNames, printingDetailValues, printingDetailLabel, matchesPrintingDetailFilter } from '../utils/printingDetails'
@@ -1835,7 +1836,7 @@ export default function Collection() {
                     label: `${item.condition} ×${item.quantity || 1}`,
                     variant: item.condition === 'Mint' ? 'green' : item.condition === 'NM' ? 'blue' : 'yellow',
                   })
-                  printingDetailValues(item.printing_details).slice(0, 2).forEach(name => badges.push({ label: <PrintingDetailBadges details={[name]} />, variant: 'blue' }))
+                  printingDetailValues(item.printing_details).slice(0, 2).forEach(name => badges.push({ label: name.startsWith('@holo/') ? <span className="inline-flex items-center gap-1" data-printing-effect={name.slice(6)}>{printingDetailLabel(name)}<PrintingEffectSparkle /></span> : printingDetailLabel(name), variant: 'blue' }))
                   const sourceSummary = getProductSourceSummary(item)
                   if (sourceSummary) badges.push({ label: `${t('collection.foundIn')}: ${sourceSummary.label}`, variant: 'gold' })
                   return (

@@ -8,4 +8,5 @@ it('renders the mapped label with a trailing four-point yellow sparkle, never st
   expect(mapped).toContain('data-printing-effect="cosmos"')
   expect(mapped.indexOf('Holo · Cosmos')).toBeLessThan(mapped.indexOf('<svg'))
   expect(custom).not.toContain('<svg')
+  expect(custom).not.toContain('inline-flex items-center gap-1')
 })
