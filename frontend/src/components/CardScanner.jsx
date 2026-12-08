@@ -178,7 +178,7 @@ export function ScanAddModal({
 
             <div>
               <label className="text-xs text-text-muted mb-1 block">{t('printingDetails.label')}</label>
-              <PrintingDetailSelector value={printingDetails} onChange={setPrintingDetails} />
+              <PrintingDetailSelector card={match} lang={lang} variant={variant} value={printingDetails} onChange={setPrintingDetails} />
             </div>
 
 

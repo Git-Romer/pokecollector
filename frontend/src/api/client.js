@@ -252,6 +252,7 @@ export const bulkRemoveCollectionItems = itemIds => api.post('/collection/bulk-d
 export const releaseCollectionAssignments = payload => api.post('/collection/release-assignments', payload)
 export const bulkRemoveBinderEntries = (binderId, itemIds) => api.post(`/binders/${binderId}/entries/bulk-delete`, { item_ids: itemIds })
 export const bulkRemoveDeckEntries = (deckId, itemIds) => api.post(`/decks/${deckId}/entries/bulk-delete`, { item_ids: itemIds })
+export const getPrintingDetailOptions = (params) => api.get('/collection/printing-detail-options', { params }).then(r => r.data)
 export const getPrintingDetailTags = () => api.get('/collection/printing-detail-tags').then(r => r.data)
 export const createPrintingDetailTag = (name) => api.post('/collection/printing-detail-tags', { name }).then(r => r.data)
 export const updatePrintingDetailTag = (id, name) => api.put(`/collection/printing-detail-tags/${id}`, { name }).then(r => r.data)

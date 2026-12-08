@@ -609,6 +609,11 @@
     "foundIn": "Found in"
   },
   "printingDetails": {
+    "customOnly": "Custom tags without an effect mapping",
+    "unselected": "Mapped treatment available, none selected",
+    "oneMapped": "Only one effect-mapped tag can be selected per entry.",
+    "incompatible": "This mapped tag does not match the selected language or finish. Remove it or change the selection.",
+    "mappedEffect": "Mapped holo effect",
     "label": "Printing details",
     "all": "All printing details",
     "searchOrCreate": "Search or create a printing detail",

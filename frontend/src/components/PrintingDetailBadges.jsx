@@ -1,15 +1,15 @@
 import Badge from './ui/Badge'
-import { printingDetailNames } from '../utils/printingDetails'
+import { printingDetailValues, printingDetailLabel } from '../utils/printingDetails'
+import PrintingEffectSparkle from './PrintingEffectSparkle'
 
 export default function PrintingDetailBadges({ details, limit = null, className = '' }) {
-  const names = printingDetailNames(details)
-  if (!names.length) return null
-  const visible = limit == null ? names : names.slice(0, limit)
-  const hiddenCount = names.length - visible.length
-
+  const values = printingDetailValues(details)
+  if (!values.length) return null
+  const visible = limit == null ? values : values.slice(0, limit)
+  const hiddenCount = values.length - visible.length
   return (
     <div className={`flex min-w-0 flex-wrap gap-1 ${className}`.trim()}>
-      {visible.map(name => <Badge key={name} variant="blue" size="sm">{name}</Badge>)}
+      {visible.map(value => <Badge key={value} variant="blue" size="sm">{value.startsWith('@holo/') ? <span className="inline-flex items-center gap-1" data-printing-effect={value.slice(6)}>{printingDetailLabel(value)}<PrintingEffectSparkle /></span> : printingDetailLabel(value)}</Badge>)}
       {hiddenCount > 0 && <Badge variant="gray" size="sm">+{hiddenCount}</Badge>}
     </div>
   )

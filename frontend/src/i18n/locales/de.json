@@ -496,6 +496,11 @@
     "ruleTextSearchFailed": "Kollektion konnte nicht geladen werden. Bitte erneut versuchen."
   },
   "printingDetails": {
+    "customOnly": "Eigene Tags ohne Effektzuordnung",
+    "unselected": "Effektzuordnung verfügbar, keine ausgewählt",
+    "oneMapped": "Pro Eintrag ist nur ein Tag mit Effektzuordnung möglich.",
+    "incompatible": "Dieses Effekt-Tag passt nicht zur gewählten Sprache oder Variante. Entferne es oder ändere die Auswahl.",
+    "mappedEffect": "Zugeordneter Holo-Effekt",
     "label": "Druckdetails",
     "all": "Alle Druckdetails",
     "searchOrCreate": "Druckdetail suchen oder erstellen",

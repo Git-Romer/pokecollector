@@ -77,10 +77,10 @@ def _printing_detail_pairs_or_422(values) -> list[tuple[str, str]]:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
-def _resolve_printing_detail_tags(db: Session, current_user: User, values) -> list[PrintingDetailTag]:
+def _resolve_printing_detail_tags(db: Session, current_user: User, values, **identity) -> list[PrintingDetailTag]:
     pairs = _printing_detail_pairs_or_422(values)
     return get_or_create_printing_detail_tags(
-        db, current_user.id, [display_name for display_name, _normalized_name in pairs]
+        db, current_user.id, [display_name for display_name, _normalized_name in pairs], **identity
     )
 
 _SET_CODE_API_CACHE: Optional[dict[str, dict[str, List[dict]]]] = None
@@ -288,7 +288,8 @@ def _upsert_collection_item(
     """Stage one collection add and return its action and database row."""
     item_lang = _collection_item_language(item.card_id, item.lang)
     item_variant = _normalize_collection_variant(item.variant)
-    requested_tags = _resolve_printing_detail_tags(db, current_user, item.printing_details)
+    requested_tags = _resolve_printing_detail_tags(db, current_user, item.printing_details,
+        card_id=item.card_id, lang=item_lang, variant=item_variant)
     requested_tag_keys = printing_detail_keys(requested_tags)
 
     if item.card_id.startswith("custom-"):
@@ -540,8 +541,10 @@ def get_collection(
     sort_by: Optional[str] = "added_at",
     order: Optional[str] = "desc",
     rule_text: Optional[str] = None,
+    printing_detail: Optional[str] = None,
+    printing_detail_status: Optional[str] = None,
 ):
-    """Get all collection items."""
+    """Get all collection items, including owner-scoped printing-detail filters."""
     query = db.query(CollectionItem).join(Card, Card.id == CollectionItem.card_id).options(
         joinedload(CollectionItem.card).joinedload(Card.set_ref)
     ).filter(
@@ -569,6 +572,16 @@ def get_collection(
         query = query.order_by(sort_col.asc())
 
     items = query.all()
+    if printing_detail:
+        key = _printing_detail_pairs_or_422([printing_detail])[0][1]
+        items = [item for item in items if key in printing_detail_keys(item.printing_detail_tags)]
+    if printing_detail_status not in (None, "", "custom", "unselected"):
+        raise HTTPException(status_code=422, detail="printing_detail_status must be custom or unselected")
+    if printing_detail_status == "custom":
+        items = [item for item in items if any(not tag.effect_key for tag in item.printing_detail_tags)]
+    elif printing_detail_status == "unselected":
+        items = [item for item in items if item.mapped_treatment_available
+                 and not any(tag.effect_key for tag in item.printing_detail_tags)]
     return _annotate_collection_items(db, current_user, items)
 
 
@@ -804,6 +817,8 @@ def _printing_detail_tag_response(tag: PrintingDetailTag, usage_count: int = 0) 
     return PrintingDetailTagResponse(
         id=tag.id,
         name=tag.name,
+        value=tag.value,
+        effect_key=tag.effect_key,
         usage_count=int(usage_count or 0),
         created_at=tag.created_at,
     )
@@ -819,6 +834,17 @@ def _printing_detail_tag_usage_count(tag: PrintingDetailTag) -> int:
             tag.trade_items,
         )
     )
+
+
+@router.get("/printing-detail-options")
+def get_printing_detail_options(
+    card_id: str,
+    lang: str = "en",
+    variant: str = "Normal",
+    current_user: User = Depends(get_current_user),
+):
+    from services.printing_treatments import treatment_options
+    return treatment_options(card_id, lang, variant)
 
 
 @router.get("/printing-detail-tags", response_model=List[PrintingDetailTagResponse])
@@ -865,7 +891,12 @@ def update_printing_detail_tag(
     ).first()
     if not tag:
         raise HTTPException(status_code=404, detail="Printing detail tag not found")
+    if tag.effect_key:
+        raise HTTPException(status_code=422, detail="Predefined effect-mapped printing details cannot be renamed.")
     display_name, normalized_name = _printing_detail_pairs_or_422([payload.name])[0]
+    from services.printing_treatments import treatment_key
+    if treatment_key(display_name) is not None:
+        raise HTTPException(status_code=422, detail="Custom printing details cannot be converted by renaming.")
     normalized_key = printing_detail_normalized_key(normalized_name)
     collision = db.query(PrintingDetailTag.id).filter(
         PrintingDetailTag.user_id == current_user.id,
@@ -1021,6 +1052,16 @@ def update_collection_item(
             synchronize_session=False,
         )
 
+    from services.printing_treatments import validate_treatments
+    try:
+        validate_treatments(
+            [name for name, _ in requested_tag_pairs] if requested_tag_pairs is not None
+            else [tag.value for tag in item.printing_detail_tags],
+            update_data.get("card_id", item.card_id), update_data.get("lang", item.lang),
+            update_data.get("variant", item.variant),
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     for field, value in update_data.items():
         setattr(item, field, value)
     if requested_tag_pairs is not None:
@@ -1028,6 +1069,7 @@ def update_collection_item(
             db,
             current_user.id,
             [display_name for display_name, _normalized_name in requested_tag_pairs],
+            card_id=item.card_id, lang=item.lang, variant=item.variant,
         )
 
     if item.card_id != old_card_id:

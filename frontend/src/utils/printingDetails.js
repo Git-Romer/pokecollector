@@ -1,6 +1,7 @@
 export const PRINTING_DETAIL_MAX_TAGS = 10
 
 export function normalizePrintingDetailName(value) {
+  if (typeof value === 'string' && value.startsWith('@holo/')) return value
   return String(value || '')
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -13,7 +14,7 @@ export function normalizePrintingDetailName(value) {
 export function printingDetailNames(details) {
   const seen = new Set()
   return (details || [])
-    .map(detail => typeof detail === 'string' ? detail : detail?.name)
+    .map(detail => printingDetailLabel(typeof detail === 'string' ? detail : detail?.name))
     .filter(Boolean)
     .filter((name) => {
       const key = normalizePrintingDetailName(name)
@@ -43,4 +44,33 @@ export function arePrintingDetailNamesSimilar(left, right) {
     previous.splice(0, previous.length, ...current)
   }
   return previous[b.length] <= 2
+}
+
+// Display labels do not confer an effect mapping. Only explicit API references do.
+const treatmentLabels = { cosmos: 'Holo · Cosmos', striped: 'Holo · Striped', 'reverse-standard': 'Reverse Holo · Standard' }
+export function printingDetailLabel(value) {
+  if (typeof value === 'string' && value.startsWith('@holo/')) return treatmentLabels[value.slice(6)] || value
+  return value
+}
+export function printingDetailValue(detail) {
+  return typeof detail === 'string' ? detail : detail?.value || detail?.name
+}
+export function printingDetailValues(details) {
+  const seen = new Set()
+  return (details || []).map(printingDetailValue).filter(value => {
+    if (!value) return false
+    const key = normalizePrintingDetailName(value)
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
+export function mappedPrintingDetail(details) {
+  return printingDetailValues(details).filter(value => value.startsWith('@holo/'))
+}
+export function matchesPrintingDetailFilter(item, filter) {
+  const values = printingDetailValues(item.printing_details)
+  if (filter === '@filter/custom') return values.some(value => !value.startsWith('@holo/'))
+  if (filter === '@filter/unselected') return Boolean(item.mapped_treatment_available) && !mappedPrintingDetail(values).length
+  return !filter || values.some(value => normalizePrintingDetailName(value) === normalizePrintingDetailName(filter))
 }

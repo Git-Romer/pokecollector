@@ -738,7 +738,8 @@ test('Collection price tabs reuse the complete shared card price details', async
 
 test('Collection displays and reuses printing-detail tags in the owned-card editor', async ({ page }) => {
   await page.goto('/collection')
-  await expect(page.getByText('Cosmos Holo', { exact: true }).first()).toBeVisible()
+  // Printing details belong in the editor/list, never over the artwork.
+  await expect(page.locator('.unified-card-art').getByText('Cosmos Holo', { exact: true })).toHaveCount(0)
   await page.getByRole('button', { name: /Visual card 1/ }).click()
 
   const dialog = page.getByRole('dialog')

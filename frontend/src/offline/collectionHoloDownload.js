@@ -19,17 +19,17 @@ export async function downloadCollectionHoloEffects(items, {
     const id = card.card_id || card.id
     if (!id) continue
     const variant = type === 'holo' ? 'Holo' : 'Reverse Holo'
-    candidates.set(`${id}:${card.lang}:${variant}`, { card, variant, id })
+    candidates.set(`${id}:${card.lang}:${variant}:${item.printing_effect?.key || ""}`, { card, variant, id, printingDetails: item.printing_details, printingEffect: item.printing_effect })
   }
   let completed = 0, available = 0
-  for (const { card, variant, id } of candidates.values()) {
+  for (const { card, variant, id, printingDetails, printingEffect } of candidates.values()) {
     signal?.throwIfAborted()
     if (!isCurrentUser()) throw new Error('account_changed')
     const estimate = await storage?.estimate?.()
     if (Number.isFinite(estimate?.quota) && Number.isFinite(estimate?.usage)
       && estimate.quota - estimate.usage < 32 * 1024 * 1024) throw new Error('storage_low')
     const effect = await getHoloEffectForCard(card, {
-      enabled: true, variant, imageUrl: `/api/images/card/${encodeURIComponent(id)}/large`,
+      enabled: true, variant, printingDetails, printingEffect, imageUrl: `/api/images/card/${encodeURIComponent(id)}/large`,
       cachesImpl, cacheName: HOLO_COLLECTION_CACHE, requirePersistence: true,
       canPersist: () => !signal?.aborted && isCurrentUser(), signal, fetchImpl,
       ...(baseUrl === undefined ? {} : { baseUrl }),
