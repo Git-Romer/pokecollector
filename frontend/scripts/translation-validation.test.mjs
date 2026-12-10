@@ -14,6 +14,23 @@ test('translation data is available as nested JSON without changing English text
   assert.equal(en.binders.deleteConfirm.includes('{name}'), true)
 })
 
+test('French variant labels are available in the namespace used by the UI', () => {
+  const fr = JSON.parse(readFileSync(new URL('fr.json', locales), 'utf8'))
+  const en = JSON.parse(readFileSync(new URL('en.json', locales), 'utf8'))
+  for (const key of Object.keys(en.variants)) {
+    assert.equal(typeof fr.variants?.[key], 'string', `Missing French variant: ${key}`)
+    assert.ok(fr.variants[key].trim(), `Empty French variant: ${key}`)
+  }
+})
+
+test('French artist translations contain only artist keys', () => {
+  const fr = JSON.parse(readFileSync(new URL('fr.json', locales), 'utf8'))
+  const en = JSON.parse(readFileSync(new URL('en.json', locales), 'utf8'))
+  for (const key of Object.keys(fr.artists)) {
+    assert.ok(Object.hasOwn(en.artists, key), `Unexpected French artist key: ${key}`)
+  }
+})
+
 test('translations preserve placeholders and reject blank or non-text values', async () => {
   const { validateCatalog } = await import('./translation-validation.mjs')
   const source = { greeting: 'Hello {name}', group: { count: '{count} cards' } }
