@@ -986,7 +986,9 @@
   "artists": {
     "galleryView": "Vue galerie",
     "listView": "Vue liste",
-    "featuredCards": "Cartes à la une",
+    "featuredCards": "Cartes à la une"
+  },
+  "variants": {
     "label": "Variante",
     "none": "- Aucune variante -",
     "Normal": "Normal",
