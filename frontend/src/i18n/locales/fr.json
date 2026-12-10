@@ -1284,5 +1284,20 @@
     "binder": "Classeur",
     "binderHelp": "Choisissez le classeur de collection qui doit recevoir cet exemplaire.",
     "equivalents": "Éditions équivalentes"
+  },
+  "setSelection": {
+    "wishlistFailed": "Aucun élément n'a été ajouté à votre liste de souhaits. Veuillez vérifier votre sélection et réessayer.",
+    "wishlistUncertain": "Impossible de confirmer le résultat de votre liste de souhaits. Veuillez vérifier votre liste de souhaits avant de réessayer.",
+    "changeBinder": "Changer",
+    "chooseBinder": "Où doivent aller ces cartes ?",
+    "searchBinders": "Trouver un classeur",
+    "noBindersFound": "Aucun classeur ne correspond à votre recherche.",
+    "physicalShort": "Classeur de collection",
+    "plannedShort": "Classeur prévu",
+    "plannedHelp": "Prévoyez un jeu de cartes, incluant celles que vous ne possédez pas encore.",
+    "physicalHelp": "Organisez les exemplaires que vous possédez déjà. Choisissez les exemplaires exacts ci-dessous.",
+    "chooseCopies": "Choisissez vos exemplaires en votre possession",
+    "viewSelection": "Afficher les cartes sélectionnées",
+    "createAndAdd": "Créer un classeur et ajouter des cartes"
   }
 }
