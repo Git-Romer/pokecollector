@@ -36,10 +36,12 @@ from services.scan_trace import (
 )
 
 from services.scan_providers import (
+    ANTHROPIC,
     DEFAULT_OPENAI_BASE_URL,
     GEMINI,
     OPENAI,
     MODEL_PATTERN,
+    SCANNER_API_KEY_SETTINGS,
     SCANNER_CUSTOM_MODEL_SETTINGS,
     SCANNER_CAPABILITY_SETTINGS,
     SCANNER_CAPABILITY_DEGRADED,
@@ -50,6 +52,7 @@ from services.scan_providers import (
     ScanProvider,
     ProviderRequestRejectedError,
     allowed_models,
+    anthropic_enabled,
     configured_provider_name,
     enabled_providers,
     image_part,
@@ -77,8 +80,7 @@ HOLO_EFFECTS_SETTING_KEY = "holo_effects_enabled"
 OFFLINE_COLLECTION_SETTING_KEY = "offline_collection_enabled"
 
 MANAGED_SCANNER_KEYS = {
-    "gemini_api_key",
-    "openai_api_key",
+    *SCANNER_API_KEY_SETTINGS.values(),
     SCANNER_PROVIDER_SETTING,
     *SCANNER_MODEL_SETTINGS.values(),
     *SCANNER_REQUEST_TIMEOUT_SETTINGS.values(),
@@ -262,11 +264,11 @@ def get_settings(db: Session = Depends(get_db), current_user: User = Depends(get
 
 
 def _scanner_key_name(provider: str) -> str:
-    return "gemini_api_key" if provider == GEMINI else "openai_api_key"
+    return SCANNER_API_KEY_SETTINGS[provider]
 
 
 def _scanner_requires_key(provider: str) -> bool:
-    return provider == GEMINI or openai_requires_key()
+    return provider in {GEMINI, ANTHROPIC} or openai_requires_key()
 
 
 def _user_setting(db: Session, user_id: int, key: str) -> UserSetting | None:
@@ -313,6 +315,15 @@ def _administrator_scanner_summary() -> dict:
                 "models": allowed_models(OPENAI),
                 "requires_api_key": openai_requires_key(),
             },
+            {
+                "id": ANTHROPIC,
+                "label": provider_label(ANTHROPIC),
+                "enabled": anthropic_enabled(),
+                "endpoint_type": "hosted",
+                "endpoint": "Anthropic Messages API",
+                "models": allowed_models(ANTHROPIC),
+                "requires_api_key": True,
+            },
         ],
     }
 
@@ -342,7 +353,8 @@ def _scanner_configuration(db: Session, user_id: int, *, is_admin: bool = False)
             "api_key_configured": key_configured,
             "endpoint_type": (
                 "hosted"
-                if provider == GEMINI or openai_base_url() == DEFAULT_OPENAI_BASE_URL
+                if provider in {GEMINI, ANTHROPIC}
+                or openai_base_url() == DEFAULT_OPENAI_BASE_URL
                 else "custom"
             ),
             "key_help_url": provider_key_help_url(provider),
