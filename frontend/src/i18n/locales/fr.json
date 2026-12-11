@@ -1300,6 +1300,27 @@
     "viewSelection": "Afficher les cartes sélectionnées",
     "createAndAdd": "Créer un classeur et ajouter des cartes",
     "addToBinder": "Ajouter au classeur",
-    "toCollection": "Ajouter à la collection"
+    "toCollection": "Ajouter à la collection",
+    "moreActions": "Autres destinations",
+    "alreadyPresent": "déjà dans ce classeur",
+    "noOwnedCopy": "Aucune copie de cette carte en ma possession. Utilisez un classeur prévu à cet effet ou modifiez votre sélection.",
+    "toBinder": "Ajouter la sélection au classeur",
+    "toWishlist": "Ajouter la sélection à la liste de souhaits",
+    "instructions": "Ajoutez un exemplaire de chaque carte sélectionnée. Les entrées existantes et leurs quantités restent inchangées. Cette action n'ajoute pas de cartes à votre collection.",
+    "destination": "Classeur de destination",
+    "newBinder": "Créer un nouveau classeur",
+    "name": "Nom du classeur",
+    "type": "Type de classeur",
+    "physical": "Classeur de collection (exemplaires possédés)",
+    "planned": "Classeur prévu (y compris les cartes manquantes)",
+    "ownedInstructions": "Choisissez l'exemplaire exact que vous possédez pour chaque carte. Un seul exemplaire disponible vous sera attribué, en conservant sa variante et son état. Toutes les cartes sélectionnées doivent être éligibles.",
+    "copy": "Exemplaire possédé",
+    "chooseCopy": "Choisissez un exemplaire possédé",
+    "available": "disponible",
+    "confirm": "Ajouter les cartes sélectionnées",
+    "result": "Ajouté {added}, déjà présent {skipped}.",
+    "failed": "Aucun élément n'a été ajouté. Vérifiez les cartes sélectionnées et la destination.",
+    "uncertain": "Le résultat n'a pas pu être confirmé. Veuillez vérifier la destination avant de réessayer, surtout si vous créez un nouveau classeur.",
+    "loadFailed": "Impossible de charger la liste. Veuillez fermer et réessayer."
   }
 }
