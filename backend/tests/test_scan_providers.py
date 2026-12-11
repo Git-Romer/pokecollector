@@ -12,6 +12,8 @@ try:
     from database import Base
     from models import User, UserSetting
     from services.scan_providers import (
+        ANTHROPIC,
+        ANTHROPIC_API_KEY_HELP_URL,
         DEFAULT_OPENAI_BASE_URL,
         DEFAULT_SCANNER_REQUEST_TIMEOUT_SECONDS,
         GEMINI,
@@ -19,6 +21,8 @@ try:
         SCANNER_CUSTOM_MODEL_SETTINGS,
         SCANNER_REQUEST_TIMEOUT_SETTINGS,
         ScanProvider,
+        allowed_models,
+        enabled_providers,
         extract_openai_text,
         get_provider,
         image_part,
@@ -28,7 +32,9 @@ try:
         openai_retry_after_seconds,
         normalize_scanner_request_timeout,
         post_openai_chat,
+        provider_key_help_url,
         provider_label,
+        require_scanner_capability_mode,
         resolve_provider_name,
         resolve_scanner_request_timeout,
         text_part,
@@ -148,6 +154,64 @@ class ProviderResolutionTests(_Fixture, unittest.TestCase):
         provider = get_provider(self.db, self.user.id)
         self.assertEqual(provider.name, OPENAI)
         self.assertEqual(provider.credential(self.db, self.user.id), "sk-openai-value")
+
+
+@unittest.skipUnless(DEPS, "FastAPI/SQLAlchemy are not installed in this environment")
+class AnthropicRegistrationTests(_Fixture, unittest.TestCase):
+
+    def test_anthropic_is_off_by_default(self):
+        with patch.dict(os.environ, {"ANTHROPIC_SCANNER_ENABLED": ""}):
+            self.assertNotIn(ANTHROPIC, enabled_providers())
+
+    def test_enabling_adds_anthropic_after_the_existing_providers(self):
+        with patch.dict(os.environ, {"ANTHROPIC_SCANNER_ENABLED": "true"}):
+            self.assertEqual(enabled_providers(), (GEMINI, OPENAI, ANTHROPIC))
+
+    def test_installation_model_defaults_to_haiku_and_respects_the_allowlist(self):
+        with patch.dict(os.environ, {
+            "ANTHROPIC_MODEL": "",
+            "ANTHROPIC_ALLOWED_MODELS": "claude-opus-5-5",
+        }):
+            self.assertEqual(
+                allowed_models(ANTHROPIC), ["claude-haiku-5-5", "claude-opus-5-5"]
+            )
+
+    def test_choosing_anthropic_is_honoured(self):
+        with patch.dict(os.environ, {"ANTHROPIC_SCANNER_ENABLED": "true"}):
+            self._set("scanner_provider", "anthropic")
+            self.assertEqual(resolve_provider_name(self.db, self.user.id), ANTHROPIC)
+
+    def test_a_disabled_anthropic_selection_fails_closed_for_scanning(self):
+        # A card photo must never be rerouted to Gemini because an administrator
+        # switched Anthropic off after the user had chosen it.
+        self._set("scanner_provider", "anthropic")
+        with patch.dict(os.environ, {"ANTHROPIC_SCANNER_ENABLED": "false"}):
+            with self.assertRaises(HTTPException) as caught:
+                resolve_provider_name(self.db, self.user.id, require_enabled=True)
+        self.assertEqual(caught.exception.status_code, 409)
+
+    def test_anthropic_reads_its_own_credential_and_always_requires_one(self):
+        self._set("anthropic_api_key", "  sk-ant-test  ")
+        self._set("openai_api_key", "sk-openai")
+        provider = ScanProvider(ANTHROPIC)
+        self.assertEqual(provider.credential(self.db, self.user.id), "sk-ant-test")
+        self.assertTrue(provider.requires_credential())
+        self.assertIn("Anthropic", provider.missing_credential_message())
+
+    def test_anthropic_needs_a_capability_proof_before_scanning(self):
+        with self.assertRaises(HTTPException) as caught:
+            require_scanner_capability_mode(
+                self.db, self.user.id, ANTHROPIC, "claude-haiku-5-5"
+            )
+        self.assertEqual(caught.exception.status_code, 409)
+
+    def test_label_and_key_help(self):
+        self.assertEqual(provider_label(ANTHROPIC), "Anthropic Claude")
+        self.assertEqual(provider_key_help_url(ANTHROPIC), ANTHROPIC_API_KEY_HELP_URL)
+
+    def test_anthropic_does_not_enter_the_gemini_limiter(self):
+        scope = ScanProvider(ANTHROPIC).rate_limit_scope("background")
+        self.assertIsInstance(scope, type(nullcontext()))
 
 
 @unittest.skipUnless(DEPS, "FastAPI/SQLAlchemy are not installed in this environment")

@@ -7,6 +7,9 @@ own retry, rate limiting and quota handling exactly as before.
 The second provider speaks the OpenAI chat-completions API, which covers hosted
 OpenAI and any compatible local server (Ollama, llama.cpp, LM Studio).
 
+The third provider speaks Anthropic's native Messages API. Its endpoint is fixed,
+like Gemini's, so it adds no administrator- or user-controlled URL.
+
 Two rules shape the design:
 
 - The base URL is read from the environment only. A user-supplied backend URL would
@@ -38,14 +41,22 @@ logger = logging.getLogger(__name__)
 
 GEMINI = "gemini"
 OPENAI = "openai"
+ANTHROPIC = "anthropic"
 SCANNER_PROVIDER_SETTING = "scanner_provider"
+SCANNER_API_KEY_SETTINGS: dict[str, str] = {
+    GEMINI: "gemini_api_key",
+    OPENAI: "openai_api_key",
+    ANTHROPIC: "anthropic_api_key",
+}
 SCANNER_MODEL_SETTINGS = {
     GEMINI: "scanner_model_gemini",
     OPENAI: "scanner_model_openai",
+    ANTHROPIC: "scanner_model_anthropic",
 }
 SCANNER_REQUEST_TIMEOUT_SETTINGS = {
     GEMINI: "scanner_request_timeout_gemini",
     OPENAI: "scanner_request_timeout_openai",
+    ANTHROPIC: "scanner_request_timeout_anthropic",
 }
 SCANNER_REQUEST_TIMEOUT_OPTIONS = (30, 60, 120, 180)
 DEFAULT_SCANNER_REQUEST_TIMEOUT_SECONDS = SCANNER_REQUEST_TIMEOUT_OPTIONS[0]
@@ -53,10 +64,12 @@ MAX_SCANNER_REQUEST_TIMEOUT_SECONDS = SCANNER_REQUEST_TIMEOUT_OPTIONS[-1]
 SCANNER_CUSTOM_MODEL_SETTINGS = {
     GEMINI: "scanner_custom_model_gemini",
     OPENAI: "scanner_custom_model_openai",
+    ANTHROPIC: "scanner_custom_model_anthropic",
 }
 SCANNER_CAPABILITY_SETTINGS = {
     GEMINI: "scanner_capability_gemini",
     OPENAI: "scanner_capability_openai",
+    ANTHROPIC: "scanner_capability_anthropic",
 }
 SCANNER_CAPABILITY_FULL = "full"
 SCANNER_CAPABILITY_DEGRADED = "degraded"
@@ -72,11 +85,19 @@ DEFAULT_OPENAI_BASE_URL = "https://api.openai.com/v1"
 # no model is configured. Chosen on measured card-scanning behaviour rather than
 # headline price, and overridable per installation and per user.
 DEFAULT_OPENAI_MODEL = "gpt-5.6-luna"
+# Anthropic's Messages API is a fixed hosted endpoint, like Gemini's: there is
+# no base URL to configure, so no account can redirect scans to another host.
+ANTHROPIC_MESSAGES_URL = "https://api.anthropic.com/v1/messages"
+ANTHROPIC_API_VERSION = "2023-06-01"
+# The least expensive current Claude model. Administrators can raise it per
+# installation, and offer more through ANTHROPIC_ALLOWED_MODELS.
+DEFAULT_ANTHROPIC_MODEL = "claude-haiku-5-5"
 SCANNER_PROVIDER_GUIDE_URL = (
     "https://github.com/Git-Romer/pokecollector/blob/main/docs/scanner-providers.md"
 )
 GEMINI_API_KEY_HELP_URL = "https://aistudio.google.com/apikey"
 OPENAI_API_KEY_HELP_URL = "https://platform.openai.com/api-keys"
+ANTHROPIC_API_KEY_HELP_URL = "https://platform.claude.com/settings/keys"
 
 OPENAI_TRANSIENT_STATUS_CODES = {408, 425, 500, 502, 503, 504}
 MODEL_PATTERN = re.compile(r"[A-Za-z0-9._:/-]{1,100}")
@@ -121,10 +142,21 @@ def openai_requires_key() -> bool:
     return _env_bool("OPENAI_API_KEY_REQUIRED", default)
 
 
+def anthropic_enabled() -> bool:
+    """Anthropic scanning is opt-in at installation level."""
+    return _env_bool("ANTHROPIC_SCANNER_ENABLED", False)
+
+
+def anthropic_model() -> str:
+    return (os.environ.get("ANTHROPIC_MODEL") or "").strip() or DEFAULT_ANTHROPIC_MODEL
+
+
 def provider_label(provider: str) -> str:
     """Return an administrator-controlled display label, never raw markup."""
     if provider == GEMINI:
         return "Gemini"
+    if provider == ANTHROPIC:
+        return "Anthropic Claude"
     fallback = "OpenAI" if openai_base_url() == DEFAULT_OPENAI_BASE_URL else "OpenAI-compatible"
     configured = " ".join((os.environ.get("OPENAI_PROVIDER_LABEL") or "").split())
     if not configured or len(configured) > 60 or any(ord(char) < 32 for char in configured):
@@ -135,6 +167,8 @@ def provider_label(provider: str) -> str:
 def provider_key_help_url(provider: str) -> str | None:
     if provider == GEMINI:
         return GEMINI_API_KEY_HELP_URL
+    if provider == ANTHROPIC:
+        return ANTHROPIC_API_KEY_HELP_URL
     if openai_base_url() == DEFAULT_OPENAI_BASE_URL:
         return OPENAI_API_KEY_HELP_URL
     return None
@@ -154,24 +188,38 @@ def installation_model(provider: str) -> str:
         from api.recognize import get_gemini_model
 
         return get_gemini_model()
+    if provider == ANTHROPIC:
+        return anthropic_model()
     return openai_model()
 
 
 def allowed_models(provider: str) -> list[str]:
     if provider == GEMINI:
         return _allowed_models("GEMINI_ALLOWED_MODELS", installation_model(provider))
+    if provider == ANTHROPIC:
+        return _allowed_models("ANTHROPIC_ALLOWED_MODELS", installation_model(provider))
     return _allowed_models("OPENAI_ALLOWED_MODELS", installation_model(provider))
 
 
 def enabled_providers() -> tuple[str, ...]:
-    return (GEMINI, OPENAI) if openai_enabled() else (GEMINI,)
+    providers = [GEMINI]
+    if openai_enabled():
+        providers.append(OPENAI)
+    if anthropic_enabled():
+        providers.append(ANTHROPIC)
+    return tuple(providers)
 
 
 def _capability_endpoint_fingerprint(provider: str) -> str:
     """Bind capability proof to an endpoint without storing endpoint credentials."""
     from services.auth import secret_fingerprint
 
-    endpoint = "google-gemini-api" if provider == GEMINI else openai_base_url()
+    if provider == GEMINI:
+        endpoint = "google-gemini-api"
+    elif provider == ANTHROPIC:
+        endpoint = ANTHROPIC_MESSAGES_URL
+    else:
+        endpoint = openai_base_url()
     return secret_fingerprint("scanner-capability-endpoint", f"{provider}\0{endpoint}")
 
 
@@ -201,7 +249,8 @@ def scanner_capability_mode(
     Gemini keeps its established automatic visual-verification behaviour. An
     OpenAI-compatible endpoint is opt-in and must carry a reusable proof so an
     administrator changing OPENAI_BASE_URL cannot accidentally reuse a result
-    obtained from a different server.
+    obtained from a different server. Anthropic is opt-in too and carries the
+    same proof, bound to its model and fixed endpoint.
     """
     if provider == GEMINI:
         return SCANNER_CAPABILITY_FULL
@@ -237,9 +286,9 @@ def require_scanner_capability_mode(
     provider: str,
     model: str,
 ) -> str:
-    """Require a proof for compatible providers before any scan reaches them."""
+    """Require a proof for opt-in providers before any scan reaches them."""
     mode = scanner_capability_mode(db, user_id, provider, model)
-    if provider == OPENAI and mode is None:
+    if provider != GEMINI and mode is None:
         raise HTTPException(
             status_code=409,
             detail=(
@@ -326,7 +375,7 @@ def configured_provider_name(db: Session, user_id: int | None) -> str | None:
         .first()
     )
     value = ((row.value if row else "") or "").strip().lower()
-    return value if value in {GEMINI, OPENAI} else None
+    return value if value in {GEMINI, OPENAI, ANTHROPIC} else None
 
 
 def gemini_fallback_enabled(db: Session, user_id: int | None) -> bool:
@@ -747,17 +796,24 @@ class ScanProvider:
             return ""
         row = (
             db.query(UserSetting)
-            .filter(UserSetting.user_id == user_id, UserSetting.key == "openai_api_key")
+            .filter(
+                UserSetting.user_id == user_id,
+                UserSetting.key == SCANNER_API_KEY_SETTINGS[self.name],
+            )
             .first()
         )
         return ((row.value if row else "") or "").strip()
 
     def requires_credential(self) -> bool:
-        return True if self.is_gemini else openai_requires_key()
+        if self.name in {GEMINI, ANTHROPIC}:
+            return True
+        return openai_requires_key()
 
     def missing_credential_message(self) -> str:
         if self.is_gemini:
             return "Kein Gemini API Key konfiguriert. Bitte in den Einstellungen eintragen."
+        if self.name == ANTHROPIC:
+            return "No Anthropic API key configured. Add one in Settings first."
         return "No OpenAI API key configured. Add one in Settings first."
 
     def rate_limit_scope(self, priority: str):
