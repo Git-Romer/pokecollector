@@ -1298,6 +1298,7 @@
     "physicalHelp": "Organisez les exemplaires que vous possédez déjà. Choisissez les exemplaires exacts ci-dessous.",
     "chooseCopies": "Choisissez vos exemplaires en votre possession",
     "viewSelection": "Afficher les cartes sélectionnées",
-    "createAndAdd": "Créer un classeur et ajouter des cartes"
+    "createAndAdd": "Créer un classeur et ajouter des cartes",
+    "addToBinder": "Ajouter au classeur"
   }
 }
