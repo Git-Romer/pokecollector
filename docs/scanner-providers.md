@@ -1,14 +1,14 @@
 # Scanner provider setup
 
-PokéCollector can scan cards with Google Gemini, hosted OpenAI, or a vision server that implements the OpenAI Chat Completions format. Changing the provider changes only the API connection. The scanner uses the same prompts, matching steps, queue, warnings, and retry countdown for every provider. Automatic visual verification remains enabled whenever the selected model proves that it can compare multiple images.
+PokéCollector can scan cards with Google Gemini, hosted OpenAI, Anthropic Claude, or a vision server that implements the OpenAI Chat Completions format. Changing the provider changes only the API connection. The scanner uses the same prompts, matching steps, queue, warnings, and retry countdown for every provider. Automatic visual verification remains enabled whenever the selected model proves that it can compare multiple images.
 
 ## Who configures what
 
-- The administrator enables providers, sets their base URL, chooses which models are allowed, and decides whether users need an API key.
+- The administrator enables providers, sets the base URL of an OpenAI-compatible provider, chooses which models are allowed, and decides whether users need an API key.
 - Each user chooses from those approved providers and models in **Settings → AI / Card Scanner** and adds a personal API key only when required.
 - Normal users cannot enter a base URL or arbitrary model name. This keeps the form simple and prevents accounts from directing the backend to unintended network services. Administrators can test a custom model under **Advanced model**. If it handles one image but cannot compare multiple images, only an administrator can explicitly acknowledge and save it in limited mode.
 
-A **base URL** is the address PokéCollector sends scanner requests to. PokéCollector adds `/chat/completions` to it, so an OpenAI-compatible base URL normally ends in `/v1`, for example `https://api.openai.com/v1` or `http://ollama:11434/v1`.
+A **base URL** is the address PokéCollector sends OpenAI-compatible scanner requests to. Gemini and Anthropic Claude use fixed hosted endpoints and have no base URL setting. PokéCollector adds `/chat/completions` to it, so an OpenAI-compatible base URL normally ends in `/v1`, for example `https://api.openai.com/v1` or `http://ollama:11434/v1`.
 
 ## User setup
 
@@ -27,7 +27,7 @@ The status at the top explains what is still needed:
 
 - **Ready**: the selected provider has the required user settings.
 - **API key required**: add or replace the key for the selected provider.
-- **Retest required**: the compatible endpoint changed since this model was tested. Test and save again before scanning.
+- **Retest required**: the provider, model, or compatible endpoint changed since this configuration was tested. Test and save again before scanning.
 - **Administrator setup required**: the server has no usable approved model for that provider.
 
 ## Administrator setup
@@ -81,6 +81,25 @@ OPENAI_API_KEY_REQUIRED=true
 ```
 
 Only add models that accept image input through Chat Completions. Model availability and billing depend on the user's OpenAI account.
+
+### Anthropic Claude
+
+Claude is called through Anthropic's native Messages API at `https://api.anthropic.com/v1/messages`. The endpoint is fixed, so there is no base URL to configure. Enable the provider explicitly:
+
+```env
+ANTHROPIC_SCANNER_ENABLED=true
+ANTHROPIC_MODEL=claude-haiku-5-5
+# Optional additional choices, comma-separated:
+ANTHROPIC_ALLOWED_MODELS=claude-haiku-5-5,claude-sonnet-5-5,claude-opus-5-5
+```
+
+Each user creates a key on the [Claude Console API keys page](https://platform.claude.com/settings/keys), pastes it in **Settings → AI / Card Scanner**, and selects **Test and save**. A key is always required, and scanning stays blocked until that test has passed for the selected model.
+
+`claude-haiku-5-5` is the default because it is the least expensive choice. `claude-opus-5-5` costs more per scan and is more accurate on difficult cards, such as worn prints or cards that differ only in small details. Offer both through `ANTHROPIC_ALLOWED_MODELS` to let users decide.
+
+Scanning a large collection sends many requests, so consider setting a spend limit in the Claude Console. When that limit or the prepaid credit balance is reached, PokéCollector stops the affected scans with a billing message instead of retrying them.
+
+Images larger than about 3.5 MB are scaled down to 1568 pixels on the long edge before they are sent, because the Messages API limits the size of each image. Scan photos are normally well below that size.
 
 ### Ollama on the Docker host
 
@@ -169,7 +188,8 @@ Provider-specific errors are translated into the same scanner states:
 
 - A temporary rate limit uses the provider's reset time when available and shows the normal queue countdown.
 - If no reliable reset time is supplied, the queue uses bounded increasing delays.
-- Invalid keys, unavailable models, unsupported image requests, malformed requests, and exhausted billing quota stop immediately with an actionable message instead of retrying for days.
+- Invalid keys, unavailable models, unsupported image requests, malformed requests, and exhausted billing quota (including a reached Anthropic spend limit) stop immediately with an actionable message instead of retrying for days.
+- A temporarily overloaded or unreachable provider is retried a few times within the request and then handed back to the queue, which tries again later.
 - A provider block is shared safely across scans using a non-reversible credential fingerprint, or the configured endpoint for a keyless server. PokéCollector does not repeatedly hit a provider that has already asked it to wait.
 
 ## Troubleshooting

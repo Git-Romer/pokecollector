@@ -67,7 +67,7 @@ Be kind. Be clear. Assume good intent. Keep feedback constructive.
 - Short-code search like `PFL 001`
 - Accent-insensitive, URL-backed filters make advanced searches bookmarkable and preserve them across navigation
 - Multi-select search results and bulk-add matching cards to the collection
-- Unified persistent scanner with individual and composite batch recognition, via Gemini or any OpenAI-compatible vision endpoint
+- Unified persistent scanner with individual and composite batch recognition, via Gemini, Anthropic Claude, or any OpenAI-compatible vision endpoint
 - Persistent, restart-safe scan queue with a review inbox, 14-day expiry, and automatic retries that do not consume recognition attempts for rate limits
 - Shared provider quota handling honors reset metadata and prevents queued scans from repeatedly hitting a blocked key or local endpoint; Gemini keeps its existing daily-quota classification and pacing
 - Deterministic matching ranks local number, printed total, set code, regulation mark, artist, and HP before optional visual verification
@@ -256,7 +256,7 @@ Planned Deck, and Real Deck behavior, including shared owned-copy allocation.
 See [Deployment and releases](docs/DEPLOYMENT.md) for image names, supported
 platforms, version pinning, updates, rollback, and the automated release flow.
 
-For scanner keys, hosted OpenAI, Ollama, and other compatible vision servers, see the [scanner provider setup guide](docs/scanner-providers.md).
+For scanner keys, hosted OpenAI, Anthropic Claude, Ollama, and other compatible vision servers, see the [scanner provider setup guide](docs/scanner-providers.md).
 
 ### 5. Login
 
@@ -363,6 +363,9 @@ registration, rollout, account linking/unlinking, recovery, and security details
 | `OPENAI_ALLOWED_MODELS` | Comma-separated administrator allowlist shown as a guarded dropdown. The installation default is always included. | `OPENAI_MODEL` only |
 | `OPENAI_API_KEY_REQUIRED` | Explicitly require or omit a per-user key. If unset, hosted OpenAI requires a key and custom endpoints do not. | *(automatic)* |
 | `GEMINI_ALLOWED_MODELS` | Comma-separated administrator allowlist shown as a guarded dropdown. | `GEMINI_MODEL` only |
+| `ANTHROPIC_SCANNER_ENABLED` | Exposes the Anthropic Claude provider (native Messages API) in Scanner Settings. It stays hidden until deliberately enabled by an administrator. Each user adds their own key. | `false` |
+| `ANTHROPIC_MODEL` | Installation-default Claude model for the card scanner. | `claude-haiku-5-5` |
+| `ANTHROPIC_ALLOWED_MODELS` | Comma-separated administrator allowlist shown as a guarded dropdown. The installation default is always included. | `ANTHROPIC_MODEL` only |
 | `SCAN_TRACE_DIR` | Enables consent-controlled scanner diagnostics when set to a writable container path. With the standard compose volume, use `/app/data/scan-traces`. Each user must still opt in separately in Settings. | *(empty / disabled)* |
 | `SCAN_TRACE_STORAGE_DIR` | Stable cleanup path for previously stored scanner diagnostics. Standard Docker Compose sets this to `/app/data/scan-traces`; custom deployments should keep it pointed at the storage location even when `SCAN_TRACE_DIR` is unset. | `/app/data/scan-traces` with Docker Compose |
 | `TELEGRAM_BOT_TOKEN` | Initial Telegram bot token for the admin user | *(empty)* |
@@ -481,7 +484,7 @@ The old nested `pokemon-tcg-collection/` layout is no longer used.
 | Backend | Python 3.11, FastAPI, SQLAlchemy, APScheduler, Pydantic |
 | Database | PostgreSQL 18 |
 | Card Data | [TCGdex](https://tcgdex.dev/) |
-| AI Scanner | Google Gemini (default) or an administrator-enabled OpenAI-compatible vision endpoint, including local Ollama, llama.cpp and LM Studio. Users only choose from approved providers and models; prompts and the scanner workflow stay provider-neutral. |
+| AI Scanner | Google Gemini (default), administrator-enabled Anthropic Claude, or an administrator-enabled OpenAI-compatible vision endpoint, including local Ollama, llama.cpp and LM Studio. Users only choose from approved providers and models; prompts and the scanner workflow stay provider-neutral. |
 | Deploy | Docker + Docker Compose |
 
 ---
@@ -496,6 +499,7 @@ PokéCollector is self-hosted, but it can call these external sources depending 
 | PokeAPI sprites | `raw.githubusercontent.com/PokeAPI/sprites` | Profile/avatar GIFs, achievement badges, binder icons, National Pokédex sprites, and official artwork cache | Browser image display, Pokédex image cache misses, and `scripts.cache_pokedex_images` |
 | Google Gemini | `generativelanguage.googleapis.com` | AI card scanner recognition | Only when scanner recognition is used and `GEMINI_API_KEY` is configured |
 | OpenAI-compatible endpoint | `OPENAI_BASE_URL`, by default `api.openai.com` | AI card scanner recognition | Only after an administrator enables the provider and a user selects it. Card photos are sent to the configured endpoint, which may be a server on your own network. |
+| Anthropic Claude | `api.anthropic.com` | AI card scanner recognition | Only after an administrator enables the provider and a user selects it and adds a key |
 | Telegram Bot API | `api.telegram.org` | Telegram notifications and alerts | Only when Telegram settings are configured and an alert/notification is sent |
 | Frankfurter | `api.frankfurter.dev` | Currency exchange rates | Currency conversion and Telegram price formatting when non-EUR values are needed |
 | PokéCollector supporter registry | `pokecollector.romerg.de` | Strictly limited public supporter names, profile links, crowns, and aggregated support details | The self-hosted backend fetches the public registry when the Settings Community view is opened; there is no recurring polling |
@@ -522,7 +526,7 @@ Published installations pull frontend and backend images from `ghcr.io` and Post
 | [`docs/POKEDEX.md`](docs/POKEDEX.md) | National Pokédex completion, metadata, images, routes, and Cardmarket links |
 | [`docs/REVERSE_PROXY_AUTH.md`](docs/REVERSE_PROXY_AUTH.md) | Forward-auth exceptions for public profiles and binders |
 | [`docs/OIDC_AUTHENTICATION.md`](docs/OIDC_AUTHENTICATION.md) | Native OIDC setup, rollout, account linking, recovery, and security notes |
-| [`docs/scanner-providers.md`](docs/scanner-providers.md) | Gemini, hosted OpenAI, Ollama, and compatible scanner-provider setup |
+| [`docs/scanner-providers.md`](docs/scanner-providers.md) | Gemini, hosted OpenAI, Anthropic Claude, Ollama, and compatible scanner-provider setup |
 
 ---
 
