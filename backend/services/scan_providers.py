@@ -23,6 +23,7 @@ Two rules shape the design:
 
 import base64
 import datetime
+import io
 import json
 import logging
 import math
@@ -100,6 +101,15 @@ OPENAI_API_KEY_HELP_URL = "https://platform.openai.com/api-keys"
 ANTHROPIC_API_KEY_HELP_URL = "https://platform.claude.com/settings/keys"
 
 OPENAI_TRANSIENT_STATUS_CODES = {408, 425, 500, 502, 503, 504}
+# max_tokens is mandatory on the Messages API. Scanner answers are short JSON.
+ANTHROPIC_MAX_TOKENS = 4096
+# 529 is Anthropic's "overloaded" status.
+ANTHROPIC_TRANSIENT_STATUS_CODES = {500, 504, 529}
+# The Messages API rejects images above 5 MB. Scan photos are already bounded
+# when stored, but a catalogue reference image can be larger, so anything above
+# this decoded size is downscaled instead of failing the whole request.
+ANTHROPIC_MAX_IMAGE_BYTES = 3_500_000
+ANTHROPIC_IMAGE_LONG_EDGE = 1568
 MODEL_PATTERN = re.compile(r"[A-Za-z0-9._:/-]{1,100}")
 
 
@@ -596,6 +606,59 @@ def _gemini_parts(parts: list[dict]) -> list[dict]:
     return converted
 
 
+def _fit_image_for_anthropic(mime_type: str, data_b64: str) -> tuple[str, str]:
+    """Downscale an image that would exceed the Messages API size limit.
+
+    Images within the limit are returned exactly as received. One that cannot
+    be decoded is passed through too, so the provider's own rejection is mapped
+    like any other instead of surfacing here as a server error.
+    """
+    # Base64 carries three bytes in four characters, so this bounds the decoded
+    # size without decoding every ordinary image.
+    if len(data_b64) * 3 // 4 <= ANTHROPIC_MAX_IMAGE_BYTES:
+        return mime_type, data_b64
+    try:
+        raw = base64.b64decode(data_b64)
+        if len(raw) <= ANTHROPIC_MAX_IMAGE_BYTES:
+            return mime_type, data_b64
+
+        from PIL import Image
+
+        with Image.open(io.BytesIO(raw)) as image:
+            image.thumbnail((ANTHROPIC_IMAGE_LONG_EDGE, ANTHROPIC_IMAGE_LONG_EDGE))
+            if image.mode in {"RGBA", "LA", "PA"} or "transparency" in image.info:
+                # JPEG has no alpha channel; flatten onto white rather than
+                # letting transparent areas turn black.
+                rgba = image.convert("RGBA")
+                flattened = Image.new("RGB", rgba.size, (255, 255, 255))
+                flattened.paste(rgba, mask=rgba.getchannel("A"))
+            else:
+                flattened = image.convert("RGB")
+            buffer = io.BytesIO()
+            flattened.save(buffer, format="JPEG", quality=90)
+    except Exception:
+        return mime_type, data_b64
+    return "image/jpeg", base64.b64encode(buffer.getvalue()).decode()
+
+
+def _anthropic_content(parts: list[dict]) -> list[dict]:
+    """Turn neutral parts into Messages API content blocks."""
+    content = []
+    for part in parts:
+        if "text" in part:
+            content.append({"type": "text", "text": part["text"]})
+        elif "image" in part:
+            image = part["image"]
+            mime, data = _fit_image_for_anthropic(
+                image.get("mime_type") or "image/jpeg", image["data"]
+            )
+            content.append({
+                "type": "image",
+                "source": {"type": "base64", "media_type": mime, "data": data},
+            })
+    return content
+
+
 def image_part(mime_type: str | None, data_b64: str) -> dict:
     return {"image": {"mime_type": mime_type or "image/jpeg", "data": data_b64}}
 
@@ -767,6 +830,189 @@ def extract_openai_text(payload: dict) -> str:
     raise ValueError(f"Unexpected message content type: {type(content).__name__}")
 
 
+def anthropic_error(resp: httpx.Response) -> tuple[str, str, str]:
+    """Return (error.type, error.details.error_code, error.message).
+
+    The type and code are bounded machine-readable values. The message is
+    provider prose: it is only ever inspected for classification and must never
+    be copied into a detail or a log line.
+    """
+    try:
+        payload = resp.json()
+    except Exception:
+        return "", "", ""
+    error = payload.get("error") if isinstance(payload, dict) else None
+    if not isinstance(error, dict):
+        return "", "", ""
+    safe = re.compile(r"[A-Za-z0-9_.-]{0,80}")
+    error_type = str(error.get("type") or "")[:80]
+    details = error.get("details")
+    code = str(details.get("error_code") or "")[:80] if isinstance(details, dict) else ""
+    message = error.get("message")
+    return (
+        error_type if safe.fullmatch(error_type) else "",
+        code if safe.fullmatch(code) else "",
+        message[:2000] if isinstance(message, str) else "",
+    )
+
+
+async def post_anthropic_messages(
+    client: httpx.AsyncClient,
+    api_key: str,
+    payload: dict,
+    *,
+    max_attempts: int = 3,
+) -> httpx.Response:
+    """Call the Anthropic Messages API and normalize its errors for the shared queue."""
+    import asyncio
+    from services.provider_rate_limit import (
+        ProviderScopeBlockedError,
+        penalize_provider_scope,
+        provider_scope_fingerprint,
+        raise_if_provider_blocked,
+        record_provider_scope_success,
+    )
+
+    billing_detail = (
+        "The scanner provider has no usable billing quota. "
+        "Check the provider account or choose another provider."
+    )
+    unavailable_detail = (
+        "The scanner provider is temporarily unavailable. Please try again shortly."
+    )
+    last_error = None
+    scope = provider_scope_fingerprint(ANTHROPIC, ANTHROPIC_MESSAGES_URL, api_key)
+    for attempt in range(max_attempts):
+        try:
+            try:
+                raise_if_provider_blocked(scope)
+            except ProviderScopeBlockedError as exc:
+                raise ProviderRateLimitError(
+                    retry_after_seconds=exc.retry_after_seconds,
+                    detail="The scanner provider is rate limited. Please try again shortly.",
+                    reason=exc.reason,
+                ) from None
+            headers = {
+                "x-api-key": api_key,
+                "anthropic-version": ANTHROPIC_API_VERSION,
+                "content-type": "application/json",
+            }
+
+            request_started_at = datetime.datetime.utcnow()
+            resp = await client.post(ANTHROPIC_MESSAGES_URL, headers=headers, json=payload)
+
+            if resp.status_code == 429:
+                _error_type, error_code, _message = anthropic_error(resp)
+                if error_code == "enforced_spend_limit_reached":
+                    # A spend limit does not clear by waiting. Reported as a
+                    # rate limit, the queue would retry it until the job expires.
+                    raise ProviderRequestRejectedError(
+                        detail=billing_detail, reason="billing"
+                    )
+                delay = penalize_provider_scope(
+                    scope,
+                    ANTHROPIC,
+                    seconds=openai_retry_after_seconds(resp),
+                    reason="rate_limit",
+                )
+                raise ProviderRateLimitError(
+                    retry_after_seconds=delay,
+                    detail="The scanner provider is rate limited. Please try again shortly.",
+                )
+            if resp.status_code == 402:
+                raise ProviderRequestRejectedError(detail=billing_detail, reason="billing")
+            if resp.status_code in {400, 409, 422}:
+                _error_type, _error_code, message = anthropic_error(resp)
+                # An exhausted prepaid balance arrives as an ordinary 400 whose
+                # only distinguishing mark is its wording.
+                if resp.status_code == 400 and "credit balance" in message.lower():
+                    raise ProviderRequestRejectedError(
+                        detail=billing_detail, reason="billing"
+                    )
+                raise ProviderRequestRejectedError(
+                    detail=(
+                        "The scanner provider rejected this request. The image or "
+                        "model options may not be supported."
+                    ),
+                    reason="invalid_request",
+                )
+            if resp.status_code in {401, 403}:
+                raise ProviderRequestRejectedError(
+                    detail="The Anthropic API key was rejected. Please check it in Settings.",
+                    reason="authentication",
+                )
+            if resp.status_code == 404:
+                raise ProviderRequestRejectedError(
+                    detail=(
+                        f"The scanner model \"{payload.get('model', '')}\" was not "
+                        "found. Choose an available model in Scanner Settings."
+                    ),
+                    reason="model_not_found",
+                )
+            if resp.status_code == 413:
+                raise ProviderRequestRejectedError(
+                    detail="The scanner provider rejected the request because it was too large.",
+                    reason="request_too_large",
+                )
+            if resp.status_code in ANTHROPIC_TRANSIENT_STATUS_CODES:
+                if attempt < max_attempts - 1:
+                    await asyncio.sleep(2 ** attempt)
+                    continue
+                raise HTTPException(status_code=503, detail=unavailable_detail)
+            if resp.is_error:
+                if 400 <= resp.status_code < 500:
+                    raise ProviderRequestRejectedError(
+                        detail=f"The scanner provider rejected the request ({resp.status_code}).",
+                    )
+                raise HTTPException(status_code=503, detail=unavailable_detail)
+            try:
+                record_provider_scope_success(
+                    scope, request_started_at=request_started_at
+                )
+            except Exception:
+                # Rate-limit bookkeeping must never turn a valid provider response
+                # into a failed scan. No credential or upstream text is included
+                # in this diagnostic.
+                logger.warning("Could not reset scanner provider rate-limit state")
+            return resp
+        except HTTPException:
+            raise
+        except httpx.RequestError as exc:
+            last_error = type(exc).__name__
+            if attempt < max_attempts - 1:
+                await asyncio.sleep(2 ** attempt)
+                continue
+            raise HTTPException(
+                status_code=503,
+                detail="The Anthropic API could not be reached. Check the connection and try again.",
+            )
+
+    raise HTTPException(status_code=500, detail=f"The scanner request failed: {last_error}")
+
+
+def extract_anthropic_text(payload: dict) -> str:
+    """Join the text blocks of a Messages API response.
+
+    A reply with no text block, such as a refusal or an empty content list, is
+    an empty answer rather than an error: call sites already handle a model that
+    said nothing. Thinking and other non-text blocks are ignored.
+    """
+    if not isinstance(payload, dict):
+        raise ValueError("Unexpected scanner response type")
+    content = payload.get("content")
+    if content is None:
+        return ""
+    if not isinstance(content, list):
+        raise ValueError(f"Unexpected message content type: {type(content).__name__}")
+    return "".join(
+        block["text"]
+        for block in content
+        if isinstance(block, dict)
+        and block.get("type") == "text"
+        and isinstance(block.get("text"), str)
+    )
+
+
 class ScanProvider:
     """One provider's calling convention, so call sites stay provider-agnostic."""
 
@@ -856,6 +1102,30 @@ class ScanProvider:
             # diagnostics. Call sites strip where they always did.
             text = payload["candidates"][0]["content"]["parts"][0]["text"]
             return text, payload.get("usageMetadata")
+
+        if self.name == ANTHROPIC:
+            response = await post_anthropic_messages(
+                client,
+                api_key,
+                {
+                    "model": self.model(),
+                    "max_tokens": ANTHROPIC_MAX_TOKENS,
+                    "messages": [
+                        {"role": "user", "content": _anthropic_content(parts)}
+                    ],
+                },
+                max_attempts=max_attempts,
+            )
+            try:
+                payload = response.json()
+                return extract_anthropic_text(payload), payload.get("usage")
+            except (ValueError, TypeError) as exc:
+                # As with the OpenAI branch: a structurally incompatible
+                # success will not heal through queue retries.
+                raise HTTPException(
+                    status_code=400,
+                    detail="The Anthropic API returned an incompatible response.",
+                ) from exc
 
         response = await post_openai_chat(
             client,
