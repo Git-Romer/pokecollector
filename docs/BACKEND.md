@@ -604,6 +604,7 @@ The API in `backend/api/settings.py` routes `ADMIN_ONLY_KEYS` to the global stor
   - `price_alert_threshold`
   - `gemini_api_key`
   - `openai_api_key`
+  - `anthropic_api_key`
   - provider-specific scanner provider/model settings managed by the dedicated scanner endpoint
   - `scan_diagnostics_enabled`
   - `prefer_own_card_photos`
@@ -737,7 +738,7 @@ Environment controls:
 
 Provider error handling:
 
-- Gemini and OpenAI-compatible providers share the queue contract while retaining provider-specific request formats
+- Gemini, Anthropic and OpenAI-compatible providers share the queue contract while retaining provider-specific request formats
 - Permanent authentication, billing, model, and request errors stop immediately with fixed actionable messages; arbitrary upstream prose is not returned, logged, or persisted
 - Transient provider failures are retried with bounded backoff
 - Machine-readable daily-quota `429` responses are separated from short-term limits

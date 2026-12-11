@@ -32,7 +32,7 @@ services:
       retries: 5
 
   backend:
-    image: ghcr.io/git-romer/pokecollector-backend:${POKECOLLECTOR_VERSION:-1.66.2}
+    image: ghcr.io/git-romer/pokecollector-backend:${POKECOLLECTOR_VERSION:-1.67.0}
     container_name: pokemon-backend
     restart: unless-stopped
     environment:
@@ -58,6 +58,9 @@ services:
       OPENAI_MODEL: ${OPENAI_MODEL:-gpt-5.6-luna}
       OPENAI_ALLOWED_MODELS: ${OPENAI_ALLOWED_MODELS:-}
       OPENAI_API_KEY_REQUIRED: ${OPENAI_API_KEY_REQUIRED:-}
+      ANTHROPIC_SCANNER_ENABLED: ${ANTHROPIC_SCANNER_ENABLED:-false}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-haiku-5-5}
+      ANTHROPIC_ALLOWED_MODELS: ${ANTHROPIC_ALLOWED_MODELS:-}
       TCGDEX_SYNC_LANGUAGES: ${TCGDEX_SYNC_LANGUAGES:-en,de}
       HOLO_EFFECTS_API_BASE_URL: ${HOLO_EFFECTS_API_BASE_URL:-https://pokecollector.romerg.de}
       CORS_ORIGINS: ${CORS_ORIGINS:-}
@@ -85,7 +88,7 @@ services:
       - "${BACKEND_PORT:-8000}:8000"
 
   frontend:
-    image: ghcr.io/git-romer/pokecollector-frontend:${POKECOLLECTOR_VERSION:-1.66.2}
+    image: ghcr.io/git-romer/pokecollector-frontend:${POKECOLLECTOR_VERSION:-1.67.0}
     container_name: pokemon-frontend
     restart: unless-stopped
     depends_on:

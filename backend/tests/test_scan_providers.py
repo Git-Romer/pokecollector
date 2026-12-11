@@ -1,17 +1,25 @@
 import asyncio
+import base64
+import io
 import os
 import unittest
 from contextlib import nullcontext
 from unittest.mock import patch
 
 try:
+    import httpx
     from fastapi import HTTPException
+    from PIL import Image
     from sqlalchemy import create_engine
     from sqlalchemy.orm import sessionmaker
 
     from database import Base
     from models import User, UserSetting
     from services.scan_providers import (
+        ANTHROPIC,
+        ANTHROPIC_API_KEY_HELP_URL,
+        ANTHROPIC_MAX_IMAGE_BYTES,
+        ANTHROPIC_MESSAGES_URL,
         DEFAULT_OPENAI_BASE_URL,
         DEFAULT_SCANNER_REQUEST_TIMEOUT_SECONDS,
         GEMINI,
@@ -19,6 +27,11 @@ try:
         SCANNER_CUSTOM_MODEL_SETTINGS,
         SCANNER_REQUEST_TIMEOUT_SETTINGS,
         ScanProvider,
+        _fit_image_for_anthropic,
+        allowed_models,
+        anthropic_error,
+        enabled_providers,
+        extract_anthropic_text,
         extract_openai_text,
         get_provider,
         image_part,
@@ -27,8 +40,11 @@ try:
         openai_requires_key,
         openai_retry_after_seconds,
         normalize_scanner_request_timeout,
+        post_anthropic_messages,
         post_openai_chat,
+        provider_key_help_url,
         provider_label,
+        require_scanner_capability_mode,
         resolve_provider_name,
         resolve_scanner_request_timeout,
         text_part,
@@ -58,6 +74,14 @@ class _FakeResponse:
 
     def json(self):
         return self._payload
+
+
+def _noisy_png_b64(edge: int) -> str:
+    """A square PNG of random pixels, which compresses to roughly its raw size."""
+    image = Image.frombytes("RGB", (edge, edge), os.urandom(edge * edge * 3))
+    buffer = io.BytesIO()
+    image.save(buffer, format="PNG")
+    return base64.b64encode(buffer.getvalue()).decode()
 
 
 class _FakeClient:
@@ -148,6 +172,64 @@ class ProviderResolutionTests(_Fixture, unittest.TestCase):
         provider = get_provider(self.db, self.user.id)
         self.assertEqual(provider.name, OPENAI)
         self.assertEqual(provider.credential(self.db, self.user.id), "sk-openai-value")
+
+
+@unittest.skipUnless(DEPS, "FastAPI/SQLAlchemy are not installed in this environment")
+class AnthropicRegistrationTests(_Fixture, unittest.TestCase):
+
+    def test_anthropic_is_off_by_default(self):
+        with patch.dict(os.environ, {"ANTHROPIC_SCANNER_ENABLED": ""}):
+            self.assertNotIn(ANTHROPIC, enabled_providers())
+
+    def test_enabling_adds_anthropic_after_the_existing_providers(self):
+        with patch.dict(os.environ, {"ANTHROPIC_SCANNER_ENABLED": "true"}):
+            self.assertEqual(enabled_providers(), (GEMINI, OPENAI, ANTHROPIC))
+
+    def test_installation_model_defaults_to_haiku_and_respects_the_allowlist(self):
+        with patch.dict(os.environ, {
+            "ANTHROPIC_MODEL": "",
+            "ANTHROPIC_ALLOWED_MODELS": "claude-opus-5-5",
+        }):
+            self.assertEqual(
+                allowed_models(ANTHROPIC), ["claude-haiku-5-5", "claude-opus-5-5"]
+            )
+
+    def test_choosing_anthropic_is_honoured(self):
+        with patch.dict(os.environ, {"ANTHROPIC_SCANNER_ENABLED": "true"}):
+            self._set("scanner_provider", "anthropic")
+            self.assertEqual(resolve_provider_name(self.db, self.user.id), ANTHROPIC)
+
+    def test_a_disabled_anthropic_selection_fails_closed_for_scanning(self):
+        # A card photo must never be rerouted to Gemini because an administrator
+        # switched Anthropic off after the user had chosen it.
+        self._set("scanner_provider", "anthropic")
+        with patch.dict(os.environ, {"ANTHROPIC_SCANNER_ENABLED": "false"}):
+            with self.assertRaises(HTTPException) as caught:
+                resolve_provider_name(self.db, self.user.id, require_enabled=True)
+        self.assertEqual(caught.exception.status_code, 409)
+
+    def test_anthropic_reads_its_own_credential_and_always_requires_one(self):
+        self._set("anthropic_api_key", "  sk-ant-test  ")
+        self._set("openai_api_key", "sk-openai")
+        provider = ScanProvider(ANTHROPIC)
+        self.assertEqual(provider.credential(self.db, self.user.id), "sk-ant-test")
+        self.assertTrue(provider.requires_credential())
+        self.assertIn("Anthropic", provider.missing_credential_message())
+
+    def test_anthropic_needs_a_capability_proof_before_scanning(self):
+        with self.assertRaises(HTTPException) as caught:
+            require_scanner_capability_mode(
+                self.db, self.user.id, ANTHROPIC, "claude-haiku-5-5"
+            )
+        self.assertEqual(caught.exception.status_code, 409)
+
+    def test_label_and_key_help(self):
+        self.assertEqual(provider_label(ANTHROPIC), "Anthropic Claude")
+        self.assertEqual(provider_key_help_url(ANTHROPIC), ANTHROPIC_API_KEY_HELP_URL)
+
+    def test_anthropic_does_not_enter_the_gemini_limiter(self):
+        scope = ScanProvider(ANTHROPIC).rate_limit_scope("background")
+        self.assertIsInstance(scope, type(nullcontext()))
 
 
 @unittest.skipUnless(DEPS, "FastAPI/SQLAlchemy are not installed in this environment")
@@ -594,6 +676,328 @@ class ErrorMappingTests(unittest.TestCase):
     def test_an_unparseable_response_is_reported_not_swallowed(self):
         with self.assertRaises(ValueError):
             extract_openai_text({"unexpected": True})
+
+
+@unittest.skipUnless(DEPS, "FastAPI/SQLAlchemy are not installed in this environment")
+class AnthropicRequestShapingTests(unittest.TestCase):
+
+    def _run(self, provider, api_key, parts, responses):
+        client = _FakeClient(responses)
+        with patch("services.provider_rate_limit.raise_if_provider_blocked"), patch(
+            "services.provider_rate_limit.record_provider_scope_success"
+        ) as success:
+            text, usage = asyncio.run(
+                provider.generate_text(client, api_key, parts)
+            )
+        return client, text, usage, success
+
+    def test_anthropic_sends_native_blocks_headers_and_model(self):
+        payload = {"content": [{"type": "text", "text": '{"name": "Squirtle"}'}],
+                   "usage": {"input_tokens": 1200, "output_tokens": 30}}
+        with patch.dict(os.environ, {"ANTHROPIC_MODEL": "claude-opus-5-5"}):
+            client, text, usage, success = self._run(
+                ScanProvider(ANTHROPIC), "sk-ant-x",
+                [text_part("Describe"), image_part("image/jpeg", "QUJD")],
+                [_FakeResponse(200, payload)],
+            )
+        call = client.calls[0]
+        self.assertEqual(call["url"], ANTHROPIC_MESSAGES_URL)
+        self.assertEqual(call["headers"]["x-api-key"], "sk-ant-x")
+        self.assertEqual(call["headers"]["anthropic-version"], "2023-06-01")
+        self.assertNotIn("Authorization", call["headers"])
+        sent = call["json"]
+        self.assertEqual(sent["model"], "claude-opus-5-5")
+        self.assertEqual(sent["max_tokens"], 16000)
+        self.assertEqual(sent["messages"][0]["role"], "user")
+        content = sent["messages"][0]["content"]
+        self.assertEqual(content[0], {"type": "text", "text": "Describe"})
+        self.assertEqual(content[1], {"type": "image", "source": {
+            "type": "base64", "media_type": "image/jpeg", "data": "QUJD"}})
+        self.assertEqual(text, '{"name": "Squirtle"}')
+        self.assertEqual(usage, {"input_tokens": 1200, "output_tokens": 30})
+        success.assert_called_once()
+
+    def test_the_users_chosen_model_reaches_the_request(self):
+        client, _, _, _ = self._run(
+            ScanProvider(ANTHROPIC, "claude-sonnet-5-5"), "sk-ant-x",
+            [text_part("hi")],
+            [_FakeResponse(200, {"content": [{"type": "text", "text": "ok"}]})],
+        )
+        self.assertEqual(client.calls[0]["json"]["model"], "claude-sonnet-5-5")
+
+    def test_multiple_text_blocks_are_joined_and_other_blocks_ignored(self):
+        payload = {"content": [
+            {"type": "text", "text": "a"},
+            {"type": "thinking", "thinking": "x"},
+            {"type": "text", "text": "b"},
+        ]}
+        self.assertEqual(extract_anthropic_text(payload), "ab")
+
+    def test_a_response_without_text_is_an_empty_string(self):
+        self.assertEqual(
+            extract_anthropic_text({"content": [], "stop_reason": "refusal"}), ""
+        )
+        self.assertEqual(extract_anthropic_text({"stop_reason": "refusal"}), "")
+
+    def test_a_refusal_is_an_empty_answer_not_a_server_error(self):
+        _, text, _, _ = self._run(
+            ScanProvider(ANTHROPIC), "sk-ant-x",
+            [text_part("hi")],
+            [_FakeResponse(200, {"content": [], "stop_reason": "refusal"})],
+        )
+        self.assertEqual(text, "")
+
+    def test_content_that_is_not_a_list_is_rejected(self):
+        with self.assertRaises(ValueError):
+            extract_anthropic_text({"content": "plain string"})
+
+    def test_a_malformed_success_is_a_permanent_configuration_error(self):
+        for body in ({"content": 42}, ["not", "an", "object"]):
+            with self.subTest(body=body), self.assertRaises(HTTPException) as caught:
+                self._run(
+                    ScanProvider(ANTHROPIC), "sk-ant-x",
+                    [text_part("hi")],
+                    [_FakeResponse(200, body)],
+                )
+            self.assertEqual(caught.exception.status_code, 400)
+            self.assertIn("incompatible response", caught.exception.detail)
+
+    def test_an_oversized_image_is_downscaled_to_jpeg(self):
+        # A reference image may be up to 5 MB, more than the Messages API takes.
+        oversized = _noisy_png_b64(1300)
+        self.assertGreater(len(base64.b64decode(oversized)), ANTHROPIC_MAX_IMAGE_BYTES)
+        mime, data = _fit_image_for_anthropic("image/png", oversized)
+        self.assertEqual(mime, "image/jpeg")
+        raw = base64.b64decode(data)
+        self.assertLessEqual(len(raw), ANTHROPIC_MAX_IMAGE_BYTES)
+        with Image.open(io.BytesIO(raw)) as img:
+            self.assertEqual(img.format, "JPEG")
+            self.assertLessEqual(max(img.size), 1568)
+
+    def test_an_oversized_wide_image_keeps_its_aspect_ratio(self):
+        image = Image.frombytes("RGB", (3000, 500), os.urandom(3000 * 500 * 3))
+        buffer = io.BytesIO()
+        image.save(buffer, format="PNG")
+        _, data = _fit_image_for_anthropic(
+            "image/png", base64.b64encode(buffer.getvalue()).decode()
+        )
+        with Image.open(io.BytesIO(base64.b64decode(data))) as img:
+            self.assertEqual(img.size, (1568, 261))
+
+    def test_a_normal_image_is_passed_through_untouched(self):
+        self.assertEqual(
+            _fit_image_for_anthropic("image/jpeg", "QUJD"), ("image/jpeg", "QUJD")
+        )
+
+    def test_oversized_data_that_is_not_an_image_is_passed_through(self):
+        # The provider's own rejection is then mapped like any other, instead
+        # of an image-decoding failure surfacing here as a 500.
+        junk = base64.b64encode(b"x" * (ANTHROPIC_MAX_IMAGE_BYTES + 1)).decode()
+        self.assertEqual(
+            _fit_image_for_anthropic("image/png", junk), ("image/png", junk)
+        )
+
+    def test_an_oversized_image_is_downscaled_inside_the_request(self):
+        client, _, _, _ = self._run(
+            ScanProvider(ANTHROPIC), "sk-ant-x",
+            [text_part("Compare"), image_part("image/png", _noisy_png_b64(1300))],
+            [_FakeResponse(200, {"content": [{"type": "text", "text": "1"}]})],
+        )
+        source = client.calls[0]["json"]["messages"][0]["content"][1]["source"]
+        self.assertEqual(source["media_type"], "image/jpeg")
+        self.assertLessEqual(
+            len(base64.b64decode(source["data"])), ANTHROPIC_MAX_IMAGE_BYTES
+        )
+
+
+@unittest.skipUnless(DEPS, "FastAPI/SQLAlchemy are not installed in this environment")
+class AnthropicErrorMappingTests(unittest.TestCase):
+
+    SECRET = "upstream secret text"
+
+    def _call(self, responses, payload=None):
+        client = _FakeClient(responses)
+        self._last_client = client
+
+        async def _no_backoff(*_args, **_kwargs):
+            return None
+
+        with patch("services.provider_rate_limit.raise_if_provider_blocked"), patch(
+            "services.provider_rate_limit.penalize_provider_scope",
+            side_effect=lambda *_args, seconds=None, **_kwargs: seconds or 30.0,
+        ) as penalize, patch(
+            "services.provider_rate_limit.record_provider_scope_success"
+        ), patch("asyncio.sleep", new=_no_backoff):
+            self._penalize = penalize
+            return asyncio.run(
+                post_anthropic_messages(client, "sk-ant-x", payload or {}, max_attempts=2)
+            )
+
+    def _err(self, status, etype, message=None, code=None, headers=None):
+        body = {"type": "error", "error": {"type": etype, "message": message or self.SECRET}}
+        if code:
+            body["error"]["details"] = {"error_code": code}
+        return _FakeResponse(status, body, headers)
+
+    def _rejection(self, responses, payload=None):
+        with self.assertRaises(HTTPException) as caught:
+            self._call(responses, payload)
+        return caught.exception
+
+    def test_rate_limit_is_429_with_retry_after(self):
+        error = self._rejection(
+            [self._err(429, "rate_limit_error", headers={"retry-after": "7"})]
+        )
+        self.assertEqual(error.status_code, 429)
+        self.assertEqual(error.retry_after_seconds, 7.0)
+        self.assertEqual(error.retry_reason, "rate_limit")
+        self.assertEqual(error.headers["Retry-After"], "7")
+        self._penalize.assert_called_once()
+        self.assertEqual(self._penalize.call_args.args[1], ANTHROPIC)
+
+    def test_spend_limit_is_permanent_billing(self):
+        # A key with a spend limit answers 429. Treated as a rate limit, the
+        # queue would keep retrying a request that can never succeed.
+        error = self._rejection([
+            self._err(429, "rate_limit_error", code="enforced_spend_limit_reached",
+                      headers={"retry-after": "7"}),
+            _FakeResponse(200, {"content": []}),
+        ])
+        self.assertEqual(error.status_code, 400)
+        self.assertEqual(error.rejection_reason, "billing")
+        self.assertFalse(hasattr(error, "retry_after_seconds"))
+        self.assertEqual(len(self._last_client.calls), 1)
+        self._penalize.assert_not_called()
+
+    def test_billing_error_is_permanent(self):
+        error = self._rejection([self._err(402, "billing_error")])
+        self.assertEqual(error.status_code, 400)
+        self.assertEqual(error.rejection_reason, "billing")
+
+    def test_low_credit_balance_is_permanent(self):
+        error = self._rejection([self._err(
+            400, "invalid_request_error",
+            message="Your credit balance is too low to access the Anthropic API.",
+        )])
+        self.assertEqual(error.rejection_reason, "billing")
+        self.assertNotIn("credit balance", str(error.detail))
+        self.assertEqual(len(self._last_client.calls), 1)
+
+    def test_other_bad_request_is_invalid_request(self):
+        for status in (400, 409, 422):
+            with self.subTest(status=status):
+                error = self._rejection([self._err(status, "invalid_request_error")])
+                self.assertEqual(error.status_code, 400)
+                self.assertEqual(error.rejection_reason, "invalid_request")
+                self.assertNotIn("key", str(error.detail).lower())
+
+    def test_rejected_key_is_authentication(self):
+        for status, etype in ((401, "authentication_error"), (403, "permission_error")):
+            with self.subTest(status=status):
+                error = self._rejection([self._err(status, etype)])
+                self.assertEqual(error.status_code, 400)
+                self.assertEqual(error.rejection_reason, "authentication")
+                self.assertIn("key", str(error.detail).lower())
+
+    def test_unknown_model_names_the_model(self):
+        error = self._rejection(
+            [self._err(404, "not_found_error")], {"model": "claude-x"}
+        )
+        self.assertEqual(error.status_code, 400)
+        self.assertEqual(error.rejection_reason, "model_not_found")
+        self.assertIn("claude-x", error.detail)
+        self.assertIn("Settings", error.detail)
+
+    def test_too_large_is_permanent(self):
+        error = self._rejection([self._err(413, "request_too_large")])
+        self.assertEqual(error.status_code, 400)
+        self.assertEqual(error.rejection_reason, "request_too_large")
+
+    def test_overloaded_is_retried_then_succeeds(self):
+        resp = self._call([
+            self._err(529, "overloaded_error"),
+            _FakeResponse(200, {"content": [{"type": "text", "text": "ok"}]}),
+        ])
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(len(self._last_client.calls), 2)
+
+    def test_overloaded_twice_becomes_transient_503(self):
+        # 503 is what the queue reschedules, so a batch survives an overload.
+        error = self._rejection([self._err(529, "overloaded_error")] * 2)
+        self.assertEqual(error.status_code, 503)
+        self.assertEqual(len(self._last_client.calls), 2)
+
+    def test_server_errors_are_retried_then_503(self):
+        for status in (500, 504):
+            with self.subTest(status=status):
+                error = self._rejection([self._err(status, "api_error")] * 2)
+                self.assertEqual(error.status_code, 503)
+                self.assertEqual(len(self._last_client.calls), 2)
+
+    def test_network_error_is_retried_then_503(self):
+        error = self._rejection(
+            [httpx.ConnectError("refused"), httpx.ConnectError("refused")]
+        )
+        self.assertEqual(error.status_code, 503)
+        self.assertEqual(len(self._last_client.calls), 2)
+
+    def test_network_error_is_retried_and_can_succeed(self):
+        resp = self._call([
+            httpx.ConnectError("refused"),
+            _FakeResponse(200, {"content": []}),
+        ])
+        self.assertEqual(resp.status_code, 200)
+
+    def test_an_unlisted_status_is_still_classified(self):
+        self.assertEqual(self._rejection([_FakeResponse(418)]).status_code, 400)
+        self.assertEqual(self._rejection([_FakeResponse(502)]).status_code, 503)
+
+    def test_upstream_text_never_reaches_detail(self):
+        cases = [
+            (400, "invalid_request_error"), (401, "authentication_error"),
+            (402, "billing_error"), (403, "permission_error"),
+            (404, "not_found_error"), (413, "request_too_large"),
+            (429, "rate_limit_error"), (500, "api_error"), (529, "overloaded_error"),
+        ]
+        for status, etype in cases:
+            with self.subTest(status=status):
+                error = self._rejection([self._err(status, etype)] * 2)
+                self.assertNotIn(self.SECRET, str(error.detail))
+
+    def test_upstream_text_and_the_key_are_never_logged(self):
+        with patch("logging.Logger._log") as log_call:
+            for status in (400, 401, 429, 529):
+                with self.assertRaises(HTTPException):
+                    self._call([self._err(status, "api_error")] * 2)
+        logged = repr(log_call.call_args_list)
+        self.assertNotIn(self.SECRET, logged)
+        self.assertNotIn("sk-ant-x", logged)
+
+    def test_error_body_that_is_not_json_is_tolerated(self):
+        class _NotJson(_FakeResponse):
+            def json(self):
+                raise ValueError("no json")
+
+        self.assertEqual(anthropic_error(_NotJson(500)), ("", "", ""))
+        self.assertEqual(anthropic_error(_FakeResponse(400, ["list"])), ("", "", ""))
+        self.assertEqual(
+            anthropic_error(self._err(429, "rate_limit_error", code="enforced_spend_limit_reached")),
+            ("rate_limit_error", "enforced_spend_limit_reached", self.SECRET),
+        )
+        self.assertEqual(self._rejection([_NotJson(400)]).rejection_reason, "invalid_request")
+
+    def test_a_blocked_scope_is_a_rate_limit_without_a_request(self):
+        from services.provider_rate_limit import ProviderScopeBlockedError
+
+        client = _FakeClient([])
+        with patch(
+            "services.provider_rate_limit.raise_if_provider_blocked",
+            side_effect=ProviderScopeBlockedError(12.0, "rate_limit"),
+        ), self.assertRaises(HTTPException) as caught:
+            asyncio.run(post_anthropic_messages(client, "sk-ant-x", {}))
+        self.assertEqual(caught.exception.status_code, 429)
+        self.assertEqual(caught.exception.retry_after_seconds, 12.0)
+        self.assertEqual(client.calls, [])
 
 
 @unittest.skipUnless(DEPS, "FastAPI/SQLAlchemy are not installed in this environment")
