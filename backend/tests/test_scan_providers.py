@@ -707,7 +707,7 @@ class AnthropicRequestShapingTests(unittest.TestCase):
         self.assertNotIn("Authorization", call["headers"])
         sent = call["json"]
         self.assertEqual(sent["model"], "claude-opus-5-5")
-        self.assertEqual(sent["max_tokens"], 4096)
+        self.assertEqual(sent["max_tokens"], 16000)
         self.assertEqual(sent["messages"][0]["role"], "user")
         content = sent["messages"][0]["content"]
         self.assertEqual(content[0], {"type": "text", "text": "Describe"})

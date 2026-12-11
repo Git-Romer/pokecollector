@@ -101,8 +101,10 @@ OPENAI_API_KEY_HELP_URL = "https://platform.openai.com/api-keys"
 ANTHROPIC_API_KEY_HELP_URL = "https://platform.claude.com/settings/keys"
 
 OPENAI_TRANSIENT_STATUS_CODES = {408, 425, 500, 502, 503, 504}
-# max_tokens is mandatory on the Messages API. Scanner answers are short JSON.
-ANTHROPIC_MAX_TOKENS = 4096
+# max_tokens is mandatory on the Messages API. Scanner answers are short JSON,
+# but current Claude models think by default and the cap covers thinking and
+# the answer together, so a tight value could cut the answer off.
+ANTHROPIC_MAX_TOKENS = 16000
 # 529 is Anthropic's "overloaded" status.
 ANTHROPIC_TRANSIENT_STATUS_CODES = {500, 504, 529}
 # The Messages API rejects images above 5 MB. Scan photos are already bounded
