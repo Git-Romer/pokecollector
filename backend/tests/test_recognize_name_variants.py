@@ -81,6 +81,12 @@ class NameCompatibilityTests(unittest.TestCase):
         self.assertFalse(_scanner_names_compatible("Ho-Oh", "Ho-Oh GX"))
         self.assertFalse(_scanner_names_compatible("Nidoran\u2640", "Nidoran\u2642"))
 
+    def test_kana_voicing_marks_still_distinguish_names(self):
+        # カラカラ (Cubone) and ガラガラ (Marowak) are different cards in the
+        # same set, so the name must not be read as agreement.
+        self.assertFalse(_scanner_names_compatible("カラカラ", "ガラガラ"))
+        self.assertTrue(_scanner_names_compatible("フシギダネ", "フシギダネ"))
+
     def test_search_terms(self):
         self.assertIn("Ho-Oh", _name_search_terms("Ho Oh"))
         self.assertIn("Porygon Z", _name_search_terms("Porygon-Z"))

@@ -693,7 +693,9 @@ class LeaderboardHandleTests(unittest.TestCase):
         stats = _load_user_stats(db, user_ids=[user.id])
 
         self.assertEqual(stats[user.id]["total_value"], 70)
-        self.assertEqual(stats[user.id]["total_invested"], 50)
+        # The leaderboard shows value and profit, not what a trainer paid.
+        self.assertNotIn("total_invested", stats[user.id])
+        self.assertEqual(stats[user.id]["role"], "trainer")
         self.assertEqual(stats[user.id]["pnl"], 20)
         self.assertEqual(stats[user.id]["pnl_pct"], 40)
 

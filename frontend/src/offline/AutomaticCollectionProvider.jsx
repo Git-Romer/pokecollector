@@ -5,7 +5,7 @@ import { useSettings } from '../contexts/SettingsContext'
 import { getCollectionOfflineManifest } from '../api/client'
 import { readPwaFlags } from '../pwa/flags'
 import { addUpdateGuard, isOfflineResetting } from '../pwa/register'
-import { createAutomaticCollection } from './automaticCollection'
+import { createAutomaticCollection, shouldWake } from './automaticCollection'
 import { clearCollectionArtwork, downloadCollection, setCollectionCachePolicy } from './collectionDownload'
 import { saveCollectionSnapshot } from './readCache'
 
@@ -50,7 +50,8 @@ export default function AutomaticCollectionProvider({ children, clearMetadata, o
     onController(coordinator)
     const removeGuard = addUpdateGuard(() => coordinator.busy())
     let debounce
-    const wake = () => {
+    const wake = (event) => {
+      if (!shouldWake(event)) return
       if (document.visibilityState === 'visible') coordinator.run()
       else coordinator.pause()
     }
