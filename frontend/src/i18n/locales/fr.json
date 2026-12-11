@@ -1299,6 +1299,7 @@
     "chooseCopies": "Choisissez vos exemplaires en votre possession",
     "viewSelection": "Afficher les cartes sélectionnées",
     "createAndAdd": "Créer un classeur et ajouter des cartes",
-    "addToBinder": "Ajouter au classeur"
+    "addToBinder": "Ajouter au classeur",
+    "toCollection": "Ajouter à la collection"
   }
 }
