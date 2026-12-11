@@ -16,7 +16,8 @@
     "more": "Plus",
     "pokedex": "Pokédex",
     "decks": "Decks",
-    "trades": "Échanges"
+    "trades": "Échanges",
+    "artists": "Artistes"
   },
   "pokedex": {
     "sortLowToHigh": "du plus bas au plus haut",
@@ -153,7 +154,21 @@
     "startingMessage": "Vérification du serveur et de votre session...",
     "connectionTitle": "Impossible de contacter PokéCollector",
     "connectionMessage": "Le serveur est en cours de démarrage ou temporairement indisponible. PokéCollector se reconnectera automatiquement.",
-    "retryConnection": "Essayer à nouveau"
+    "retryConnection": "Essayer à nouveau",
+    "or": "ou",
+    "ssoDefaultName": "Authentification unique",
+    "signInWith": "Se connecter avec {provider}",
+    "providerRedirectNote": "Vous serez redirigé vers votre fournisseur d'identité. PokéCollector n'a jamais accès à votre mot de passe de fournisseur.",
+    "oidcOnlySubtitle": "Continuez avec votre compte d'authentification unique.",
+    "noMethodsTitle": "La connexion n'est pas configurée.",
+    "noMethodsMessage": "Aucune méthode de connexion n'est disponible pour cette installation. Veuillez demander à un administrateur de vérifier les paramètres d'authentification.",
+    "oidcCompletingTitle": "Fin de la connexion",
+    "oidcCompletingMessage": "Confirmation de votre connexion à PokéCollector...",
+    "oidcCompleteFailedTitle": "Impossible de se connecter",
+    "oidcCompleteFailedMessage": "La tentative de connexion a peut-être expiré ou a déjà été utilisée. Veuillez recommencer depuis la page de connexion.",
+    "oidcBackToLogin": "Retour à la page de connexion",
+    "oidcBackToSettings": "Retour aux paramètres",
+    "oidcLinkedMessage": "Méthode de connexion liée"
   },
   "home": {
     "welcomeBack": "Bon retour",
@@ -1321,6 +1336,26 @@
     "result": "Ajouté {added}, déjà présent {skipped}.",
     "failed": "Aucun élément n'a été ajouté. Vérifiez les cartes sélectionnées et la destination.",
     "uncertain": "Le résultat n'a pas pu être confirmé. Veuillez vérifier la destination avant de réessayer, surtout si vous créez un nouveau classeur.",
-    "loadFailed": "Impossible de charger la liste. Veuillez fermer et réessayer."
+    "loadFailed": "Impossible de charger la liste. Veuillez fermer et réessayer.",
+    "not_found_or_not_accessible": "Non disponible dans cet ensemble ou ce compte",
+    "choose_owned_copy": "Choisissez un exemplaire correspondant appartenant",
+    "no_unallocated_copies": "Il ne reste plus aucune copie non allouée",
+    "owned_copy_not_applicable": "La sélection de copies possédées n'est pas utilisée pour cette destination",
+    "unsupported_binder_type": "Choisissez une collection ou un classeur planifié"
+  },
+  "releaseNotes": {
+    "technicalChangelog": "Journal des modifications techniques et crédits",
+    "title": "Quoi de neuf",
+    "intro": "Cette version est maintenant chargée. Voici les moment forts.",
+    "fullNotes": "Notes de version complètes",
+    "gotIt": "J'ai compris",
+    "historyTitle": "Historique des versions",
+    "historyIntro": "Consultez les modifications apportées à cette version et aux versions précédentes."
+  },
+  "pricingWarning": {
+    "title": "Écart de prix possible",
+    "explanation": "Le fournisseur de données associe cette carte et une autre carte de la même série au même produit Cardmarket. Le prix et le lien peuvent correspondre à une édition différente.",
+    "sharedProduct": "Également lié au produit {productId}",
+    "caution": "Les produits partagés peuvent être légitimes. Vérifiez le numéro de carte avant de vous fier à ce prix."
   }
 }
