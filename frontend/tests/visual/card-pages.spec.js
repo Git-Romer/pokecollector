@@ -1569,9 +1569,12 @@ test('Deck editor filters the owned-card browser and requires an explicit add ac
   await expandDeckPicker(page)
 
   await page.getByLabel('Filter by card type').selectOption('Trainer')
-  await expect(page.getByRole('button', { name: 'Select Pikachu with a deliberately long aligned card name' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Select Pikachu with a deliberately long aligned card name' })).toBeDisabled()
+  const deckTrainer = page.getByRole('button', { name: 'Select Pikachu with a deliberately long aligned card name' })
+  await expect(deckTrainer).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Select Visual card 1' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Show unavailable' }).click()
+  await expect(deckTrainer).toBeVisible()
+  await expect(deckTrainer).toBeDisabled()
 
   await page.getByLabel('Filter by card type').selectOption('Pokemon')
   await page.getByRole('button', { name: 'Select Visual card 4' }).click()

@@ -129,12 +129,38 @@ async def prevent_failed_public_response_caching(request: Request, call_next):
     return response
 
 
+_CORS_METHODS = ["GET", "POST", "PUT", "DELETE", "OPTIONS"]
+_CORS_HEADERS = [
+    "Authorization",
+    "Content-Type",
+    "Idempotency-Key",
+    "X-Expected-User-Id",
+]
+
+
+def cors_middleware_options(environ=None):
+    """Build CORSMiddleware options from ``CORS_ORIGINS``.
+
+    A blank, unset or wildcard ``CORS_ORIGINS`` allows every origin. Credentials
+    are only enabled for an explicit allowlist: browsers reject a wildcard
+    ``Access-Control-Allow-Origin`` on requests that carry credentials, so the
+    wildcard mode must not advertise credentials it cannot honour.
+    """
+    source = os.environ if environ is None else environ
+    configured = source.get("CORS_ORIGINS") or ""
+    origins = [origin.strip() for origin in configured.split(",") if origin.strip()]
+    if not origins or "*" in origins:
+        return {"allow_origins": ["*"], "allow_credentials": False}
+    return {"allow_origins": origins, "allow_credentials": True}
+
+
+_cors_options = cors_middleware_options()
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=os.environ.get("CORS_ORIGINS", "").split(",") if os.environ.get("CORS_ORIGINS") else ["*"],
-    allow_credentials=True,
-    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    allow_headers=["Authorization", "Content-Type", "Idempotency-Key", "X-Expected-User-Id"],
+    allow_origins=_cors_options["allow_origins"],
+    allow_credentials=_cors_options["allow_credentials"],
+    allow_methods=_CORS_METHODS,
+    allow_headers=_CORS_HEADERS,
 )
 
 

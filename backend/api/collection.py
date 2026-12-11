@@ -531,7 +531,19 @@ def get_user_collection(
         # binders and template browser.
         visible_card_filter(db, user_id, "all"),
     )
-    return _annotate_standard_legality(query.all(), _collection_standard_legal_fingerprints(db))
+    items = _annotate_standard_legality(query.all(), _collection_standard_legal_fingerprints(db))
+    if user_id == current_user.id:
+        return items
+    # Sharing another trainer's collection shares its card contents. What the
+    # owner paid for a card, and which products it came from, stay private.
+    # Build redacted responses instead of mutating the ORM rows: a later flush
+    # would otherwise write the redaction back into the owner's data.
+    return [
+        CollectionItemResponse.model_validate(item).model_copy(
+            update={"purchase_price": None, "product_sources": []}
+        )
+        for item in items
+    ]
 
 
 @router.get("/", response_model=List[CollectionItemResponse])
