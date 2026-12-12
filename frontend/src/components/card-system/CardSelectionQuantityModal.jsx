@@ -1,5 +1,6 @@
 import { Minus, Plus } from 'lucide-react'
 import Modal from '../ui/Modal'
+import AuthenticatedCardImage from '../AuthenticatedCardImage'
 import {
   binderPickerItemsWithQuantities,
   binderPickerQuantitiesAreValid,
@@ -26,7 +27,7 @@ export default function CardSelectionQuantityModal({ t, items = [], quantities, 
             const maximum = binderPickerQuantityMaximum(item)
             return (
               <div key={item.id} className="flex items-center gap-3 rounded-xl border border-border bg-bg-elevated/40 p-3">
-                {item.image ? <img src={item.image} alt="" className="h-16 w-12 flex-shrink-0 rounded object-cover" /> : <div className="h-16 w-12 flex-shrink-0 rounded bg-bg-elevated" />}
+                {item.image ? <AuthenticatedCardImage src={item.image} alt="" className="h-16 w-12 flex-shrink-0 rounded object-cover" /> : <div className="h-16 w-12 flex-shrink-0 rounded bg-bg-elevated" />}
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold text-text-primary">{item.name}</p>
                   {item.subtitle && <p className="truncate text-xs text-text-muted">{item.subtitle}</p>}

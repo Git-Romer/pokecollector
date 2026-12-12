@@ -4,6 +4,7 @@ import os
 from sqlalchemy import create_engine, text
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
+from services.database_password import parse_database_url
 from services.tcgdex_languages import (
     SUPPORTED_TCGDEX_LANGUAGES,
     has_lang_suffix,
@@ -19,7 +20,7 @@ DATABASE_URL = os.getenv(
 engine_kwargs = {"pool_pre_ping": True}
 if not DATABASE_URL.startswith("sqlite"):
     engine_kwargs.update({"pool_size": 10, "max_overflow": 20})
-engine = create_engine(DATABASE_URL, **engine_kwargs)
+engine = create_engine(parse_database_url(DATABASE_URL), **engine_kwargs)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 logger = logging.getLogger(__name__)
