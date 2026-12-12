@@ -622,8 +622,8 @@ def get_collection_offline_manifest(
 ):
     """Full owner-scoped snapshot and original artwork URLs for device downloads.
 
-    No ownership or private photo bytes are stored in HTTP caches. Artwork uses
-    the existing public image proxy; missing artwork is explicitly identified.
+    Private originals use the authenticated image proxy and account-scoped device
+    storage, never shared HTTP caches. Missing artwork is explicitly identified.
     This read-only endpoint does not download anything onto the server or device.
     """
     items = get_collection(current_user=current_user, db=db, sort_by="added_at", order="desc", rule_text=None)
@@ -631,10 +631,9 @@ def get_collection_offline_manifest(
     missing = set()
     for item in items:
         card = item.card
-        # The public image proxy deliberately marks custom artwork private/no-store.
-        # Its large endpoint can also fall back to a thumbnail. Neither is a public
-        # original, so show an explicit placeholder instead of reporting it as saved.
-        if card and not card.is_custom and card.images_large:
+        # Include owned private artwork without exposing its upstream URL. The image
+        # endpoint still authorizes each download. A thumbnail alone is not an original.
+        if card and (card.images_large or (card.custom_image_url and not card.images_small)):
             revision = hashlib.sha256(json.dumps(
                 [card.images_large, card.images_small, card.custom_image_url],
                 separators=(',', ':'),

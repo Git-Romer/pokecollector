@@ -227,7 +227,11 @@ token too; a bare private image URL is no longer sufficient. Ordinary public
 catalogue artwork and explicitly public collection binders remain viewable.
 Public custom artwork is checked against the live global sharing, profile and
 binder opt-ins on every request; withdrawing sharing blocks subsequent anonymous
-requests. Private artwork is not stored in browser or shared HTTP caches.
+requests. Private artwork is not stored in shared HTTP caches or the worker's
+public image cache. Users who enable offline collection storage can save it in
+account-scoped device storage. Logout, switching accounts, disabling offline
+storage or Reset removes those copies. Online image requests still recheck
+authorization; offline devices cannot learn about remote revocation until reconnecting.
 
 Already downloaded images cannot be recalled. No scheduler settings, user modes,
 API bindings or database credentials are changed automatically by this update.

@@ -31,6 +31,13 @@ describe('authenticated card artwork', () => {
     expect(fetchImpl).not.toHaveBeenCalled()
   })
 
+  it('uses the static card back for redirects without following or serving a cached private image', async () => {
+    const fetchImpl = vi.fn(async () => ({ ok: false, status: 0, type: 'opaqueredirect' }))
+    const result = await loadCardImage('/api/images/card/example_en/small', { token: 'synthetic-token', fetchImpl })
+    expect(fetchImpl.mock.calls[0][1].redirect).toBe('manual')
+    expect(result.src).toBe('/cardback.jpg')
+  })
+
   it('rejects unauthorized responses instead of retrying anonymously', async () => {
     const fetchImpl = vi.fn(async () => ({ ok: false, status: 401 }))
     await expect(loadCardImage('/api/images/card/custom-example/small', {

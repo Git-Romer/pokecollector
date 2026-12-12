@@ -15,7 +15,7 @@ function fixture(count = 2) {
   const manifest = { version: 1, user_id: 7, items: [{ id: 1 }], missing_artwork_card_ids: [], image_urls: Array.from({ length: count }, (_, i) => `/api/images/card/card-${i}_en/large`) }
   const fetchImpl = vi.fn(async () => image())
   const saveMetadata = vi.fn(async () => true)
-  return { manifest, stored, cache, options: { manifest, userId: 7, origin, cachesImpl, fetchImpl, saveMetadata, isCurrentUser: () => true } }
+  return { manifest, stored, cache, options: { manifest, userId: 7, origin, cachesImpl, fetchImpl, saveMetadata, isCurrentUser: () => true, scope: { userId: 7, name: 'pc-account-artwork-v1-7-test', current: () => true } } }
 }
 
 describe('complete collection downloads', () => {
@@ -45,7 +45,7 @@ describe('complete collection downloads', () => {
   it.each([
     ['HTTP failure', () => new Response('gone', { status: 404 })],
     ['HTML login page', () => new Response('<html>login</html>', { headers: { 'Content-Type': 'text/html' } })],
-    ['private image', () => { const r = image(); r.headers.set('Cache-Control', 'private'); return r }],
+
   ])('does not mark %s as saved artwork', async (_label, response) => {
     const { options, stored } = fixture(1)
     const onProgress = vi.fn()
@@ -53,6 +53,17 @@ describe('complete collection downloads', () => {
     await expect(downloadCollection({ ...options, onProgress })).rejects.toThrow('image_unavailable')
     expect(stored.size).toBe(0)
     expect(onProgress.mock.calls.some(([s]) => s.complete)).toBe(false)
+  })
+
+  it('pins private artwork in account storage using authenticated requests', async () => {
+    const { options, stored } = fixture(1)
+    options.token = 'synthetic-token'
+    options.fetchImpl = vi.fn(async () => { const r = image(); r.headers.set('Cache-Control', 'private, no-store'); r.headers.set('Vary', 'Authorization'); return r })
+    await downloadCollection(options)
+    expect(stored.size).toBe(1)
+    expect(options.fetchImpl.mock.calls[0][1].headers).toEqual({ Authorization: 'Bearer synthetic-token' })
+    expect(options.cachesImpl.open).toHaveBeenCalledWith(options.scope.name)
+    expect([...stored.values()][0].headers.has('Vary')).toBe(false)
   })
 
   it('does not claim success when collection metadata cannot be saved', async () => {
@@ -112,7 +123,7 @@ describe('complete collection downloads', () => {
     const { options, stored } = fixture(2000)
     const progress = []
     const result = await downloadCollection({ ...options, onProgress: state => progress.push(state) })
-    expect(options.cachesImpl.open).toHaveBeenCalledWith(COLLECTION_IMAGE_CACHE)
+    expect(options.cachesImpl.open).toHaveBeenCalledWith(options.scope.name)
     expect(stored.size).toBe(2000)
     expect(result).toMatchObject({ completed: 2000, total: 2000, complete: true })
     expect(progress.at(-1)).toMatchObject({ complete: true })
