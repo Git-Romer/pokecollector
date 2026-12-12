@@ -37,16 +37,15 @@ async def lifespan(app: FastAPI):
     # Startup
     logger.info("Starting Pokemon TCG Collection API...")
     from api.auth import env_user_mode
-    from services.auth_policy import AuthConfigError, validate_startup_auth_config
+    from database import DATABASE_URL, SessionLocal, engine, init_db
+    from services.startup_checks import validate_update_prerequisites
 
     _forced_mode = env_user_mode(warn_invalid=True)
-    # Syntax-only validation: fail closed before any database mutation or upgrade
-    # backup. No provider network access happens here.
-    try:
-        _auth_policy = validate_startup_auth_config(user_mode=_forced_mode)
-    except AuthConfigError as exc:
-        # Messages name configuration variables only, never secret values.
-        raise RuntimeError(f"Invalid authentication configuration: {exc}") from exc
+    current_version = read_app_version()
+    # One cumulative read-only guard, before backup, migration or bootstrap.
+    _auth_policy = validate_update_prerequisites(
+        DATABASE_URL, current_version=current_version, runtime=True, user_mode=_forced_mode
+    )
     if _auth_policy.authentication_required:
         logger.info(
             "AUTH_MODE=%s: authentication is mandatory; password login %s, OIDC %s.",
@@ -62,8 +61,6 @@ async def lifespan(app: FastAPI):
         )
     elif _forced_mode == "multi":
         logger.info("USER_MODE=multi: multi-user mode is forced; the in-app toggle is disabled.")
-    current_version = read_app_version()
-    from database import DATABASE_URL, SessionLocal, engine, init_db
     from services.auth_admin import initialize_admin_accounts
     from services.pre_upgrade_backup import maybe_create_pre_upgrade_backup, record_successful_app_version
     maybe_create_pre_upgrade_backup(engine, DATABASE_URL, current_version)

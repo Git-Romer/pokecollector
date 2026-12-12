@@ -114,24 +114,12 @@ def validate_oidc_only_startup(db: Session, policy: AuthPolicy) -> None:
     if policy.auth_mode != AUTH_MODE_OIDC_ONLY or policy.oidc is None:
         return
 
-    issuer = policy.oidc.issuer_url
-    linked_admins = [
-        admin
-        for admin in db.query(User)
-        .filter(User.role == "admin", User.is_active == True)  # noqa: E712
-        .order_by(User.id.asc())
-        .all()
-        if user_has_identity(db, admin.id, issuer)
-    ]
-    if linked_admins:
-        return
-
-    raise RuntimeError(
-        "AUTH_MODE=oidc-only requires an active administrator linked to the "
-        "configured OIDC issuer before startup can complete. Start with "
-        "AUTH_MODE=mixed, sign in as a local administrator, link that account, "
-        "then switch to oidc-only."
-    )
+    from services.startup_checks import check_oidc_administrator
+    # Preserve the Session's previous autoflush semantics after migrations.
+    # The shared read-only checker itself never flushes or mutates anything.
+    if db.autoflush:
+        db.flush()
+    check_oidc_administrator(db.connection(), policy)
 
 
 def initialize_admin_accounts(db: Session, policy: AuthPolicy) -> None:

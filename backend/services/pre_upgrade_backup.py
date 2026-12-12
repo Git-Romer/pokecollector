@@ -11,6 +11,7 @@ import logging
 import os
 import re
 import subprocess
+from dataclasses import dataclass
 from pathlib import Path
 
 from sqlalchemy import text
@@ -63,6 +64,30 @@ def _settings_table_exists(conn) -> bool:
 def _read_setting(conn, key: str) -> str | None:
     row = conn.execute(text("SELECT value FROM settings WHERE key = :key"), {"key": key}).first()
     return str(row[0]) if row and row[0] is not None else None
+
+
+@dataclass(frozen=True)
+class UpgradeBackupPlan:
+    needed: bool
+    previous_version: str | None
+    message: str
+
+
+def inspect_upgrade_backup(conn, current_version: str) -> UpgradeBackupPlan:
+    """Read-only plan shared by startup prerequisites and the actual backup.
+
+    This is not a completed backup/restore check and does not inspect/prune files.
+    """
+    if not _env_bool('PRE_UPGRADE_BACKUP_ENABLED', True):
+        return UpgradeBackupPlan(False, None, 'Pre-upgrade backups are disabled by PRE_UPGRADE_BACKUP_ENABLED')
+    if not current_version or current_version == '0.0.0':
+        return UpgradeBackupPlan(False, None, 'Skipping pre-upgrade backup because app version is not set')
+    if not _settings_table_exists(conn):
+        return UpgradeBackupPlan(False, None, 'Skipping pre-upgrade backup on fresh database: settings table does not exist yet')
+    previous = _read_setting(conn, LAST_VERSION_SETTING)
+    if previous == current_version:
+        return UpgradeBackupPlan(False, previous, f'Skipping pre-upgrade backup: app version {current_version} already recorded')
+    return UpgradeBackupPlan(True, previous, '')
 
 
 def record_successful_app_version(engine, current_version: str) -> None:
@@ -184,10 +209,8 @@ def maybe_create_pre_upgrade_backup(engine, database_url: str, current_version: 
 
     try:
         with engine.connect() as conn:
-            if not _settings_table_exists(conn):
-                logger.info("Skipping pre-upgrade backup on fresh database: settings table does not exist yet")
-                return None
-            previous_version = _read_setting(conn, LAST_VERSION_SETTING)
+            plan = inspect_upgrade_backup(conn, current_version)
+            previous_version = plan.previous_version
     except Exception as exc:
         message = f"Could not inspect database before upgrade backup: {exc}"
         if required:
@@ -195,8 +218,8 @@ def maybe_create_pre_upgrade_backup(engine, database_url: str, current_version: 
         logger.warning(message, exc_info=True)
         return None
 
-    if previous_version == current_version:
-        logger.info("Skipping pre-upgrade backup: app version %s already recorded", current_version)
+    if not plan.needed:
+        logger.info(plan.message)
         return None
     if previous_version is None:
         logger.info(

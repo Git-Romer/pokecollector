@@ -78,7 +78,7 @@ test('a service-shaped block outside the services section cannot stand in for a 
 })
 
 test('an unrelated compose setting is not reported', () => {
-  const mutated = replaceOnce(compose, '${POSTGRES_PASSWORD:-changeme}', '${POSTGRES_PASSWORD:-different}')
+  const mutated = replaceOnce(compose, 'POSTGRES_DB: pokemon_tcg', 'POSTGRES_DB: port_check_fixture')
 
   assert.deepEqual(checkComposePorts(mutated), [])
 })
