@@ -24,6 +24,7 @@ import TabNav from '../components/TabNav'
 import toast from 'react-hot-toast'
 import clsx from 'clsx'
 import { cardImageUrl, hasCatalogueImage, resolveCardImageUrl } from '../utils/imageUrl'
+import AuthenticatedCardImage from '../components/AuthenticatedCardImage'
 import { cardNumberMatches } from '../utils/cardNumbers'
 import { normalizeSearchText, textIncludes } from '../utils/textSearch'
 import { getEffectiveCardPrice } from '../utils/prices'
@@ -891,7 +892,7 @@ export function CollectionEditModal({ item, onClose }) {
                       />
                       {customImageProxyUrl && (
                         <div className="w-20 h-28 rounded overflow-hidden border border-border">
-                          <img src={customImageProxyUrl} alt="" className="w-full h-full object-cover" />
+                          <AuthenticatedCardImage src={customImageProxyUrl} alt="" className="w-full h-full object-cover" />
                         </div>
                       )}
                       <div className="flex gap-2">

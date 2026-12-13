@@ -5,7 +5,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: pokemon
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
       POSTGRES_DB: pokemon_tcg
     volumes:
       - postgres_data:/var/lib/postgresql
@@ -32,11 +32,12 @@ services:
       retries: 5
 
   backend:
-    image: ghcr.io/git-romer/pokecollector-backend:${POKECOLLECTOR_VERSION:-1.66.3}
+    image: ghcr.io/git-romer/pokecollector-backend:${POKECOLLECTOR_VERSION:-1.66.4}
     container_name: pokemon-backend
     restart: unless-stopped
-    environment:
-      DATABASE_URL: postgresql://pokemon:${POSTGRES_PASSWORD:-changeme}@postgres:5432/pokemon_tcg
+    environment: &backend-environment
+      # The required-value check is declared on postgres.POSTGRES_PASSWORD above.
+      DATABASE_URL: postgresql://pokemon:${POSTGRES_PASSWORD}@postgres:5432/pokemon_tcg
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
       TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
       ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
@@ -71,6 +72,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      update-check:
+        condition: service_completed_successfully
     # Lets OPENAI_BASE_URL reach a model running on the Docker host. Automatic on
     # Docker Desktop, but Linux Docker Engine needs it stated.
     extra_hosts:
@@ -84,8 +87,22 @@ services:
     ports:
       - "${BACKEND_PORT:-8000}:8000"
 
+  update-check:
+    image: ghcr.io/git-romer/pokecollector-backend:${POKECOLLECTOR_VERSION:-1.66.4}
+    restart: "no"
+    command: ["python", "-m", "services.update_preflight"]
+    environment: *backend-environment
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
   frontend:
-    image: ghcr.io/git-romer/pokecollector-frontend:${POKECOLLECTOR_VERSION:-1.66.3}
+    image: ghcr.io/git-romer/pokecollector-frontend:${POKECOLLECTOR_VERSION:-1.66.4}
     container_name: pokemon-frontend
     restart: unless-stopped
     depends_on:

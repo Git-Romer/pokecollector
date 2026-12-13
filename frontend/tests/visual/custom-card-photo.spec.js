@@ -83,7 +83,12 @@ async function installCustomCardPhotoFixture(page, { referenceArtwork = false } 
     }
 
     if (path.startsWith('/api/images/card/')) {
-      await route.fulfill({ status: 200, contentType: 'image/jpeg', body: cardBack })
+      expect(request.headers().authorization).toBe('Bearer photo-review-token')
+      await route.fulfill({
+        status: 200,
+        contentType: 'image/svg+xml',
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="96"><rect width="64" height="96" fill="blue"/></svg>',
+      })
       return
     }
 
@@ -184,10 +189,15 @@ test('a custom card with artwork keeps it primary and offers the private photo a
   await expect.poll(fixture.uploads).toBe(1)
   await expect.poll(fixture.photoReads).toBeGreaterThan(0)
   await expect(dialog.getByRole('button', { name: 'Catalogue' })).toHaveAttribute('aria-pressed', 'true')
-  await expect(dialog.locator('img').first()).not.toHaveAttribute('src', /^blob:/)
+  const artwork = dialog.locator('img').first()
+  await expect(artwork).toHaveAttribute('src', /^blob:/)
+  await expect(artwork).toHaveJSProperty('naturalWidth', 64)
+  await expect.poll(() => artwork.evaluate(async image => (await (await fetch(image.src)).blob()).type)).toBe('image/svg+xml')
 
   await dialog.getByRole('button', { name: 'My card' }).click()
   await expect(dialog.getByRole('button', { name: 'My card' })).toHaveAttribute('aria-pressed', 'true')
-  await expect(dialog.locator('img').first()).toHaveAttribute('src', /^blob:/)
+  await expect(artwork).toHaveAttribute('src', /^blob:/)
+  await expect.poll(() => artwork.evaluate(async image => (await (await fetch(image.src)).blob()).type)).toBe('image/jpeg')
+  await expect.poll(() => artwork.evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true)
   await expect(dialog.getByTitle('Your own photo of this card')).toBeVisible()
 })

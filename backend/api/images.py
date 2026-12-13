@@ -3,12 +3,15 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 import hashlib
 import httpx
 from pathlib import Path
-from typing import Callable
+from typing import Annotated, Callable
 from urllib.parse import urljoin
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from database import get_db
-from models import Card, ImageCache, ProductPurchase, Set, Setting
+from api.auth import get_current_user, oauth2_scheme
+from models import Binder, BinderCard, Card, ImageCache, ProductPurchase, Set, Setting, User
+from services.public_profile_feature import public_profiles_enabled
 from services.card_visibility import get_configured_sync_languages, get_pinned_set_language_pairs
 from services.image_url_security import validate_public_https_image_url
 from services.product_images import (
@@ -70,14 +73,31 @@ def _set_fallback_response():
 
 def _is_globally_visible_card_image(db: Session, card: Card) -> bool:
     if getattr(card, "is_custom", False):
-        # Manual card IDs use unguessable UUIDs. Access control is enforced on
-        # card discovery and API data, while image elements can keep using this
-        # same-origin URL without exposing the bearer token in query strings.
-        return True
+        return False
     card_lang = card.lang or "en"
     if card_lang in set(get_configured_sync_languages(db)):
         return True
     return (card.set_id, card_lang) in get_pinned_set_language_pairs(db)
+
+
+def _is_explicitly_public_custom_image(db: Session, card: Card) -> bool:
+    # Match the existing public collection-binder opt-ins, not UUID secrecy.
+    # Recheck on every request so withdrawing a profile/binder takes effect
+    # before cached bytes or a conditional 304 can be served.
+    if not public_profiles_enabled(db):
+        return False
+    return db.query(BinderCard.id).join(
+        Binder, Binder.id == BinderCard.binder_id,
+    ).join(User, User.id == Binder.user_id).filter(
+        BinderCard.card_id == card.id,
+        Binder.is_public.is_(True),
+        Binder.binder_type == 'collection',
+        User.is_active.is_(True),
+        User.is_profile_public.is_(True),
+        User.public_handle.isnot(None),
+        User.public_handle != '',
+        or_(Binder.user_id == card.custom_owner_id, bool(card.is_shared_template)),
+    ).first() is not None
 
 
 def _is_globally_visible_set_image(db: Session, card_set: Set) -> bool:
@@ -280,6 +300,7 @@ def get_card_image(
     size: str,
     request: Request = None,
     db: Session = Depends(get_db),
+    token: Annotated[str | None, Depends(oauth2_scheme)] = None,
 ):
     if size not in ("small", "large"):
         raise HTTPException(status_code=400, detail="size must be small or large")
@@ -287,7 +308,14 @@ def get_card_image(
     card = db.query(Card).filter(Card.id == card_id).first()
     if not card:
         raise HTTPException(status_code=404, detail="Card not found")
-    if not _is_globally_visible_card_image(db, card):
+    if card.is_custom:
+        # Authorize before cache reads, upstream fetches, fallbacks and 304s.
+        # Image clients use the same bearer token as the rest of the API.
+        if not _is_explicitly_public_custom_image(db, card):
+            user = get_current_user(token=token or '', db=db)
+            if card.custom_owner_id != user.id and not card.is_shared_template:
+                raise HTTPException(status_code=404, detail="Card not found")
+    elif not _is_globally_visible_card_image(db, card):
         raise HTTPException(status_code=404, detail="Card not found")
 
     requested_url = card.images_small if size == "small" else card.images_large

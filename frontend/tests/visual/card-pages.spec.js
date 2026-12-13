@@ -517,6 +517,13 @@ test('binder card dialog switches between catalogue and private photos', async (
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
   const photo = await (await page.request.get('/cardback.jpg')).body()
+  await page.route('**/api/images/card/**', route => {
+    expect(route.request().headers().authorization).toBe('Bearer visual-test-token')
+    return route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="96"><rect width="64" height="96" fill="blue"/></svg>',
+    })
+  })
   const referenceCard = card(1, {
     images_small: 'https://example.test/card-low.webp',
     images_large: 'https://example.test/card-high.webp',
@@ -540,12 +547,18 @@ test('binder card dialog switches between catalogue and private photos', async (
   await expect(source).toBeVisible()
   await expect(source.getByRole('button', { name: 'Catalogue', exact: true })).toHaveAttribute('aria-pressed', 'true')
   const artwork = dialog.getByRole('img', { name: 'Visual card 1', exact: true })
-  await expect(artwork).toHaveAttribute('src', /\/api\/images\/card\//)
+  await expect(artwork).toHaveAttribute('src', /^blob:/)
+  await expect(artwork).toHaveJSProperty('naturalWidth', 64)
+  await expect.poll(() => artwork.evaluate(async image => (await (await fetch(image.src)).blob()).type)).toBe('image/svg+xml')
   await source.getByRole('button', { name: 'My card', exact: true }).click()
   await expect(source.getByRole('button', { name: 'My card', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await expect(artwork).toHaveAttribute('src', /^blob:/)
+  await expect.poll(() => artwork.evaluate(async image => (await (await fetch(image.src)).blob()).type)).toBe('image/jpeg')
+  await expect.poll(() => artwork.evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true)
   await source.getByRole('button', { name: 'Catalogue', exact: true }).click()
-  await expect(artwork).toHaveAttribute('src', /\/api\/images\/card\//)
+  await expect(artwork).toHaveAttribute('src', /^blob:/)
+  await expect(artwork).toHaveJSProperty('naturalWidth', 64)
+  await expect.poll(() => artwork.evaluate(async image => (await (await fetch(image.src)).blob()).type)).toBe('image/svg+xml')
   await page.keyboard.press('Escape')
   await expect(dialog).toHaveCount(0)
   await expect(page.getByTestId('card-list-gallery')).toBeVisible()

@@ -109,6 +109,7 @@ export default function OfflineCenter() {
     setResetting(true)
     try {
       const session = localStorage.getItem('token')
+      const page = window.location.href
       if (!await confirmDialog({
         title: t('pwa.resetConfirmTitle'),
         message: t('pwa.resetConfirmMessage'),
@@ -116,7 +117,7 @@ export default function OfflineCenter() {
         destructive: true,
       })) return
       // A dialog from an old page or sign-in must not reset the current session.
-      if (!mounted.current || session !== localStorage.getItem('token')) return
+      if (!mounted.current || session !== localStorage.getItem('token') || page !== window.location.href) return
       await automaticCollection?.stop()
       await purgeAll()
       await resetServiceWorker()

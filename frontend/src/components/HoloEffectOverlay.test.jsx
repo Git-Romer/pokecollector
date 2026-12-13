@@ -67,7 +67,10 @@ describe('Holo renderer integration', () => {
     expect(markup).toContain('pc-holo-card__glare')
     expect(markup).toContain('data-holo-profile="vstar"')
     expect(markup).not.toContain('background-image:url(blob:foil-map)')
-    expect(markup).toContain('src="/api/images/card/sv1-1_en/large"')
+    // Server rendering cannot run the authenticated client-side image fetch.
+    expect(markup).toContain('unified-card-skeleton')
+    expect(markup).not.toContain('<img')
+    expect(queryState.useQuery.mock.calls[0][0].queryKey.at(-1)).toBe(largeProxy)
   })
 
   it.each([
