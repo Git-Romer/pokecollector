@@ -1570,6 +1570,12 @@
     "Other": "Autre",
     "composition": "Composition du paquet",
     "emptyDeck": "Ajoutez des cartes de votre collection ou du catalogue complet pour démarrer ce jeu.",
-    "increaseQuantity": "Augmenter la quantité de {name}"
+    "increaseQuantity": "Augmenter la quantité de {name}",
+    "decreaseQuantity": "Diminuer la quantité {name}",
+    "removeCard": "Supprimer {name}",
+    "previousCard": "Carte précédente",
+    "nextCard": "Carte suivante",
+    "convertToReal": "Créer un vrai paquet",
+    "convertToRealHelp": "Réservez chaque exemplaire requis et transformez ce plan en un véritable paquet."
   }
 }
