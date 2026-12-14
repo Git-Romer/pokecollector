@@ -50,7 +50,7 @@ class CsvUnguardCellTests(unittest.TestCase):
 
     def test_only_one_leading_apostrophe_is_removed(self):
         self.assertEqual(csv_unguard_cell("'-1st"), "-1st")
-        self.assertEqual(csv_unguard_cell("''-1st"), "''-1st")
+        self.assertEqual(csv_unguard_cell("''-1st"), "'-1st")
 
     def test_plain_text_is_unchanged(self):
         self.assertEqual(csv_unguard_cell("Pikachu"), "Pikachu")
@@ -203,7 +203,7 @@ class BinderCsvInjectionTests(unittest.TestCase):
             collection_item=SimpleNamespace(
                 variant="+Holo",
                 condition="@NM",
-                printing_detail_tags=[SimpleNamespace(name="=Tag")],
+                printing_detail_tags=[SimpleNamespace(value="=Tag")],
             ),
             collection_item_id=7,
         )

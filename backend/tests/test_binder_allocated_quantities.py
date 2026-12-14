@@ -842,8 +842,17 @@ class BinderAllocatedQuantityTests(unittest.TestCase):
         self.assertIn("set_code,number,required_quantity,lang", detail)
 
     def test_collection_csv_roundtrip_restores_a_guarded_printing_detail(self):
+        self._assert_guarded_printing_detail_roundtrip("-1st Edition")
+
+    def test_collection_csv_roundtrip_preserves_a_literal_apostrophe(self):
+        self._assert_guarded_printing_detail_roundtrip("'-1st Edition")
+
+    def test_collection_csv_roundtrip_preserves_multiple_literal_apostrophes(self):
+        self._assert_guarded_printing_detail_roundtrip("''-1st Edition")
+
+    def _assert_guarded_printing_detail_roundtrip(self, detail):
         guarded_tag = get_or_create_printing_detail_tags(
-            self.db, self.user.id, ["-1st Edition"]
+            self.db, self.user.id, [detail]
         )[0]
         guarded_item = CollectionItem(
             card_id=self.card.id,
@@ -873,7 +882,7 @@ class BinderAllocatedQuantityTests(unittest.TestCase):
             return b"".join(chunks)
 
         exported = asyncio.run(read_body())
-        self.assertIn(b"'-1st Edition", exported)
+        self.assertIn(("'" + detail).encode(), exported)
         self.db.query(BinderCard).filter(BinderCard.binder_id == self.first.id).delete()
         self.db.commit()
         result = asyncio.run(import_binder_csv(
