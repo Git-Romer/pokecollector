@@ -12,6 +12,22 @@ function replaceOnce(source, search, replacement) {
   return source.replace(search, replacement)
 }
 
+test('all bundled services, including the startup check, share the app network', () => {
+  // Check each actual service block, not a similarly named documentation block.
+  const services = compose.match(/^services:\n([\s\S]*?)(?=^\S|$(?![\s\S]))/m)?.[1]
+  assert.ok(services)
+  for (const name of ['postgres', 'backend', 'frontend', 'update-check']) {
+    const block = services.match(new RegExp(`^  ${name}:\\n([\\s\\S]*?)(?=^  [a-zA-Z]|$(?![\\s\\S]))`, 'm'))?.[1]
+    assert.ok(block, `Missing service ${name}`)
+    assert.match(block, /^    networks:\n(?:      - app|      app:)/m, `${name} must reach the app network`)
+  }
+})
+
+test('changing the frontend address also changes the default trusted proxy', () => {
+  assert.ok(compose.includes('FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-${POKECOLLECTOR_FRONTEND_IP:-172.16.238.250}}'))
+  assert.ok(compose.includes('ipv4_address: ${POKECOLLECTOR_FRONTEND_IP:-172.16.238.250}'))
+})
+
 test('the current compose host-port mappings are correct', () => {
   assert.deepEqual(checkComposePorts(compose), [])
 })
