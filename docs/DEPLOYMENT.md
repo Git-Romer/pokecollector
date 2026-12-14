@@ -51,18 +51,21 @@ address outside the range used for the other containers:
 | `FORWARDED_ALLOW_IPS` | Uvicorn's trusted proxy addresses | `POKECOLLECTOR_FRONTEND_IP` |
 
 On an existing installation, `docker compose up -d` creates the `app` network
-and recreates the containers on it; the previous default network is left
-unused and can be removed later with `docker network prune`. A changed
-`default` network is not used because older Docker Compose releases do not
-recreate an existing network whose subnet changed.
+and recreates the containers on it. Keep the existing database volume and bind
+mounts. The previous default network may remain unused; leaving it in place is
+safe. Do not run a global network prune as part of this upgrade. Custom override
+files that attach services to external proxy networks must retain the `app`
+network too, including on the startup-check service.
 
-The subnet lies outside Docker's default automatic address pools
-(172.17.0.0–172.31.255.255 and 192.168.0.0/16), so another Compose project is
-not given it automatically. If it is already in use on the host,
-`docker compose up` fails with
-`Pool overlaps with other one on this address space` before any container
-starts. Then set `POKECOLLECTOR_NETWORK_SUBNET` to another private /24,
-`POKECOLLECTOR_NETWORK_IP_RANGE` to its lower half, and
+The default subnet avoids Docker's usual automatic pools, but can still overlap
+another installation, a custom Docker pool, or a LAN/VPN route. Check both Docker
+networks and host routes before upgrading. Each stack on one Docker host needs a
+distinct subnet. Docker rejects overlapping Docker pools with
+`Pool overlaps with other one on this address space`; an overlapping LAN/VPN
+route can instead make existing network destinations unreachable. Network
+creation is not a transactional rollback guarantee for the whole update.
+Choose another unused private /24 for `POKECOLLECTOR_NETWORK_SUBNET`, set
+`POKECOLLECTOR_NETWORK_IP_RANGE` to its lower half, and set
 `POKECOLLECTOR_FRONTEND_IP` to an address in its upper half;
 `FORWARDED_ALLOW_IPS` follows the frontend address automatically. If
 `FORWARDED_ALLOW_IPS` is set explicitly and no longer contains the frontend
@@ -74,6 +77,21 @@ the bundled nginx, set `FORWARDED_ALLOW_IPS` to the frontend address plus its
 address, for example `FORWARDED_ALLOW_IPS=172.16.238.250,192.0.2.10`. The backend walks the
 forwarded list from the right, skipping trusted hops, and uses the first
 untrusted address. Add every proxy in the chain, not only the outermost one.
+Each trusted proxy must append the real connecting address or sanitize the
+forwarded list; trust the actual peer addresses seen at the backend, which may
+differ from public DNS addresses after Docker NAT or a tunnel. An `X-Real-IP`
+header alone does not provide this chain. These settings do not automatically
+configure or authenticate an external reverse proxy.
+
+Clients sharing a public NAT address or a VPN exit still share address-based
+limits. Password login allows five attempts per address and normalized username,
+and twenty attempts across usernames per address in sixty seconds, including
+successful logins. The general API limit remains sixty requests per address and
+exact URL path per minute. This is not a per-device or per-account quota. Limits
+are local to each backend process; multiple workers or replicas need a shared
+ingress policy. Changing proxy trust does not remove authentication requirements.
+IPv6 client literals are supported, but this Compose network is IPv4; enabling
+end-to-end IPv6 networking requires separate deployment configuration.
 
 Never set `FORWARDED_ALLOW_IPS=*` while the backend port is reachable from
 outside the Compose network: a direct client could then choose its own

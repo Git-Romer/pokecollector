@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import hashlib
 import ipaddress
-import itertools
+
 import math
 import threading
 import time
@@ -35,11 +35,11 @@ LOGIN_ATTEMPTS_PER_USERNAME = 5
 LOGIN_ATTEMPTS_PER_CLIENT = 20
 
 # The key store is bounded so a distributed spray cannot grow it without limit.
-# Once it is full, expired entries are reclaimed in small batches; a request
+# Once it is full, expired entries are reclaimed with a bounded scan; a request
 # that would add a new key while the store is still full is refused rather than
 # evicting a live window (eviction would let a spray reset its own budgets).
 MAX_TRACKED_LOGIN_KEYS = 8192
-PRUNE_BATCH = 64
+
 
 # A username key is a digest, so these only bound the text normalised per
 # request; the login form body itself is already capped at 8 KiB.
@@ -126,13 +126,12 @@ class LoginRateLimiter:
         identity_key = ("identity", client, _username_digest(username))
 
         with self._lock:
-            self._reclaim_expired(now)
-
-            for key in (client_key, identity_key):
-                if key not in self._windows and len(self._windows) >= self._max_keys:
-                    # Nothing expired to reclaim: fail closed instead of
-                    # evicting a live window.
-                    return LoginRateDecision(False, max(1, math.ceil(self._window)))
+            needed = sum(key not in self._windows for key in (client_key, identity_key))
+            self._reclaim_expired(now, needed)
+            if len(self._windows) + needed > self._max_keys:
+                # Reserve both keys together; never overrun capacity or evict
+                # a live window to admit a new client.
+                return LoginRateDecision(False, max(1, math.ceil(self._window)))
 
             client_stamps = self._recent(client_key, now)
             identity_stamps = self._recent(identity_key, now)
@@ -167,14 +166,18 @@ class LoginRateLimiter:
         # frees up. Keep at least one second so Retry-After is actionable.
         return max(1, math.ceil(self._window - (now - stamps[0])))
 
-    def _reclaim_expired(self, now: float) -> None:
-        if len(self._windows) < self._max_keys:
+    def _reclaim_expired(self, now: float, needed: int) -> None:
+        if len(self._windows) + needed <= self._max_keys:
             return
         cutoff = now - self._window
-        for key in list(itertools.islice(self._windows, PRUNE_BATCH)):
+        # Inspect at most the bounded store, not repeatedly the same live
+        # prefix. Stop as soon as both new keys have room.
+        for key in list(self._windows):
             stamps = self._windows.get(key)
             if not stamps or stamps[-1] <= cutoff:
                 self._windows.pop(key, None)
+                if len(self._windows) + needed <= self._max_keys:
+                    return
 
 
 password_login_limiter = LoginRateLimiter()

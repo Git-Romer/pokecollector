@@ -40,6 +40,10 @@ class PasswordLoginRateLimitRouteTests(unittest.TestCase):
     def setUp(self):
         password_login_limiter.reset()
         self.addCleanup(password_login_limiter.reset)
+        # The restored global middleware also counts these real login calls.
+        # Isolate its real storage, rather than disabling enforcement.
+        main.app.state.limiter._storage.reset()
+        self.addCleanup(main.app.state.limiter._storage.reset)
 
         auth_mode = patch.dict("os.environ", {"AUTH_MODE": "local"})
         auth_mode.start()
