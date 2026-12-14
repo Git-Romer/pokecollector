@@ -2,6 +2,22 @@
 
 FastAPI app entry point: `backend/main.py`.
 
+## API request limits
+
+The default limit is 60 requests per minute for each client address and exact
+URL path, including routes registered through `include_router()`. Requests over
+that budget return HTTP `429` (Too Many Requests). Query parameters do not create
+separate budgets. Different card-image paths have independent budgets, so a page
+with more than 60 different thumbnails does not exhaust one shared image budget.
+
+With the bundled Compose proxy configuration, the backend sees Nginx's address,
+so browsers share each path's budget. For example, an active scan list polls every
+three seconds: three devices can use the entire 60-request budget in a minute,
+even before initial fetches or retries. If requests receive `429`, reduce repeated
+requests and wait for the budget to renew. This fix restores enforcement; it does
+not change polling intervals, authentication or proxy trust. Do not broadly trust
+forwarded client-address headers while the backend is directly reachable.
+
 ## API Routes
 
 ### Auth
