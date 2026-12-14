@@ -38,7 +38,7 @@ for (const width of [1100, 390]) test(`set bulk add reviews exact quantities and
   await expect(dialog).toBeVisible()
   const thumbnail = dialog.getByRole('img', { name: 'Window card 0001', exact: true })
   await expect(thumbnail).toBeVisible()
-  await expect(thumbnail).toHaveAttribute('src', '/api/images/card/window-1_en/small')
+  await expect(thumbnail).toHaveAttribute('src', /^blob:/)
   await expect.poll(() => thumbnail.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true)
   const group = dialog.getByRole('group')
   expect(await group.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)

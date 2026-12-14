@@ -118,23 +118,24 @@ input:-webkit-autofill:focus {
     min-height: 100dvh;
   }
 
-  /* Global text overflow prevention */
+  /* Global text overflow prevention. Only `overflow-wrap`, never
+     `word-break: break-word`: that is an alias for `overflow-wrap: anywhere`,
+     which drops a text run's minimum width to a single character, so narrow
+     columns split words character by character instead of moving a word
+     that does not fit onto its own line. */
   *, *::before, *::after {
     box-sizing: border-box;
     min-width: 0;
-    word-break: break-word;
     overflow-wrap: break-word;
   }
 
   h1, h2, h3, h4, h5, h6 {
     overflow-wrap: break-word;
-    word-break: break-word;
     hyphens: auto;
   }
 
   p, span, li, td, th, label, a {
     overflow-wrap: break-word;
-    word-break: break-word;
   }
 
   img {

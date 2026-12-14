@@ -37,13 +37,14 @@ async function mockApi(context, state) {
     if (state.offline) return route.abort('connectionfailed')
     const path = new URL(route.request().url()).pathname
     if (path === '/api/images/card/big-0_en/small') {
-      return route.fulfill({ status: 200, body: PNG, headers: { 'Content-Type': 'image/png' } })
+      expect(route.request().headers().authorization).toBe('Bearer test-token')
+      return route.fulfill({ status: 200, body: PNG, headers: { 'Content-Type': 'image/png', 'Cache-Control': state.privateArtwork ? 'private, no-store' : 'public, max-age=0', Vary: 'Authorization' } })
     }
     if (path.startsWith('/api/images/')) return route.fulfill({ status: 404, json: {} })
     if (path === '/api/health') return route.fulfill({ json: HEALTH_OK })
     if (path === '/api/auth/mode') return route.fulfill({ json: { multi_user: true, locked: false } })
     if (path === '/api/auth/me') return route.fulfill({ json: ada })
-    if (path === '/api/collection/') return route.fulfill({ json: collection })
+    if (path === '/api/collection/') return route.fulfill({ json: collection.map(item => ({ ...item, card: { ...item.card, is_custom: state.privateArtwork } })) })
     if (path === '/api/settings/') return route.fulfill({ json: { language: 'en', currency: 'EUR', offline_collection_enabled: 'true' } })
     if (path === '/api/collection/offline-manifest') return route.fulfill({ json: { version: 1, user_id: 1, items: collection, image_urls: [], missing_artwork_card_ids: [] } })
     if (path === '/api/settings/exchange-rate') return route.fulfill({ json: { rate: 1 } })
@@ -55,31 +56,52 @@ async function mockApi(context, state) {
   })
 }
 
-test('offline, the card detail shows the cached small image instead of a broken one', async ({ page, context }) => {
-  const state = { offline: false }
+for (const privateArtwork of [false, true]) {
+test(`offline, ${privateArtwork ? 'private uploaded' : 'catalogue'} artwork survives reload and supplies the large viewer`, async ({ page, context }) => {
+  const state = { offline: false, privateArtwork }
   await mockApi(context, state)
   await page.addInitScript(account => {
-    localStorage.setItem('token', 'test-token')
-    localStorage.setItem('user', JSON.stringify(account))
+    if (!sessionStorage.getItem('artwork-fixture-seeded')) {
+      localStorage.setItem('token', 'test-token')
+      localStorage.setItem('user', JSON.stringify(account))
+      sessionStorage.setItem('artwork-fixture-seeded', 'true')
+    }
   }, ada)
   await page.goto('/collection')
   await expect.poll(() => page.evaluate(async () => Boolean(await navigator.serviceWorker.getRegistration())), { timeout: 15000 }).toBe(true)
   await page.evaluate(() => navigator.serviceWorker.ready)
   await page.reload()
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller))
-  const grid = page.locator('img[src*="/api/images/card/big-0_en/small"]').first()
+  const grid = page.locator('.unified-card-image img').first()
   await expect(grid).toBeVisible()
   await expect.poll(() => grid.evaluate(img => img.naturalWidth)).toBeGreaterThan(0)
-  // The worker stores the small copy asynchronously.
+  // Authenticated pictures belong to this account, never the worker's public cache.
   await expect.poll(() => page.evaluate(async () => {
-    const hit = await (await caches.open('pc-images-v1')).match('/api/images/card/big-0_en/small')
+    const name = (await caches.keys()).find(name => name.startsWith('pc-account-artwork-v1-1-'))
+    const hit = name && await (await caches.open(name)).match('/api/images/card/big-0_en/small')
     return Boolean(hit)
   })).toBe(true)
 
   state.offline = true
+  await page.reload()
+  await expect(grid).toBeVisible()
+  await expect.poll(() => grid.evaluate(img => img.complete && img.naturalWidth)).toBeGreaterThan(0)
   await page.getByRole('button', { name: 'Largeimage Probe' }).click()
 
-  const detail = page.locator('img[src*="/api/images/card/big-0_en/large"]').first()
+  const detail = page.getByRole('dialog').getByRole('img', { name: 'Largeimage Probe', exact: true }).first()
   await expect(detail).toBeVisible()
   await expect.poll(() => detail.evaluate(img => img.complete && img.naturalWidth)).toBeGreaterThan(0)
+  if (privateArtwork) {
+    await page.keyboard.press('Escape')
+    await Promise.all([
+      page.waitForEvent('load'),
+      page.getByRole('button', { name: 'Logout', exact: true }).click(),
+    ])
+    await expect(page).toHaveURL(/\/login$/)
+    expect(await page.evaluate(async () => ({
+      artwork: (await caches.keys()).filter(name => name.startsWith('pc-account-artwork-')),
+      token: localStorage.getItem('token'), user: localStorage.getItem('user'),
+    }))).toEqual({ artwork: [], token: null, user: null })
+  }
 })
+}

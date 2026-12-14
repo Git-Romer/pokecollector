@@ -6,6 +6,7 @@
  */
 import { AlertTriangle } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { useCardImageSource } from './useCardImageSource'
 import { useSettings } from '../contexts/SettingsContext'
 import { ARTWORK_RETRY_EVENT, artworkRetryAttempt, markArtworkMissing, markArtworkLoaded } from '../utils/artworkRetry'
 
@@ -118,6 +119,13 @@ export default function CardImage({
     ? CARD_BACK
     : `${src}${attempt > 0 ? `${String(src).includes('?') ? '&' : '?'}retry=${attempt}` : ''}`
 
+  const artwork = useCardImageSource(displaySrc, shouldLoad)
+
+  useEffect(() => {
+    if (!artwork.failed) return
+    setStatus({ source: src, failed: true, loaded: true, attempt })
+  }, [artwork.failed, src, attempt])
+
   useEffect(() => {
     if (shouldLoad) return undefined
     if (loading !== 'lazy' || typeof IntersectionObserver === 'undefined') {
@@ -173,7 +181,7 @@ export default function CardImage({
         attempt: nextAttempt,
       }
     })
-  }, [displaySrc, shouldLoad, src])
+  }, [displaySrc, artwork.src, shouldLoad, src])
 
   const handleError = () => {
     setStatus(previous => ({
@@ -203,11 +211,11 @@ export default function CardImage({
   return (
     <div ref={containerRef} className="unified-card-image relative w-full h-full bg-bg-elevated">
       {!loaded && <div className="unified-card-skeleton absolute inset-0" aria-hidden />}
-      {shouldLoad && !failed && (
+      {shouldLoad && !failed && artwork.src && (
         <img
           ref={imageRef}
           key={`${src || CARD_BACK}-${attempt}`}
-          src={displaySrc}
+          src={artwork.src}
           alt={alt}
           className={className || 'w-full h-full object-cover'}
           style={{ ...(src ? {} : { opacity: 0.8 }), ...style }}

@@ -4,7 +4,7 @@ import { OUTBOX_DB_NAME } from '../../src/offline/constants.js'
 
 const account = { id: 1, username: 'offline-owner', role: 'user', avatar_id: null, must_change_password: false }
 const artwork = fileURLToPath(new URL('../../public/cardback.jpg', import.meta.url))
-const cacheName = 'pc-collection-originals-v1'
+const cacheName = 'pc-account-artwork-v1-'
 
 async function prepare(page, context, { count = 0, missing = [], onImage, beforeManifest, flags, enabled = true, connection = { offline: false }, onSettingsWrite, beforeSettingsWrite, onSettingsResponse } = {}) {
   page.on('pageerror', error => console.log('PAGE_ERROR', error.message))
@@ -61,7 +61,10 @@ async function prepare(page, context, { count = 0, missing = [], onImage, before
   return panel
 }
 async function imageCount(page) {
-  return page.evaluate(async name => await caches.has(name) ? (await (await caches.open(name)).keys()).length : 0, cacheName)
+  return page.evaluate(async prefix => {
+    const names = (await caches.keys()).filter(name => name.startsWith(prefix))
+    return (await Promise.all(names.map(async name => (await (await caches.open(name)).keys()).length))).reduce((sum, count) => sum + count, 0)
+  }, cacheName)
 }
 const saved = panel => expect(panel.getByText('Saved for offline use', { exact: true })).toBeVisible({ timeout: 150000 })
 const change = panel => panel.getByRole('switch', { name: 'Automatic offline downloads' })
@@ -95,6 +98,26 @@ test('explicitly enabled users save metadata without pressing a download button'
     const db = await new Promise((resolve, reject) => { const r = indexedDB.open('pokecollector-readcache'); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error) })
     try { return await new Promise(resolve => { const r = db.transaction('qc').objectStore('qc').get(`${location.origin}|1`); r.onsuccess = () => resolve(r.result?.state.queries.some(q => JSON.stringify(q.queryKey) === '["collection",{}]')) }) }
     finally { db.close() }
+  })).toBe(true)
+})
+
+test('downloads private artwork with authorization into account-only storage', async ({ page, context }) => {
+  const panel = await prepare(page, context, { count: 2, onImage: async route => {
+    expect(route.request().headers().authorization).toBe('Bearer offline-test-token')
+    await route.fulfill({ path: artwork, contentType: 'image/jpeg', headers: { 'Cache-Control': 'private, no-store', Vary: 'Authorization' } })
+    return true
+  } })
+  await saved(panel)
+  expect(await imageCount(page)).toBe(2)
+  expect(await page.evaluate(async () => {
+    const names = await caches.keys()
+    const privateName = names.find(name => name.startsWith('pc-account-artwork-v1-1-'))
+    const cache = await caches.open(privateName)
+    const keys = await cache.keys()
+    const responses = await Promise.all(keys.map(key => cache.match(key)))
+    return keys.every(key => !key.headers.has('Authorization'))
+      && responses.every(response => response.headers.get('X-PC-Pinned') === '1' && !response.headers.has('Vary'))
+      && !names.includes('pc-collection-originals-v1') && !names.includes('pc-images-v1')
   })).toBe(true)
 })
 
@@ -457,8 +480,8 @@ test('reports missing artwork and low quota without claiming full completion', a
   expect(await imageCount(page)).toBe(0)
 })
 
-test('reports cards without public artwork separately from saved download status', async ({ page, context }) => {
-  const panel = await prepare(page, context, { missing: ['private-art_en'] })
+test('reports cards without original artwork separately from saved download status', async ({ page, context }) => {
+  const panel = await prepare(page, context, { missing: ['missing-art_en'] })
   await saved(panel)
-  await expect(panel.getByText(/Offline artwork is unavailable or private for 1 cards/)).toBeVisible()
+  await expect(panel.getByText(/Original artwork is unavailable for 1 cards/)).toBeVisible()
 })

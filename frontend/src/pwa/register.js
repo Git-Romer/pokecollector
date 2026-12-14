@@ -1,6 +1,7 @@
 // Service-worker registration, update flow and kill switch, page side
 // (docs/PWA_OFFLINE_DESIGN.md §6.3.4).
 import { FOREGROUND_UPDATE_CHECK_MS } from '../offline/constants'
+import { configureArtwork } from '../offline/accountArtwork'
 
 const CHECKED_AT_KEY = 'pc.swCheckedAt'
 // A new document must be able to apply its next update. Session storage outlives it.
@@ -58,6 +59,7 @@ export function isOfflineResetting() {
 
 // Unregisters every service worker and deletes the pc-* caches. Never touches IndexedDB.
 export async function resetServiceWorker() {
+  await configureArtwork(false).catch(() => {})
   try {
     const registrations = await navigator.serviceWorker.getRegistrations()
     await Promise.all(registrations.map(registration => registration.unregister()))

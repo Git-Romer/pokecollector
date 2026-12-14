@@ -143,7 +143,8 @@ def _merge_or_create_collection_item(
     purchase_price,
     printing_details=None,
 ) -> CollectionItem:
-    tags = get_or_create_printing_detail_tags(db, current_user.id, printing_details)
+    tags = get_or_create_printing_detail_tags(db, current_user.id, printing_details,
+        card_id=card.id, lang=lang, variant=variant)
     requested_keys = printing_detail_keys(tags)
     candidates = db.query(CollectionItem).filter(
         CollectionItem.card_id == card.id,
@@ -383,7 +384,7 @@ def _merge_locked_collection_item(
         added_at=datetime.datetime.utcnow(),
     )
     item.printing_detail_tags = get_or_create_printing_detail_tags(
-        db, current_user.id, printing_details
+        db, current_user.id, printing_details, card_id=card.id, lang=lang, variant=variant
     )
     item.card = card
     db.add(item)
@@ -1250,7 +1251,8 @@ def update_trade(
             trade_item.condition = new_condition
             trade_item.variant = new_variant
             trade_item.printing_detail_tags = get_or_create_printing_detail_tags(
-                db, current_user.id, new_printing_details
+                db, current_user.id, new_printing_details,
+                card_id=trade_item.card_id, lang=new_lang, variant=new_variant,
             )
             trade_item.lang = new_lang
             trade_item.notes = requested.notes
