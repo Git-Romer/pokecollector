@@ -20,9 +20,9 @@ Be kind. Be clear. Assume good intent. Keep feedback constructive.
 - 👤 **Creator:** [Gilles Romer](https://romerg.de/)
 - ✉️ **Contact:** [info@romerg.de](mailto:info@romerg.de)
 
-![Version](https://img.shields.io/badge/version-v1.66.6-e3000b?style=flat-square) ![Dark Theme](https://img.shields.io/badge/theme-dark-1a1a2e?style=flat-square) ![TCGdex](https://img.shields.io/badge/card%20data-TCGdex-e3000b?style=flat-square) ![Docker](https://img.shields.io/badge/deploy-Docker-2496ed?style=flat-square) ![FastAPI](https://img.shields.io/badge/backend-FastAPI-009688?style=flat-square) ![React](https://img.shields.io/badge/frontend-React%2018-61dafb?style=flat-square) [![Support animal rescue](https://img.shields.io/badge/support-animal%20rescue-e3000b?style=flat-square)](https://pokecollector.romerg.de/#support)
+![Version](https://img.shields.io/badge/version-v1.66.7-e3000b?style=flat-square) ![Dark Theme](https://img.shields.io/badge/theme-dark-1a1a2e?style=flat-square) ![TCGdex](https://img.shields.io/badge/card%20data-TCGdex-e3000b?style=flat-square) ![Docker](https://img.shields.io/badge/deploy-Docker-2496ed?style=flat-square) ![FastAPI](https://img.shields.io/badge/backend-FastAPI-009688?style=flat-square) ![React](https://img.shields.io/badge/frontend-React%2018-61dafb?style=flat-square) [![Support animal rescue](https://img.shields.io/badge/support-animal%20rescue-e3000b?style=flat-square)](https://pokecollector.romerg.de/#support)
 
-**Current version:** `v1.66.6` · Releases are tracked on the [GitHub Releases page](https://github.com/Git-Romer/pokecollector/releases).
+**Current version:** `v1.66.7` · Releases are tracked on the [GitHub Releases page](https://github.com/Git-Romer/pokecollector/releases).
 
 ![WebApp Preview](preview-homescreen.png)
 
@@ -394,13 +394,16 @@ backend deployments can also set advanced process-level variables such as
 adding those names only to the project `.env` file does not configure the
 standard Compose service.
 
-`ADMIN_BOOTSTRAP_LOG=false` only suppresses printing a generated password to the
-log when it cannot be written to the auth directory. A password supplied through
-`ADMIN_PASSWORD` is never logged, and the generated-password file path is always
-reported. `AUTH_DIR` overrides the directory that receives the generated-password
-file (default `data/auth/`, beside the JWT signing key; `DATA_DIR` and
+Passwords are never logged, including when the generated-password file cannot
+be written or already exists. The legacy `ADMIN_BOOTSTRAP_LOG` variable no longer
+enables password logging. If the file cannot be created, the log explains how to
+recover: run `docker compose exec backend python -m scripts.set_admin_password`
+and enter the new password at its hidden prompts. Add `--username <name>` if you
+changed `ADMIN_USERNAME`; do not pass the password as a command argument.
+`AUTH_DIR` overrides the directory that receives the generated-password file
+(default `data/auth/`, beside the JWT signing key; `DATA_DIR` and
 `JWT_SECRET_FILE` move that default as well). The file is created once and is
-never overwritten.
+never overwritten. Existing accounts and passwords are unchanged on upgrade.
 
 The bundled exact version is the safe default. The separate frontend and
 backend `latest` aliases cannot be updated as one atomic registry operation, so

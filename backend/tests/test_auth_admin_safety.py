@@ -333,15 +333,13 @@ class BootstrapAdminTests(unittest.TestCase):
 
             output = "\n".join(captured.output)
             self.assertIn("does not contain the password generated for this account", output)
-            fallback = next(
-                line for line in captured.output if "Initial admin password: " in line
-            )
-            generated = fallback.split("Initial admin password: ", 1)[1].strip()
+            self.assertNotIn("Initial admin password: ", output)
+            self.assertNotIn("stale-password", output)
+            self.assertIn("set_admin_password", output)
 
             admin = self.db.query(User).filter(User.role == "admin").one()
             self.assertTrue(admin.must_change_password)
             self.assertFalse(verify_password("stale-password", admin.hashed_password))
-            self.assertTrue(verify_password(generated, admin.hashed_password))
 
     def test_existing_password_file_with_bootstrap_log_false_keeps_the_file_and_hides_the_password(self):
         with tempfile.TemporaryDirectory() as auth_dir:
@@ -372,7 +370,7 @@ class BootstrapAdminTests(unittest.TestCase):
             self.assertFalse(verify_password("stale-password", admin.hashed_password))
 
 
-    def test_generated_password_falls_back_to_the_log_when_the_file_cannot_be_written(self):
+    def test_generated_password_is_never_logged_when_the_file_cannot_be_written(self):
         env = {
             "ADMIN_USERNAME": "admin",
             "ADMIN_BOOTSTRAP_LOG": "true",
@@ -387,7 +385,8 @@ class BootstrapAdminTests(unittest.TestCase):
                 bootstrap_admin(self.db)
 
         output = "\n".join(captured.output)
-        self.assertIn("Initial admin password: ", output)
+        self.assertNotIn("Initial admin password: ", output)
+        self.assertIn("set_admin_password", output)
         admin = self.db.query(User).filter(User.role == "admin").one()
         self.assertTrue(admin.must_change_password)
 

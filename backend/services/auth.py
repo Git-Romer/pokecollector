@@ -205,15 +205,12 @@ def _write_initial_admin_password(password: str) -> str:
     return path
 
 
-def _log_generated_password_fallback(password: str, log_credentials: bool) -> None:
-    """Emit a generated password only when it could not be stored safely."""
-    if log_credentials:
-        logger.warning("Initial admin password: %s", password)  # nosec - explicit fallback
-    else:
-        logger.warning(
-            "The generated initial admin password could not be stored. Reset it with "
-            "`python -m scripts.set_admin_password`."
-        )
+def _log_generated_password_fallback() -> None:
+    """Explain recovery without disclosing the generated credential."""
+    logger.warning(
+        "The generated initial admin password could not be stored. Reset it with "
+        "`python -m scripts.set_admin_password` (use --username for a custom admin name)."
+    )
 
 
 def bootstrap_admin(db: Session):
@@ -225,10 +222,7 @@ def bootstrap_admin(db: Session):
     configured_password = os.getenv("ADMIN_PASSWORD") or None
     generated_password = configured_password is None
     password = configured_password or secrets.token_urlsafe(20)
-    # ADMIN_BOOTSTRAP_LOG only governs the fallback that prints a generated
-    # password when it cannot be stored. A configured password and the path of
-    # the credential file are never secrets, so they are always reported.
-    log_credentials = os.getenv("ADMIN_BOOTSTRAP_LOG", "true").lower() != "false"
+    # Passwords are never logged, regardless of the legacy ADMIN_BOOTSTRAP_LOG flag.
 
     admin = User(
         username=username,
@@ -278,14 +272,14 @@ def bootstrap_admin(db: Session):
                 "file was left untouched.",
                 password_path,
             )
-            _log_generated_password_fallback(password, log_credentials)
+            _log_generated_password_fallback()
         except OSError as exc:
             logger.warning(
                 "Could not store the generated initial admin password at %s: %s",
                 password_path,
                 exc,
             )
-            _log_generated_password_fallback(password, log_credentials)
+            _log_generated_password_fallback()
         else:
             logger.warning(
                 "Initial admin user %r created with a generated password. It is stored "
