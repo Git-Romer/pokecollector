@@ -23,7 +23,8 @@ async function installApi(page, { role = 'admin', legacyCache = false, stored = 
     language: 'en', currency: 'EUR', price_primary: 'trend', price_display: '["trend"]',
     offline_collection_enabled: 'false', ...personal,
   })
-  await page.route('**/api/**', async route => {
+  // Match API paths only, not Vite source modules such as /src/api/client.js.
+  await page.route(url => url.pathname.startsWith('/api/'), async route => {
     const request = route.request()
     const path = new URL(request.url()).pathname
     const fulfill = json => route.fulfill({ json })
