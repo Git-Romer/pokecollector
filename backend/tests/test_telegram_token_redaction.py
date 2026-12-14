@@ -4,8 +4,7 @@ The Bot API puts the token in the request URL, so httpx's request log and any
 exception text are enough to persist it. These tests pin the redaction boundary
 at the producers and handlers that actually emit, pin that an
 environment-provided token is reported as a source rather than a value, and pin
-that rotating the environment takes effect without deleting an unmarked stored
-value while a value saved in Settings still overrides it.
+that existing stored credentials remain effective until explicitly cleared.
 """
 
 import io
@@ -260,8 +259,10 @@ class TelegramEnvironmentSettingsTests(unittest.TestCase):
         self.assertNotIn(self.ENV_TOKEN, response.text)
         self.assertNotEqual(body.get("telegram_chat_id"), self.ENV_CHAT_ID)
         self.assertNotIn(self.ENV_CHAT_ID, response.text)
-        self.assertEqual(body["telegram_bot_token_source"], "environment")
-        self.assertEqual(body["telegram_chat_id_source"], "environment")
+        self.assertEqual(body["telegram_bot_token_source"], "user")
+        self.assertEqual(body["telegram_chat_id_source"], "user")
+        with self._environment():
+            self.assertTrue(self.client.get("/api/settings/telegram_status").json()["configured"])
 
     def test_a_marked_personal_value_overrides_the_environment(self):
         self._add_user_setting("telegram_bot_token", "555:personal-token")
@@ -275,12 +276,11 @@ class TelegramEnvironmentSettingsTests(unittest.TestCase):
         body = response.json()
         self.assertEqual(body["telegram_bot_token"], "555:personal-token")
         self.assertEqual(body["telegram_chat_id"], "-100555")
-        self.assertNotIn("telegram_bot_token_source", body)
-        self.assertNotIn("telegram_chat_id_source", body)
+        self.assertEqual(body["telegram_bot_token_source"], "user")
+        self.assertEqual(body["telegram_chat_id_source"], "user")
 
-    def test_an_unmarked_stored_value_does_not_hide_a_rotated_environment(self):
-        # A row written by the old migration has no origin marker. It must not
-        # keep an old environment token alive after the environment changes.
+    def test_an_unmarked_stored_value_is_preserved_on_upgrade(self):
+        # Old startup copies and deliberate settings cannot be distinguished.
         self._add_user_setting("telegram_bot_token", "999:old-environment")
         self._add_user_setting("telegram_chat_id", "-100old")
 
@@ -289,13 +289,11 @@ class TelegramEnvironmentSettingsTests(unittest.TestCase):
             token_response = self.client.get("/api/settings/telegram_bot_token")
 
         body = response.json()
-        self.assertNotIn("telegram_bot_token", body)
-        self.assertNotEqual(body.get("telegram_chat_id"), "-100old")
-        self.assertNotIn("999:old-environment", response.text)
-        self.assertNotIn("-100old", response.text)
-        self.assertEqual(body["telegram_bot_token_source"], "environment")
-        self.assertEqual(body["telegram_chat_id_source"], "environment")
-        self.assertEqual(token_response.json()["source"], "environment")
+        self.assertEqual(body["telegram_bot_token"], "999:old-environment")
+        self.assertEqual(body["telegram_chat_id"], "-100old")
+        self.assertEqual(body["telegram_bot_token_source"], "user")
+        self.assertEqual(body["telegram_chat_id_source"], "user")
+        self.assertEqual(token_response.json()["source"], "user")
 
     def test_saving_a_personal_value_marks_it_and_overrides_the_environment(self):
         from models import UserSetting
@@ -314,7 +312,7 @@ class TelegramEnvironmentSettingsTests(unittest.TestCase):
         body = settings_response.json()
         self.assertEqual(body["telegram_bot_token"], "555:personal")
         self.assertEqual(body["telegram_chat_id"], "-100555")
-        self.assertNotIn("telegram_bot_token_source", body)
+        self.assertEqual(body["telegram_bot_token_source"], "user")
 
         origins = {
             row.key: row.value
@@ -337,7 +335,7 @@ class TelegramEnvironmentSettingsTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         body = response.json()
         self.assertEqual(body["telegram_bot_token"], "555:personal-put")
-        self.assertNotIn("telegram_bot_token_source", body)
+        self.assertEqual(body["telegram_bot_token_source"], "user")
         origin = self.db.query(UserSetting).filter(
             UserSetting.user_id == self.admin.id,
             UserSetting.key == "telegram_bot_token_origin",
@@ -356,6 +354,26 @@ class TelegramEnvironmentSettingsTests(unittest.TestCase):
         body = response.json()
         self.assertNotIn("telegram_bot_token", body)
         self.assertEqual(body["telegram_bot_token_source"], "environment")
+
+    def test_switching_each_field_preserves_the_other_legacy_override(self):
+        from services.telegram import _get_telegram_credentials
+
+        self._add_user_setting("telegram_bot_token", "555:legacy")
+        self._add_user_setting("telegram_chat_id", "-100555")
+        with self._environment():
+            self.client.post("/api/settings/telegram_bot_token", json={"value": ""}).raise_for_status()
+            self.assertEqual(_get_telegram_credentials(self.db, self.admin.id), (self.ENV_TOKEN, "-100555"))
+            self.assertEqual(self.client.get("/api/settings/telegram_chat_id").json()["source"], "user")
+            self.client.post("/api/settings/telegram_chat_id", json={"value": ""}).raise_for_status()
+            self.assertEqual(_get_telegram_credentials(self.db, self.admin.id), (self.ENV_TOKEN, self.ENV_CHAT_ID))
+
+    def test_clearing_override_without_server_configuration_unconfigures_it(self):
+        self._add_user_setting("telegram_bot_token", "555:legacy")
+        self._add_user_setting("telegram_chat_id", "-100555")
+        with patch.dict(os.environ, {"TELEGRAM_BOT_TOKEN": "", "TELEGRAM_CHAT_ID": ""}):
+            self.client.post("/api/settings/telegram_bot_token", json={"value": ""}).raise_for_status()
+            self.assertFalse(self.client.get("/api/settings/telegram_status").json()["configured"])
+            self.assertEqual(self.client.get("/api/settings/telegram_chat_id").json()["value"], "-100555")
 
     def test_internal_origin_keys_cannot_be_written(self):
         post = self.client.post(
@@ -472,6 +490,29 @@ class TelegramCredentialResolutionTests(unittest.TestCase):
 
         self.assertEqual(credentials, (self.ENV_TOKEN, self.ENV_CHAT_ID))
 
+    def test_environment_credentials_send_through_the_real_httpx_client(self):
+        import json
+        import httpx
+        from services import telegram
+        from services.log_redaction import install_telegram_log_redaction
+
+        captured = []
+        def accept(request):
+            captured.append(request)
+            return httpx.Response(200, json={"ok": True})
+
+        install_telegram_log_redaction()
+        client = httpx.Client(transport=httpx.MockTransport(accept))
+        with self._environment(), patch.object(telegram.httpx, "Client", return_value=client):
+            with self.assertLogs("httpx", level="INFO") as logs:
+                self.assertTrue(telegram.send_message("Synthetic notification", self.db, self.admin.id))
+        self.assertEqual(len(captured), 1)
+        self.assertEqual(captured[0].url.path, f"/bot{self.ENV_TOKEN}/sendMessage")
+        self.assertEqual(json.loads(captured[0].content)["chat_id"], self.ENV_CHAT_ID)
+        self.assertEqual(json.loads(captured[0].content)["text"], "Synthetic notification")
+        self.assertNotIn(self.ENV_TOKEN, "\n".join(logs.output))
+        self.assertIn("<redacted>", "\n".join(logs.output))
+
     def test_a_marked_personal_value_wins(self):
         from services.telegram import _get_telegram_credentials
 
@@ -485,7 +526,7 @@ class TelegramCredentialResolutionTests(unittest.TestCase):
 
         self.assertEqual(credentials, ("555:personal", "-100555"))
 
-    def test_an_unmarked_value_loses_to_a_rotated_environment(self):
+    def test_an_unmarked_value_survives_a_rotated_environment(self):
         from services.telegram import _get_telegram_credentials
 
         self._add_user_setting(self.admin.id, "telegram_bot_token", "999:old-environment")
@@ -494,7 +535,7 @@ class TelegramCredentialResolutionTests(unittest.TestCase):
         with self._environment():
             credentials = _get_telegram_credentials(self.db, self.admin.id)
 
-        self.assertEqual(credentials, (self.ENV_TOKEN, self.ENV_CHAT_ID))
+        self.assertEqual(credentials, ("999:old-environment", "-100old"))
 
     def test_an_unmarked_value_is_used_when_the_environment_is_unset(self):
         from services.telegram import _get_telegram_credentials

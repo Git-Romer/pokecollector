@@ -2,11 +2,9 @@
 
 The old startup migration copied environment credentials into the admin's
 ``UserSetting`` rows. Those rows are indistinguishable from a value the admin
-saved in Settings, so a stored value is treated as a personal override only
-when the settings API recorded that origin. An unmarked stored value is treated
-as environment-derived while the matching environment variable is set, which
-lets an environment rotation take effect without erasing the stored row. Saving
-a value in Settings records the ``user`` origin and restores the override.
+saved in Settings. Preserve all non-empty stored values, including legacy rows,
+until explicitly cleared in Settings. New environment credentials are resolved
+at runtime rather than copied into the database.
 """
 
 from __future__ import annotations
@@ -60,13 +58,12 @@ def record_user_origin(db, user_id: int, key: str, value: str) -> None:
 
 
 def _resolve_value(stored: str, origin: str, environment: str) -> tuple[str, str | None]:
-    if stored and origin == USER_ORIGIN:
+    if stored:
+        # Legacy rows can be startup copies or deliberate personal settings.
+        # Preserve both until the administrator explicitly clears the override.
         return stored, USER_ORIGIN
     if environment:
         return environment, ENVIRONMENT_ORIGIN
-    if stored:
-        # The environment is not configured, so the stored value is effective.
-        return stored, USER_ORIGIN
     return "", None
 
 

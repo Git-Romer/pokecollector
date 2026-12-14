@@ -1,4 +1,5 @@
 import logging
+import os
 import re
 from urllib.parse import urlsplit, urlunsplit
 
@@ -35,7 +36,6 @@ from services.scan_trace import (
 )
 from services.telegram_credentials import (
     CHAT_ID_KEY,
-    ENVIRONMENT_ORIGIN,
     INTERNAL_SETTING_KEYS,
     TOKEN_KEY,
     USER_ORIGIN,
@@ -232,8 +232,7 @@ def _get_user_settings(db: Session, user_id: int) -> dict:
         if row.key in ADMIN_ONLY_KEYS:
             result[row.key] = row.value
 
-    # Load this user's own settings. Telegram credentials are resolved below so
-    # an environment rotation is not hidden by a stale stored copy.
+    # Resolve Telegram separately so server credentials never enter the response.
     for row in db.query(UserSetting).filter(UserSetting.user_id == user_id).all():
         if row.key not in MANAGED_SCANNER_KEYS:
             result[row.key] = row.value
@@ -242,14 +241,19 @@ def _get_user_settings(db: Session, user_id: int) -> dict:
         result.pop(key, None)
 
     credentials = resolve_telegram_credentials(db, user_id)
-    if credentials.token_source == USER_ORIGIN:
-        result[TOKEN_KEY] = credentials.token
-    elif credentials.token_source == ENVIRONMENT_ORIGIN:
-        result[f"{TOKEN_KEY}_source"] = ENVIRONMENT_ORIGIN
-    if credentials.chat_id_source == USER_ORIGIN:
-        result[CHAT_ID_KEY] = credentials.chat_id
-    elif credentials.chat_id_source == ENVIRONMENT_ORIGIN:
-        result[f"{CHAT_ID_KEY}_source"] = ENVIRONMENT_ORIGIN
+    user = db.query(User).filter(User.id == user_id).first()
+    for key, value, source, variable in (
+        (TOKEN_KEY, credentials.token, credentials.token_source, "TELEGRAM_BOT_TOKEN"),
+        (CHAT_ID_KEY, credentials.chat_id, credentials.chat_id_source, "TELEGRAM_CHAT_ID"),
+    ):
+        result.pop(f"{key}_source", None)
+        if source:
+            result[f"{key}_source"] = source
+        # Preserve a legacy override's source without reflecting a matching
+        # server secret. Equality does not establish how the row was created.
+        matches_server = user is not None and user.role == "admin" and value == os.environ.get(variable, "")
+        if source == USER_ORIGIN and not matches_server:
+            result[key] = value
 
     for key, value in DEFAULT_SETTINGS.items():
         result.setdefault(key, value)
@@ -797,14 +801,8 @@ def delete_card_photos(
 
 @router.get("/telegram_status")
 def get_telegram_status(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    settings = _get_user_settings(db, current_user.id)
-    token_configured = bool(settings.get("telegram_bot_token")) or (
-        settings.get("telegram_bot_token_source") == "environment"
-    )
-    chat_configured = bool(settings.get("telegram_chat_id")) or (
-        settings.get("telegram_chat_id_source") == "environment"
-    )
-    return {"configured": token_configured and chat_configured}
+    credentials = resolve_telegram_credentials(db, current_user.id)
+    return {"configured": bool(credentials.token and credentials.chat_id)}
 
 
 @router.get("/exchange-rate")

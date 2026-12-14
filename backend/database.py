@@ -1572,7 +1572,7 @@ def migrate_admin_user_settings(db) -> bool:
         if global_row:
             db.add(UserSetting(user_id=admin.id, key=key, value=global_row.value))
         elif key == "gemini_api_key":
-            value = os.environ.get("GEMINI_API_KEY", "").strip()
+            value = os.environ.get("GEMINI_API_KEY", "")
             if value:
                 db.add(UserSetting(user_id=admin.id, key=key, value=value))
     db.commit()

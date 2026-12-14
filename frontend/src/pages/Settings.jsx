@@ -387,6 +387,29 @@ export default function Settings() {
   // marks the field dirty and saving it overrides the environment.
   const telegramBotTokenFromEnvironment = telegramBotTokenData?.source === 'environment'
   const telegramChatIdFromEnvironment = telegramChatIdData?.source === 'environment'
+  const [telegramSaving, setTelegramSaving] = useState(false)
+  const saveTelegramCredential = async (key, value) => {
+    setTelegramSaving(true)
+    try {
+      await setSetting(key, value)
+      if (key === 'telegram_bot_token') {
+        setTelegramBotToken(value)
+        setTelegramBotTokenDirty(false)
+      } else {
+        setTelegramChatId(value)
+        setTelegramChatIdDirty(false)
+      }
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['setting', key] }),
+        queryClient.invalidateQueries({ queryKey: ['telegram-status'] }),
+      ])
+      toast.success(t('settings.saved'))
+    } catch {
+      toast.error(t('settings.saveFailed'))
+    } finally {
+      setTelegramSaving(false)
+    }
+  }
 
   useEffect(() => {
     if (priceAlertsData?.value) setPriceAlertsEnabled(priceAlertsData.value === 'true')
@@ -1488,18 +1511,25 @@ export default function Settings() {
                       {t('settings.telegramSetByEnvironment')}
                     </span>
                   )}
-                  {telegramBotToken && !telegramBotTokenDirty && !telegramBotTokenFromEnvironment && (
-                    <span className="text-xs text-green flex-shrink-0">✅</span>
+                  {telegramBotTokenData?.source === 'user' && !telegramBotTokenDirty && (
+                    <>
+                      <span className="text-xs text-text-muted">{t('settings.telegramPersonalSetting')}</span>
+                      {user?.role === 'admin' && (
+                        <button
+                          disabled={telegramSaving}
+                          onClick={() => saveTelegramCredential('telegram_bot_token', '')}
+                          className="btn-secondary-sm"
+                          title={t('settings.telegramUseServerHint')}
+                        >
+                          {t('settings.telegramUseServer')}
+                        </button>
+                      )}
+                    </>
                   )}
                   {telegramBotTokenDirty && (
                     <button
-                      onClick={async () => {
-                        await saveSetting('telegram_bot_token', telegramBotToken)
-                        setTelegramBotTokenDirty(false)
-                        queryClient.invalidateQueries({ queryKey: ['setting', 'telegram_bot_token'] })
-                        queryClient.invalidateQueries({ queryKey: ['telegram-status'] })
-                        toast.success(t('settings.apiKeySaved'))
-                      }}
+                      disabled={telegramSaving}
+                      onClick={() => saveTelegramCredential('telegram_bot_token', telegramBotToken)}
                       className="btn-primary-sm flex-shrink-0"
                     >
                       {t('common.save')}
@@ -1526,18 +1556,25 @@ export default function Settings() {
                       {t('settings.telegramSetByEnvironment')}
                     </span>
                   )}
-                  {telegramChatId && !telegramChatIdDirty && !telegramChatIdFromEnvironment && (
-                    <span className="text-xs text-green flex-shrink-0">✅</span>
+                  {telegramChatIdData?.source === 'user' && !telegramChatIdDirty && (
+                    <>
+                      <span className="text-xs text-text-muted">{t('settings.telegramPersonalSetting')}</span>
+                      {user?.role === 'admin' && (
+                        <button
+                          disabled={telegramSaving}
+                          onClick={() => saveTelegramCredential('telegram_chat_id', '')}
+                          className="btn-secondary-sm"
+                          title={t('settings.telegramUseServerHint')}
+                        >
+                          {t('settings.telegramUseServer')}
+                        </button>
+                      )}
+                    </>
                   )}
                   {telegramChatIdDirty && (
                     <button
-                      onClick={async () => {
-                        await saveSetting('telegram_chat_id', telegramChatId)
-                        setTelegramChatIdDirty(false)
-                        queryClient.invalidateQueries({ queryKey: ['setting', 'telegram_chat_id'] })
-                        queryClient.invalidateQueries({ queryKey: ['telegram-status'] })
-                        toast.success(t('settings.apiKeySaved'))
-                      }}
+                      disabled={telegramSaving}
+                      onClick={() => saveTelegramCredential('telegram_chat_id', telegramChatId)}
                       className="btn-primary-sm flex-shrink-0"
                     >
                       {t('common.save')}
@@ -1545,6 +1582,9 @@ export default function Settings() {
                   )}
                 </div>
               </SettingsRow>
+              {telegramBotTokenData?.source && telegramChatIdData?.source && telegramBotTokenData.source !== telegramChatIdData.source && (
+                <p className="text-xs text-amber-400 px-4 py-2">{t('settings.telegramMixedSources')}</p>
+              )}
               <SettingsRow
                 label={t('settings.priceAlerts')}
                 description={t('settings.priceAlertsDesc')}
