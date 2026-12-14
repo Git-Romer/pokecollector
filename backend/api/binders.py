@@ -384,7 +384,8 @@ def _binder_card_summary(
         summary.update({
             "collection_item_id": collection_item.id,
             "variant": collection_item.variant,
-            "printing_details": [tag.name for tag in collection_item.printing_detail_tags],
+            "printing_details": [tag.value for tag in collection_item.printing_detail_tags],
+            "printing_effect": collection_item.printing_effect,
             "condition": collection_item.condition,
         })
     return summary
@@ -1075,9 +1076,10 @@ def get_binder_cards(
             "missing_quantity": missing_quantity,
             "variant": col_item.variant if col_item else None,
             "printing_details": (
-                [tag.name for tag in col_item.printing_detail_tags]
+                [tag.value for tag in col_item.printing_detail_tags]
                 if col_item else []
             ),
+            "printing_effect": col_item.printing_effect if col_item else None,
             "condition": col_item.condition if col_item else None,
             "lang": col_item.lang if col_item else (bc.card.lang or "en"),
             "collection_item_id": exact_col_item.id if exact_col_item else None,
@@ -2177,7 +2179,7 @@ def export_binder_csv(
                 entry.collection_item.condition if entry.collection_item else ""
             ),
             "printing_details": csv_safe_cell(
-                "|".join(tag.name for tag in entry.collection_item.printing_detail_tags)
+                "|".join(tag.value for tag in entry.collection_item.printing_detail_tags)
                 if entry.collection_item else ""
             ),
             "collection_item_id": entry.collection_item_id or "",

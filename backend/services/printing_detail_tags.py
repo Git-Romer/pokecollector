@@ -1,6 +1,8 @@
 import datetime
 
 from sqlalchemy.orm import Session
+from fastapi import HTTPException
+from services.printing_treatments import treatment_label, validate_treatments
 
 from models import PrintingDetailTag, User
 from services.printing_details import (
@@ -23,8 +25,13 @@ def get_or_create_printing_detail_tags(
     db: Session,
     user_id: int,
     values,
+    *, card_id=None, lang=None, variant=None,
 ) -> list[PrintingDetailTag]:
     pairs = normalize_printing_details(values)
+    try:
+        validate_treatments([name for name, _ in pairs], card_id, lang, variant)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     if not pairs:
         return []
     # Serialize every tag assignment with create/rename/delete for this owner.
@@ -44,7 +51,7 @@ def get_or_create_printing_detail_tags(
         if tag is None:
             tag = PrintingDetailTag(
                 user_id=user_id,
-                name=display_name,
+                name=treatment_label(display_name),
                 normalized_name=normalized_name,
                 normalized_key=printing_detail_normalized_key(normalized_name),
                 created_at=datetime.datetime.utcnow(),
