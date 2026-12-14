@@ -174,6 +174,8 @@ class PrintingDetailTagUpdate(BaseModel):
 class PrintingDetailTagResponse(BaseModel):
     id: int
     name: str
+    value: Optional[str] = None
+    effect_key: Optional[str] = None
     usage_count: int = 0
     created_at: Optional[datetime] = None
 
@@ -230,6 +232,8 @@ class CollectionItemResponse(BaseModel):
     quantity: int
     allocated_quantity: int = 0
     available_quantity: int = 0
+    mapped_treatment_available: bool = False
+    printing_effect: Optional[dict] = None
     condition: str
     variant: CollectionVariant = CollectionVariant.NORMAL
     printing_details: List[PrintingDetailTagResponse] = Field(default_factory=list)
@@ -559,6 +563,7 @@ class ProductLedgerEntryResponse(BaseModel):
     card_number: Optional[str] = None
     variant: Optional[CollectionVariant] = None
     printing_details: List[str] = Field(default_factory=list)
+    printing_effect: Optional[dict] = None
     condition: Optional[str] = None
     lang: Optional[str] = None
     notes: Optional[str] = None
@@ -580,6 +585,7 @@ class ProductCardResponse(BaseModel):
     condition: Optional[str] = None
     variant: CollectionVariant = CollectionVariant.NORMAL
     printing_details: List[str] = Field(default_factory=list)
+    printing_effect: Optional[dict] = None
     lang: str = "en"
     purchase_price: Optional[float] = None
     linked_at: Optional[datetime] = None
@@ -700,6 +706,7 @@ class TradeItemResponse(BaseModel):
     card_number: Optional[str] = None
     variant: Optional[CollectionVariant] = None
     printing_details: List[str] = Field(default_factory=list)
+    printing_effect: Optional[dict] = None
     condition: Optional[str] = None
     lang: Optional[str] = None
     notes: Optional[str] = None

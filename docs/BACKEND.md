@@ -2,6 +2,22 @@
 
 FastAPI app entry point: `backend/main.py`.
 
+## API request limits
+
+The default limit is 60 requests per minute for each client address and exact
+URL path, including routes registered through `include_router()`. Requests over
+that budget return HTTP `429` (Too Many Requests). Query parameters do not create
+separate budgets. Different card-image paths have independent budgets, so a page
+with more than 60 different thumbnails does not exhaust one shared image budget.
+
+With the bundled Compose proxy configuration, the backend sees Nginx's address,
+so browsers share each path's budget. For example, an active scan list polls every
+three seconds: three devices can use the entire 60-request budget in a minute,
+even before initial fetches or retries. If requests receive `429`, reduce repeated
+requests and wait for the budget to renew. This fix restores enforcement; it does
+not change polling intervals, authentication or proxy trust. Do not broadly trust
+forwarded client-address headers while the backend is directly reachable.
+
 ## API Routes
 
 ### Auth
@@ -204,10 +220,11 @@ so time-zone conversion cannot move a release into the preceding month.
 |--------|------|-------|
 | GET | `/api/collection/` | User-scoped collection |
 | GET | `/api/collection/by-species` | Owner-scoped groups with collection rows, copies and canonical value; accepts `price_field`, `rule_text`, and species-name `language` (`en` or `de`). Every visible row occurs once, under its first valid species, or in `other` for Trainer, Energy, custom and unclassified cards. `groups` use National Dex order; each group includes `dex_id`, `name`, `printing_count`, `copies`, `total_value`, `items`. `other` contains `copies`, `total_value`, `items`; `summary` covers `entries`, `copies`, `total_value`. The existing collection endpoint remains unchanged. |
-| GET | `/api/collection/user/{user_id}` | View another user's collection (read-only, auth required) |
+| GET | `/api/collection/user/{user_id}` | View another user's collection (read-only, auth required). Purchase prices and product sources are omitted unless the caller is the owner. |
 | POST | `/api/collection/` | Add to collection |
 | POST | `/api/collection/bulk-add` | Bulk-add selected cards; commits each item independently and reports added/updated/failed counts |
 | POST | `/api/collection/import-csv` | Strict CSV collection import with all-or-nothing validation |
+| GET | `/api/collection/printing-detail-options` | Compatible effect-mapped tags for the exact `card_id`, `lang`, and canonical `variant` |
 | GET | `/api/collection/printing-detail-tags` | List reusable printing-detail tags for the current user |
 | POST | `/api/collection/printing-detail-tags` | Create or reuse a normalized tag |
 | PUT | `/api/collection/printing-detail-tags/{tag_id}` | Rename an owned reusable tag |
@@ -250,6 +267,64 @@ so time-zone conversion cannot move a release into the preceding month.
 | DELETE | `/api/binders/{binder_id}/entries/{binder_card_id}` | Remove binder entry |
 | DELETE | `/api/binders/{binder_id}/cards/{card_id}` | Remove card from binder |
 
+#### Effect-mapped printing details
+
+The authoritative contract is [Published effects and Printing details](HOLO_EFFECT_SELECTION.md).
+The contribution API owns published availability for each exact card, language and
+canonical finish. The app owns global tag meanings and supported renderers. There
+is no per-card compatibility registry or bundled runtime asset-binding catalogue.
+
+`GET /api/collection/printing-detail-options` requires `card_id`, `lang` and
+`variant`. It returns only API-published, supported options with `key`, `value`,
+`name` and `foil_profile`. An empty result means no published options in a valid
+catalogue snapshot. Unknown availability returns HTTP 503. Discovery is cached;
+see the contract for refresh and offline behavior.
+
+Global meanings are `@holo/cosmos` → `cosmos`, `@holo/striped` → `swholo`, and
+`@holo/reverse-standard` → `reverse`, independent of card or language. With no
+selected mapped tag, one published effect is automatic and several leave animation
+off. A selected tag requests only its exact published profile. Advanced Holo only
+controls displaying the animation; canonical pricing variants do not change.
+
+Use stable mapped values in the existing collection `printing_details` array,
+alongside custom tags. Only one mapped value is allowed per entry. Display text
+alone never creates a mapping. Incompatible writes return HTTP 422; unavailable
+catalogue validation returns HTTP 503. Neither case silently changes saved tags.
+Mapped tags cannot be renamed through tag management.
+
+Collection and snapshot responses retain stable values and `effect_key`.
+`printing_effect` is a compatibility selection hint, not an asset catalogue or
+publication guarantee. It no longer carries bundled candidate keys or fingerprints.
+Consumers resolve and verify exact base, manifest, version, role and asset hashes
+from the publisher. CSV round trips preserve values, not decorated labels.
+Existing custom names and quantities are not migrated.
+
+Collection and binder CSV exports prefix formula-like text with an apostrophe,
+including full-width formula prefixes used by some spreadsheet locales. Numeric
+quantities and prices remain numeric. Binder CSV import removes one export guard;
+original apostrophes in app-exported values are escaped so they survive a round
+trip. An externally authored apostrophe before formula-like text is inherently
+ambiguous and is interpreted using this export convention.
+
+Spreadsheet import settings vary. Excel can remove protective escaping when a CSV
+is saved and reopened, so this is not a guarantee against formula execution in
+every spreadsheet workflow. Import untrusted CSV columns explicitly as text and
+keep the original download for app re-import. See [OWASP CSV Injection](https://owasp.org/www-community/attacks/CSV_Injection).
+
+Source and normalization research remains historical evidence under `docs/`.
+`docs/historical/printing_treatment_bindings.json` preserves the old binding file;
+its former generator is retired as a runtime workflow. New cards using existing
+renderer types are published through the contribution workflow without adding app
+card IDs, per-language mappings or bundled fingerprints.
+
+`GET /api/collection/` supports `printing_detail=<value>` for an exact detail,
+`printing_detail_status=custom` for entries containing at least one unmapped
+custom tag, and `printing_detail_status=unselected` for entries with a compatible
+mapped treatment but none selected. These filters and all tag operations are
+independent of the user's Advanced Holo rendering preference. No separate review
+or replacement endpoint is introduced.
+
+
 ### Decks
 
 Decks are backed by the shared Binder/Card List tables; these compatibility
@@ -284,8 +359,8 @@ responses.
 | GET | `/api/analytics/investment-tracker` | Portfolio history |
 | GET | `/api/analytics/species-duplicates` | Owner-scoped species with at least two distinct language-specific printings; accepts `price_field` and returns printing quantities, weighted unit prices, values and owner-photo flags |
 | GET | `/api/analytics/new-sets` | Analytics new sets |
-| GET | `/api/social/leaderboard` | Multi-user leaderboard |
-| GET | `/api/social/compare/{user_id}` | Multi-user comparison |
+| GET | `/api/social/leaderboard` | Multi-user leaderboard; rows carry value, P&L and role, not purchase-cost totals. Retained P&L statistics can still allow spending to be inferred. |
+| GET | `/api/social/compare/{user_id}` | Multi-user comparison; same per-user stats as the leaderboard |
 | GET | `/api/social/achievements/{user_id}` | Achievement progress |
 | GET | `/api/github/contributors` | Public GitHub contributors feed |
 | GET | `/api/community/supporters` | Fresh, strictly validated public supporter registry projection; returns `503` with `Cache-Control: no-store` on any upstream or validation failure |
@@ -354,8 +429,8 @@ included in these species statistics, but remain reachable in Collection.
 | POST | `/api/sync/` | Admin-only full sync |
 | POST | `/api/sync/prices` | Admin-only small price sync |
 | POST | `/api/sync/prices/all` | Admin-only forced price sync for all tracked cards |
-| POST | `/api/sync/reschedule-full` | Reschedule full sync |
-| POST | `/api/sync/reschedule-prices` | Reschedule price sync |
+| POST | `/api/sync/reschedule-full` | Admin-only full sync rescheduling |
+| POST | `/api/sync/reschedule-prices` | Admin-only price sync rescheduling; existing interval handling and defaults are unchanged |
 | GET | `/api/sync/status` | Sync status and history |
 | GET | `/api/images/card/{card_id}/{size}` | Card image proxy/cache |
 | GET | `/api/images/set/{set_id}/{image_type}` | Set logo/symbol proxy/cache |
@@ -594,9 +669,21 @@ Important behavior:
 - `tcgdex_sync_languages` is seeded from `TCGDEX_SYNC_LANGUAGES` only when the row does not exist yet; afterward the DB value is authoritative. Empty or invalid env values safely fall back to `en,de`. The env value `all` expands to every supported TCGdex language during first bootstrap.
 - Supported TCGdex sync language codes are centralized in `services/tcgdex_languages.py`. Optional extra languages are `fr`, `es`, `es-mx`, `it`, `pt`, `pt-br`, `pt-pt`, `nl`, `pl`, `ru`, `ja`, `ko`, `zh-tw`, `id`, `th`, and `zh-cn` in addition to the default `en,de`.
 - English is the preferred cross-language fallback source for missing data, images, and prices by exact TCGdex ID. The backend does not guess English replacements by card name for regional-only cards.
-- Admin users can receive initial fallback values from env vars for Telegram and Gemini
+- Admin users can receive fallback values from env vars for Telegram and Gemini. An environment-provided Telegram bot token or chat ID is never returned by `GET /api/settings`: the response reports `telegram_bot_token_source` / `telegram_chat_id_source` as `environment`.
+- Telegram credential precedence for administrators: any non-empty stored value overrides the environment, including legacy rows without an origin marker. Clearing a field explicitly restores its environment fallback. Each field reports its active source as `user` or `environment`; a stored value identical to the current server credential is also withheld from responses, without changing its source or effective value. Trainer accounts never use the administrator's environment credentials.
 - `recognize.py` intentionally reads Gemini only from the current user's `UserSetting`; there is no cross-user fallback
 - `scan_diagnostics_enabled` is off by default and is effective only when the server configures `SCAN_TRACE_DIR`
+
+
+### Updating an existing Telegram configuration
+
+This update does not rotate credentials, erase existing stored values on upgrade, or change notification schedules. Existing installations retain their effective stored credentials:
+
+- If Telegram is configured only in Settings, the stored token and chat ID continue to work. Trainer accounts continue to use only their own settings.
+- If a field has no stored override and is configured in the server environment, it stays empty and shows **Set by server environment**. The backend still uses those credentials to send notifications. Do not copy them into the browser merely to populate the fields.
+- Existing stored values remain **Personal setting** overrides, even without an origin marker: startup copies and deliberate personal settings cannot reliably be distinguished. For example, stored token A and environment token B continue to select A. Changing `.env` alone does not replace A. Select **Use server configuration** separately for the token and chat ID to clear each override and use the environment. If the matching server variable is absent, that field becomes unconfigured. Check that the selected token and chat ID belong together, particularly when switching only one field. New environment credentials are not copied into the database.
+- After updating, check the selected configuration and configured indicator in Settings, then confirm the next expected Telegram notification reaches the intended chat. If delivery fails, check whether token and chat ID come from the intended sources; save the intended personal values or explicitly select server configuration. Recreating the backend container with `docker compose up -d` applies changed environment configuration; `docker compose restart` does not. Re-entering the previous personal values restores that source selection, without a database reset. Telegram is optional; a delivery failure does not block collection access. No database or volume reset is required.
+- If a token may already have appeared in earlier container or debug logs, rotate it through Telegram's @BotFather and update its authoritative source. This patch cannot remove copies from old logs, backups or disconnected browser profiles. Old local settings caches are scrubbed when that browser runs the updated app. An application rollback does not undo a token rotation; keep the replacement credential in the matching configuration.
 
 ## Sync & Backup Behavior
 

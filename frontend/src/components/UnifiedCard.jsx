@@ -399,7 +399,7 @@ export function UnifiedCardDialog({
                 {(setNumber || price) && (
                   <div className="mt-1.5 flex min-w-0 items-center justify-between gap-2">
                     <span className="truncate font-mono text-xs font-black text-brand-red">{setNumber}</span>
-                    {price && <span className="shrink-0 text-sm font-black text-green"><PricingWarningPrice card={card} value={price} variant={typeof variantEffectSource === 'string' ? variantEffectSource : undefined} interactive={false} /></span>}
+                    {price && <span className="shrink-0 text-sm font-black text-green"><PricingWarningPrice card={card} value={price} variant={typeof variantEffectSource === 'string' ? variantEffectSource : variantEffectSource?.variant} interactive={false} /></span>}
                   </div>
                 )}
                 {card.rarity && <p className="mt-1 text-xs text-text-muted">{card.rarity}</p>}
@@ -568,7 +568,7 @@ export default function UnifiedCard({
         <CardCaption
           card={card}
           price={price}
-          priceVariant={typeof variantEffectSource === 'string' ? variantEffectSource : undefined}
+          priceVariant={typeof variantEffectSource === 'string' ? variantEffectSource : variantEffectSource?.variant}
           languageLabel={languageLabel}
           captionAccessory={captionAccessory}
           captionDetail={captionDetail}
