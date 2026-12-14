@@ -15,8 +15,8 @@ from api import public
 from services.rate_limit_middleware import RouterAwareSlowAPIMiddleware, find_route_handler
 
 
-def build_app():
-    limiter = Limiter(key_func=get_remote_address, default_limits=["2/minute"])
+def build_app(default_limit="2/minute"):
+    limiter = Limiter(key_func=get_remote_address, default_limits=[default_limit])
     app = FastAPI()
     app.state.limiter = limiter
     app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
@@ -158,15 +158,19 @@ class RestoredLimitKeyTests(unittest.TestCase):
         return client
 
     def test_a_path_is_limited_from_the_sixty_first_request(self):
-        self.assertEqual(status_codes(self.client(), "GET", "/api/things/limited"), [200, 200, 429])
+        client = self.client(app=build_app("60/minute"))
+        self.assertEqual(
+            status_codes(client, "GET", "/api/things/limited", count=61),
+            [200] * 60 + [429],
+        )
 
     def test_distinct_image_paths_do_not_share_one_bucket(self):
-        client = self.client()
+        client = self.client(app=build_app("60/minute"))
         codes = [
             client.get(f"/api/images/card/card-{index}/small").status_code
-            for index in range(5)
+            for index in range(61)
         ]
-        self.assertEqual(codes, [200] * 5)
+        self.assertEqual(codes, [200] * 61)
 
     def test_the_same_image_path_is_still_limited(self):
         self.assertEqual(
@@ -180,6 +184,30 @@ class RestoredLimitKeyTests(unittest.TestCase):
         second = self.client("203.0.113.11", app)
         self.assertEqual(status_codes(first, "GET", "/api/things/limited"), [200, 200, 429])
         self.assertEqual(status_codes(second, "GET", "/api/things/limited"), [200, 200, 429])
+
+    def test_polling_devices_share_the_real_sixty_request_budget(self):
+        app = build_app("60/minute")
+        clients = [self.client("198.51.100.5", app) for _ in range(3)]
+        # Twenty polls per device represent the existing three-second polling
+        # interval for one minute. Initial fetches/retries need extra headroom.
+        codes = [
+            client.get("/api/things/limited").status_code
+            for _ in range(20)
+            for client in clients
+        ]
+        self.assertEqual(codes, [200] * 60)
+        self.assertEqual(clients[0].get("/api/things/limited").status_code, 429)
+
+    def test_forwarded_header_alone_does_not_change_the_client_bucket(self):
+        client = self.client()
+        codes = [
+            client.get(
+                "/api/things/limited",
+                headers={"X-Forwarded-For": address},
+            ).status_code
+            for address in ("203.0.113.1", "203.0.113.2", "203.0.113.3")
+        ]
+        self.assertEqual(codes, [200, 200, 429])
 
     def test_clients_behind_one_address_share_the_bucket(self):
         # The stock compose gives every browser one address: nginx's.
