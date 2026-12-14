@@ -274,6 +274,18 @@ Consumers resolve and verify exact base, manifest, version, role and asset hashe
 from the publisher. CSV round trips preserve values, not decorated labels.
 Existing custom names and quantities are not migrated.
 
+Collection and binder CSV exports prefix formula-like text with an apostrophe,
+including full-width formula prefixes used by some spreadsheet locales. Numeric
+quantities and prices remain numeric. Binder CSV import removes one export guard;
+original apostrophes in app-exported values are escaped so they survive a round
+trip. An externally authored apostrophe before formula-like text is inherently
+ambiguous and is interpreted using this export convention.
+
+Spreadsheet import settings vary. Excel can remove protective escaping when a CSV
+is saved and reopened, so this is not a guarantee against formula execution in
+every spreadsheet workflow. Import untrusted CSV columns explicitly as text and
+keep the original download for app re-import. See [OWASP CSV Injection](https://owasp.org/www-community/attacks/CSV_Injection).
+
 Source and normalization research remains historical evidence under `docs/`.
 `docs/historical/printing_treatment_bindings.json` preserves the old binding file;
 its former generator is retired as a runtime workflow. New cards using existing
