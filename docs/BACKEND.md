@@ -195,10 +195,11 @@ so time-zone conversion cannot move a release into the preceding month.
 |--------|------|-------|
 | GET | `/api/collection/` | User-scoped collection |
 | GET | `/api/collection/by-species` | Owner-scoped groups with collection rows, copies and canonical value; accepts `price_field`, `rule_text`, and species-name `language` (`en` or `de`). Every visible row occurs once, under its first valid species, or in `other` for Trainer, Energy, custom and unclassified cards. `groups` use National Dex order; each group includes `dex_id`, `name`, `printing_count`, `copies`, `total_value`, `items`. `other` contains `copies`, `total_value`, `items`; `summary` covers `entries`, `copies`, `total_value`. The existing collection endpoint remains unchanged. |
-| GET | `/api/collection/user/{user_id}` | View another user's collection (read-only, auth required) |
+| GET | `/api/collection/user/{user_id}` | View another user's collection (read-only, auth required). Purchase prices and product sources are omitted unless the caller is the owner. |
 | POST | `/api/collection/` | Add to collection |
 | POST | `/api/collection/bulk-add` | Bulk-add selected cards; commits each item independently and reports added/updated/failed counts |
 | POST | `/api/collection/import-csv` | Strict CSV collection import with all-or-nothing validation |
+| GET | `/api/collection/printing-detail-options` | Compatible effect-mapped tags for the exact `card_id`, `lang`, and canonical `variant` |
 | GET | `/api/collection/printing-detail-tags` | List reusable printing-detail tags for the current user |
 | POST | `/api/collection/printing-detail-tags` | Create or reuse a normalized tag |
 | PUT | `/api/collection/printing-detail-tags/{tag_id}` | Rename an owned reusable tag |
@@ -241,6 +242,52 @@ so time-zone conversion cannot move a release into the preceding month.
 | DELETE | `/api/binders/{binder_id}/entries/{binder_card_id}` | Remove binder entry |
 | DELETE | `/api/binders/{binder_id}/cards/{card_id}` | Remove card from binder |
 
+#### Effect-mapped printing details
+
+The authoritative contract is [Published effects and Printing details](HOLO_EFFECT_SELECTION.md).
+The contribution API owns published availability for each exact card, language and
+canonical finish. The app owns global tag meanings and supported renderers. There
+is no per-card compatibility registry or bundled runtime asset-binding catalogue.
+
+`GET /api/collection/printing-detail-options` requires `card_id`, `lang` and
+`variant`. It returns only API-published, supported options with `key`, `value`,
+`name` and `foil_profile`. An empty result means no published options in a valid
+catalogue snapshot. Unknown availability returns HTTP 503. Discovery is cached;
+see the contract for refresh and offline behavior.
+
+Global meanings are `@holo/cosmos` → `cosmos`, `@holo/striped` → `swholo`, and
+`@holo/reverse-standard` → `reverse`, independent of card or language. With no
+selected mapped tag, one published effect is automatic and several leave animation
+off. A selected tag requests only its exact published profile. Advanced Holo only
+controls displaying the animation; canonical pricing variants do not change.
+
+Use stable mapped values in the existing collection `printing_details` array,
+alongside custom tags. Only one mapped value is allowed per entry. Display text
+alone never creates a mapping. Incompatible writes return HTTP 422; unavailable
+catalogue validation returns HTTP 503. Neither case silently changes saved tags.
+Mapped tags cannot be renamed through tag management.
+
+Collection and snapshot responses retain stable values and `effect_key`.
+`printing_effect` is a compatibility selection hint, not an asset catalogue or
+publication guarantee. It no longer carries bundled candidate keys or fingerprints.
+Consumers resolve and verify exact base, manifest, version, role and asset hashes
+from the publisher. CSV round trips preserve values, not decorated labels.
+Existing custom names and quantities are not migrated.
+
+Source and normalization research remains historical evidence under `docs/`.
+`docs/historical/printing_treatment_bindings.json` preserves the old binding file;
+its former generator is retired as a runtime workflow. New cards using existing
+renderer types are published through the contribution workflow without adding app
+card IDs, per-language mappings or bundled fingerprints.
+
+`GET /api/collection/` supports `printing_detail=<value>` for an exact detail,
+`printing_detail_status=custom` for entries containing at least one unmapped
+custom tag, and `printing_detail_status=unselected` for entries with a compatible
+mapped treatment but none selected. These filters and all tag operations are
+independent of the user's Advanced Holo rendering preference. No separate review
+or replacement endpoint is introduced.
+
+
 ### Decks
 
 Decks are backed by the shared Binder/Card List tables; these compatibility
@@ -275,8 +322,8 @@ responses.
 | GET | `/api/analytics/investment-tracker` | Portfolio history |
 | GET | `/api/analytics/species-duplicates` | Owner-scoped species with at least two distinct language-specific printings; accepts `price_field` and returns printing quantities, weighted unit prices, values and owner-photo flags |
 | GET | `/api/analytics/new-sets` | Analytics new sets |
-| GET | `/api/social/leaderboard` | Multi-user leaderboard |
-| GET | `/api/social/compare/{user_id}` | Multi-user comparison |
+| GET | `/api/social/leaderboard` | Multi-user leaderboard; rows carry value, P&L and role, not purchase-cost totals. Retained P&L statistics can still allow spending to be inferred. |
+| GET | `/api/social/compare/{user_id}` | Multi-user comparison; same per-user stats as the leaderboard |
 | GET | `/api/social/achievements/{user_id}` | Achievement progress |
 | GET | `/api/github/contributors` | Public GitHub contributors feed |
 | GET | `/api/community/supporters` | Fresh, strictly validated public supporter registry projection; returns `503` with `Cache-Control: no-store` on any upstream or validation failure |
@@ -345,8 +392,8 @@ included in these species statistics, but remain reachable in Collection.
 | POST | `/api/sync/` | Admin-only full sync |
 | POST | `/api/sync/prices` | Admin-only small price sync |
 | POST | `/api/sync/prices/all` | Admin-only forced price sync for all tracked cards |
-| POST | `/api/sync/reschedule-full` | Reschedule full sync |
-| POST | `/api/sync/reschedule-prices` | Reschedule price sync |
+| POST | `/api/sync/reschedule-full` | Admin-only full sync rescheduling |
+| POST | `/api/sync/reschedule-prices` | Admin-only price sync rescheduling; existing interval handling and defaults are unchanged |
 | GET | `/api/sync/status` | Sync status and history |
 | GET | `/api/images/card/{card_id}/{size}` | Card image proxy/cache |
 | GET | `/api/images/set/{set_id}/{image_type}` | Set logo/symbol proxy/cache |

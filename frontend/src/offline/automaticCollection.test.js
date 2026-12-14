@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest'
-import { createAutomaticCollection } from './automaticCollection'
+import { createAutomaticCollection, shouldWake } from './automaticCollection'
 
 const fixture = () => {
   const manifest = { version: 1, items: [], image_urls: [] }
@@ -114,5 +114,18 @@ describe('automatic collection downloads', () => {
     expect(options.setPolicy).toHaveBeenCalledWith(true)
     expect(options.onState).toHaveBeenLastCalledWith(expect.objectContaining({ phase: 'saved', complete: true }))
     controller.stop()
+  })
+})
+
+describe('automatic collection wake sources', () => {
+  it('ignores the pageshow of an ordinary first page load', () => {
+    expect(shouldWake({ type: 'pageshow', persisted: false })).toBe(false)
+  })
+
+  it('keeps every other wake source, including a back/forward cache restore', () => {
+    expect(shouldWake({ type: 'pageshow', persisted: true })).toBe(true)
+    expect(shouldWake({ type: 'visibilitychange' })).toBe(true)
+    expect(shouldWake({ type: 'online' })).toBe(true)
+    expect(shouldWake()).toBe(true)
   })
 })

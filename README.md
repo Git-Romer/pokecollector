@@ -20,9 +20,9 @@ Be kind. Be clear. Assume good intent. Keep feedback constructive.
 - 👤 **Creator:** [Gilles Romer](https://romerg.de/)
 - ✉️ **Contact:** [info@romerg.de](mailto:info@romerg.de)
 
-![Version](https://img.shields.io/badge/version-v1.65.1-e3000b?style=flat-square) ![Dark Theme](https://img.shields.io/badge/theme-dark-1a1a2e?style=flat-square) ![TCGdex](https://img.shields.io/badge/card%20data-TCGdex-e3000b?style=flat-square) ![Docker](https://img.shields.io/badge/deploy-Docker-2496ed?style=flat-square) ![FastAPI](https://img.shields.io/badge/backend-FastAPI-009688?style=flat-square) ![React](https://img.shields.io/badge/frontend-React%2018-61dafb?style=flat-square) [![Support animal rescue](https://img.shields.io/badge/support-animal%20rescue-e3000b?style=flat-square)](https://pokecollector.romerg.de/#support)
+![Version](https://img.shields.io/badge/version-v1.66.4-e3000b?style=flat-square) ![Dark Theme](https://img.shields.io/badge/theme-dark-1a1a2e?style=flat-square) ![TCGdex](https://img.shields.io/badge/card%20data-TCGdex-e3000b?style=flat-square) ![Docker](https://img.shields.io/badge/deploy-Docker-2496ed?style=flat-square) ![FastAPI](https://img.shields.io/badge/backend-FastAPI-009688?style=flat-square) ![React](https://img.shields.io/badge/frontend-React%2018-61dafb?style=flat-square) [![Support animal rescue](https://img.shields.io/badge/support-animal%20rescue-e3000b?style=flat-square)](https://pokecollector.romerg.de/#support)
 
-**Current version:** `v1.65.1` · Releases are tracked on the [GitHub Releases page](https://github.com/Git-Romer/pokecollector/releases).
+**Current version:** `v1.66.4` · Releases are tracked on the [GitHub Releases page](https://github.com/Git-Romer/pokecollector/releases).
 
 ![WebApp Preview](preview-homescreen.png)
 
@@ -340,7 +340,7 @@ registration, rollout, account linking/unlinking, recovery, and security details
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `POSTGRES_PASSWORD` | PostgreSQL database password | `changeme` |
+| `POSTGRES_PASSWORD` | Required for bundled Compose. Empty or bundled-default credentials stop startup; existing databases need a matching role-password rotation. See [Database password](docs/DEPLOYMENT.md#database-password). | No usable default |
 
 ### Recommended
 
@@ -380,7 +380,7 @@ registration, rollout, account linking/unlinking, recovery, and security details
 | `VAPID_PRIVATE_KEY` / `VAPID_SUBJECT` | Optional web push (price alerts). Both are optional and are not passed through by the stock `docker-compose.yml`: the signing key is created in `./data/auth` on first use. See [docs/PWA.md](docs/PWA.md). | *(unset)* |
 | `OFFLINE_QUEUE_ENABLED` | Offline scan queue, cached sign-in, sync center and iOS photo-upload hardening. Off by default; setting it back to `false` stops the queue and keeps waiting items on the device. | `false` |
 | `POKECOLLECTOR_VERSION` | Optional frontend and backend image-tag override for controlled deployments and rollbacks. Leave unset to use the exact release bundled with `docker-compose.yml`; `latest` is available only when deliberately requested. | Bundled release version |
-| `CORS_ORIGINS` | Comma-separated list of allowed origins for CORS. If empty, allows all origins. Set to your domain for production (e.g. `https://pokecollector.romerg.de`). | *(all)* |
+| `CORS_ORIGINS` | Comma-separated list of allowed origins for CORS. If empty or `*`, every origin is allowed but credentialed requests are not; set an explicit list to allow credentials from those origins. Set it to your domain for production (e.g. `https://pokecollector.romerg.de`). | *(all, without credentials)* |
 | `PRE_UPGRADE_BACKUP_ENABLED` | Create an automatic SQL backup before startup migrations when an existing install starts on a new app version | `true` |
 | `PRE_UPGRADE_BACKUP_REQUIRED` | Stop startup if the automatic pre-upgrade backup fails. Set to `false` only if you have another verified backup process. | `true` |
 | `PRE_UPGRADE_BACKUP_KEEP` | Number of automatic pre-upgrade backups to retain in `/app/backups`; minimum `1` | `10` |
@@ -606,6 +606,18 @@ Fresh installs do not need this step. Existing installs only use the normal app 
 
 ### App updates
 
+**Before updating:** installations using the bundled `changeme` database password
+must rotate the stored PostgreSQL role password and update their configuration.
+Editing `.env` alone is not rotation. See [Database password](docs/DEPLOYMENT.md#database-password)
+for the maintenance and recovery steps. Private custom-image API clients must
+send their existing bearer token; update the frontend and backend together.
+
+The target release runs cumulative prerequisite checks, including when you skip
+intermediate releases. The normal `docker compose up -d` workflow remains
+supported for installation and updates; the checks run automatically. See
+[Compose startup guard](docs/DEPLOYMENT.md#compose-startup-guard) for the exact
+checks, error logs, limitations and rollback instructions.
+
 PokéCollector creates an automatic SQL backup before startup migrations when an existing install starts on a new app version. This safety backup is there in case something goes wrong during an update or a migration breaks after a version change.
 
 Automatic backups are stored in the mounted backups folder:
@@ -632,9 +644,12 @@ Then update the deployment definition. For an installation created with the
 Quick Start instructions:
 
 ```bash
-curl -fsSL -o docker-compose.yml.new https://github.com/Git-Romer/pokecollector/releases/latest/download/docker-compose.yml
-mv docker-compose.yml.new docker-compose.yml
+curl -fsSL -o docker-compose.yml.new https://github.com/Git-Romer/pokecollector/releases/latest/download/docker-compose.yml &&
+  mv docker-compose.yml.new docker-compose.yml
 ```
+
+For controlled updates, use the exact target release tag instead of `latest`.
+Do not replace your existing `.env` with the example file.
 
 For an existing Git checkout instead, update the checkout:
 
@@ -642,12 +657,21 @@ For an existing Git checkout instead, update the checkout:
 git pull
 ```
 
-Finally, pull and start the release images:
+Finally, pull and start the release images as usual:
 
 ```bash
-docker compose pull
-docker compose up -d
+docker compose pull && docker compose up -d
 ```
+
+Compose runs the prerequisite check automatically and blocks backend startup if
+it fails. The backend also checks before upgrade backups or migrations. No
+separate script or manual check command is required. Fresh installations likewise
+use the normal `docker compose up -d` command after configuring `.env`.
+
+Compose may replace old containers before detecting a failed prerequisite, so
+a blocked startup can mean downtime. The guard prevents migrations until its
+checks pass; it does not guarantee every later migration succeeds or provide
+automatic rollback.
 
 Set `POKECOLLECTOR_VERSION` in `.env` to an exact published version when you
 need a controlled deployment. Remove the override to follow the version bundled

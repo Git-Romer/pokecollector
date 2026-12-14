@@ -1,6 +1,7 @@
 import hashlib
 import re
 import unicodedata
+from services.printing_treatments import PREFIX, TREATMENTS, treatment_key
 
 
 PRINTING_DETAIL_MAX_LENGTH = 80
@@ -30,6 +31,11 @@ def normalize_printing_detail_name(value: str) -> str:
     case, accents, punctuation, and repeated whitespace as the same tag.
     """
     name = clean_printing_detail_name(value)
+    # Reserved identity namespace; legacy matching display names stay custom.
+    if name.startswith(PREFIX):
+        if treatment_key(name) not in TREATMENTS:
+            raise ValueError("Unknown effect-mapped printing detail.")
+        return name
     decomposed = unicodedata.normalize("NFKD", name.casefold())
     without_marks = "".join(char for char in decomposed if not unicodedata.combining(char))
     normalized = re.sub(r"[\W_]+", " ", without_marks, flags=re.UNICODE)
@@ -74,7 +80,7 @@ def parse_printing_details_csv(value: str | None) -> list[str]:
 
 
 def format_printing_details_csv(values) -> str:
-    names = [getattr(value, "name", value) for value in (values or [])]
+    names = [getattr(value, "value", getattr(value, "name", value)) for value in (values or [])]
     return PRINTING_DETAIL_CSV_SEPARATOR.join(
         display_name for display_name, _normalized_name in normalize_printing_details(names)
     )

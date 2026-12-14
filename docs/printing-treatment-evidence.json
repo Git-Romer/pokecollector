@@ -1,0 +1,2598 @@
+{
+  "scope": "English main-finish Holo only. Treatment family, not a claim of exact Cosmos-paper subvariant or physical fidelity. No publication authorization.",
+  "references_note": "Physical reprint references corroborate explicit Malie source effect metadata; market sources are supporting evidence, not primary publisher documentation. Appletun excluded due conflicting language evidence.",
+  "identities": [
+    {
+      "card_id": "swsh1-14",
+      "language": "en",
+      "finish": "Holo",
+      "name": "Rillaboom",
+      "references": [
+        {
+          "url": "https://tcgcharts.com/pokemon/sword-shield/rillaboom-cosmos-fall-2020-collector-chest-14",
+          "excerpt": "/\nAll Sets\nMarket Overview\nMarketplaces\nDiscover\nResearch\nProfile\nUSD\nRillaboom\nRillaboom 14/202\n$368.50 PSA 10\nOverview Markets Activity Sales Variants About Insights\nRillaboom 14/202 (Cosmos Fall 2020 Collector Chest)\nPokémon / Sword & Shield Sword & Shield symbol\nEnglish Rare Holo 2020\n$368.50 PSA 10\nN/A (3M)\n$0.26 Raw\nRillaboom\nRegular card shown\nSign in to Add Buy/Sell\nMarket cap\ni\n$13,401 #19,364\nVolume (30d)\nN/A\nGraded Population\ni\n101\nPSA 10 count\n36\nPSA 10 rate\n36.7%\n\n...\n\nCard Markets\n\nAll Marketplace Auction\n* # | Platform | Currency | Price (Raw) | Price (PSA 10) | 30d Volume | Volume % | Confidence | Last Sale\n*  |  |  |  |  |  |  |  | \n*  |  |  |  |  |  |  |  | \n\nRecent Sales\n\n"
+        },
+        {
+          "url": "https://www.pricecharting.com/game/pokemon-sword-%26-shield/rillaboom-cosmos-holo-14",
+          "excerpt": "* Market\n* Buy\n* Sell\n* Newest Listings\n* More\n* Funko Pops\n* Comics\n* Coins\n* LEGO Sets\n* Sports Cards\nTrading Cards > Pokemon Cards > Pokemon Sword & Shield\n\nRillaboom [Cosmos Holo] #14 Pokemon Sword & Shield\n\nRillaboom [Cosmos Holo] #14 Pokemon Sword & Shield Prices\nGrade Your Cards..\nPSA $25 Off Code: PC25 Code: PC25\nCGC\n* \n* In One Click\n* With Details\n+ Collection\n* + Wishlist\n* Buy/Sell\n* Item Details\n* Show Historic Prices\nAdd this item to your collection. Keep track of your collection value over time. Ok\nCompare vs Other Items\n* Ungraded | Grade 7 | Grade 8 | Grade 9 | Grade 9.5 | PSA 10 |\n\n...\n\n* volume: rare | volume: rare | volume: rare | \nCompare Prices\nUngraded Sold Listings (5"
+        },
+        {
+          "url": "https://www.danireon.com/collections/pokemon-singles/products/rillaboom-014-202-cosmos-holo-sword-shield-base-set",
+          "excerpt": "* Home\n* Pokémon Card TCG Singles\n* Rillaboom (014/202) (Cosmos Holo) [Sword...\nPokémon\n\nRillaboom (014/202) (Cosmos Holo) [Sword & Shield: Base Set]\n\n$1.99 CAD $-1.99 CAD Off Unit price /\nShipping calculated at checkout.\nor 4 payments of $0.50 CAD with Sezzle\nⓘ\nTitle:\n* Near Mint Holofoil\n* Lightly Played Holofoil\n* Moderately Played Holofoil\n* Damaged Holofoil\n* Heavily Played Holofoil\n* Near Mint\n* Lightly Played\n* Moderately Played\n* Heavily Played\n* Damaged\nQuantity\nDecrease Increase\nAdd to cart\nMore payment options\nPRODUCT DESCRIPTION\n* Set: | Sword & Shield: Base Set\n* Type: | Grass\n* Rarity: | Promo\n* Retreat cost: | 3\nSHIPPING POLICY & FEES\nNote that orders shipped outside of Canada"
+        },
+        {
+          "url": "https://bulbapedia.bulbagarden.net/wiki/Rillaboom_(Sword_%26_Shield_14)",
+          "excerpt": ""
+        }
+      ],
+      "candidates": [
+        {
+          "candidate_key": "en_swsh1-14_holo_swholo_e8d2aa43e7ab",
+          "foil_profile": "swholo",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "SwHolo"
+          },
+          "source_sha256": "e8d2aa43e7ab54efd0e4b13b1b710e6ef741c662d67683740c2c868823c2fb01",
+          "base_sha256": "53b4b531d35c611f601c4e60861aa2a110cc104ed5219733f50fdf03ca6b5e2a",
+          "assets": {
+            "mask.png": {
+              "sha256": "a5f2fad20eeaf2ca384aacb82facb3e0360e8895a468bd715bba45ab088a54cc",
+              "bytes": 128738,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "103d98c885ed000669ff57df3254db0bfe3baa8ce0cf7483f5286736cd5b5127",
+              "bytes": 88337,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "adc5377b-42c5-4cdb-b7c4-cb619be0aaea",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH1-SSH/en_US-SWSH1-014-rillaboom-std.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh1/14/high.webp",
+              "mappingRule": "published_swholo_recipe",
+              "catalogueDetailSha256": "17f15cc68ec43e3fd3e6dfc754f95256d21f6556c13c4d85fbe474def21747f1"
+            }
+          ],
+          "proposed_printing_detail": "@holo/striped"
+        },
+        {
+          "candidate_key": "en_swsh1-14_holo_cosmos_26cb8186a219",
+          "foil_profile": "cosmos",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "Cosmos"
+          },
+          "source_sha256": "26cb8186a219c74dffdb4c6b797540b83b6bfb219685969058b3b966f7ab8e68",
+          "base_sha256": "53b4b531d35c611f601c4e60861aa2a110cc104ed5219733f50fdf03ca6b5e2a",
+          "assets": {
+            "mask.png": {
+              "sha256": "691c38f7b00e62e00ccb3dafdc5ef9c079d4eb533279670fc15def5333385ce9",
+              "bytes": 136209,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "d436862d1e7dd4ff76e1fac4f3246894b1b3f4e4ed1fff2712c691743c3e14c0",
+              "bytes": 97065,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "540941fd-9bee-4764-a0c8-b9114f96fd89",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH1-SSH/en_US-SWSH1-014-rillaboom-std-a.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh1/14/high.webp",
+              "mappingRule": "source_cosmos_effect_existing_cosmos_profile",
+              "catalogueDetailSha256": "17f15cc68ec43e3fd3e6dfc754f95256d21f6556c13c4d85fbe474def21747f1"
+            }
+          ],
+          "proposed_printing_detail": "@holo/cosmos"
+        }
+      ]
+    },
+    {
+      "card_id": "swsh1-34",
+      "language": "en",
+      "finish": "Holo",
+      "name": "Cinderace",
+      "references": [
+        {
+          "url": "https://pokevalues.com/card/cinderace-cosmos-holo-miscellaneous-cards-and-products-034",
+          "excerpt": "# Cinderace (Cosmos Holo)\n[#034/202](https://pokevalues.com/set/miscellaneous-cards-and-products)\n![Cinderace (Cosmos Holo) 034/202 from Miscellaneous Cards & Products](https://pokevalues.com/cards/229422_400.jpg)\n\nSet[Miscellaneous Cards & Products](https://pokevalues.com/set/miscellaneous-cards-and-products)\nNumber034/202\nRarity[Promo](https://pokevalues.com/rarity/promo)\nSold price movement\nWhere the price has been\n12 months ago$0.35£0.27€0.32\nToday$0.56£0.43€0.51\nChange+$0.21+£0.16+€0.19 (+60.0%)\n\nCinderace (Cosmos Holo) 034/202 from Miscellaneous Cards & Products: price by grade, PSA population and sales in the last 90 days\n| Price type | Pop share | PopulationPop | Sold 90d | Median | "
+        },
+        {
+          "url": "https://bulbapedia.bulbagarden.net/wiki/Cinderace_(Sword_%26_Shield_34)",
+          "excerpt": "Card name\n[Cinderace](https://bulbapedia.bulbagarden.net/wiki/Cinderace_(TCG)#Cinderace)\n\n| **Rarity** | [![Rare Holo](https://archives.bulbagarden.net/media/upload/6/65/Rarity_Rare_Holo.png)](https://bulbapedia.bulbagarden.net/wiki/Rarity) |\n| **English card no.** | 034/202 |\n\n**Cinderace** (Japanese: **エースバーン** *Aceburn*) is a [Fire-type](https://bulbapedia.bulbagarden.net/wiki/Fire_(TCG)) Stage 2 Pokémon card. It was first released as part of the [Sword & Shield](https://bulbapedia.bulbagarden.net/wiki/Sword_%26_Shield_(TCG)) expansion.\n\nA Cosmos Holofoil version of the Sword & Shield print was available in [Costco](https://en.wikipedia.org/wiki/Costco)-exclusive [Galar Pals Mini Tin 5-Pa"
+        },
+        {
+          "url": "https://egcollectible.com/products/cinderace-034-202-cosmos-holo",
+          "excerpt": "# Cinderace - 034/202 (Cosmos Holo)\nPokemon\n$2.00\n## Product Details\n- **Card Number / Rarity:**034/202 / Promo\n- **Card Type / HP / Stage:**Fire / 170 / Stage 2\n- **Card Text:****Ability — Libero**\nOnce during your turn, when this Pokémon moves from your Bench to the Active Spot, you may attach up to 2 Fire Energy cards from your discard pile to it.\n- **Attack 1:**[1RR] Flare Striker (190)\nDiscard 2 Energy from this Pokémon.\n- **Weakness / Resistance / Retreat Cost:**Wx2 / / 1\n- **Artist:**[Kouki Saitou](https://www.tcgplayer.com/search/all/product?q=Kouki+Saitou)"
+        },
+        {
+          "url": "https://bulbapedia.bulbagarden.net/wiki/Cinderace_(Sword_%26_Shield_34)",
+          "excerpt": ""
+        }
+      ],
+      "candidates": [
+        {
+          "candidate_key": "en_swsh1-34_holo_swholo_b91990c919d4",
+          "foil_profile": "swholo",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "SwHolo"
+          },
+          "source_sha256": "b91990c919d41b44ef86100d7d454e8b7a5745f42606977635e2be9764095e9f",
+          "base_sha256": "1ca037aede4732b68189e9b966ea15b82981ac5916df0eac2ae33e2fd0011654",
+          "assets": {
+            "mask.png": {
+              "sha256": "2182d2eacb8d9df2c0da8b46b9119a353885e78ed7b341c805172435081555b0",
+              "bytes": 159682,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "683afdfc63e7c36226b091e13987c8f189956fe8a951dd27fdae636430cee7d1",
+              "bytes": 132983,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "0d2233ac-5911-4a2b-82fe-a76b9e3dd05b",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH1-SSH/en_US-SWSH1-034-cinderace-std.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh1/34/high.webp",
+              "mappingRule": "published_swholo_recipe",
+              "catalogueDetailSha256": "d56f69edaa2a5984cd9d310fbac5b7e5fefdf8c1b1207e5cddb7f27cffe48637"
+            }
+          ],
+          "proposed_printing_detail": "@holo/striped"
+        },
+        {
+          "candidate_key": "en_swsh1-34_holo_cosmos_2f5499134463",
+          "foil_profile": "cosmos",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "Cosmos"
+          },
+          "source_sha256": "2f54991344634141743a09c6070e16e8c17a439f502d89f7eec93c9db45e06d1",
+          "base_sha256": "1ca037aede4732b68189e9b966ea15b82981ac5916df0eac2ae33e2fd0011654",
+          "assets": {
+            "mask.png": {
+              "sha256": "c56995d4df0837d0ce86451ce831294f31e48933752381d3c9ab29be8eb6b48a",
+              "bytes": 174754,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "cfb893456549875926828b6acb27ef8dfad9908d117f4c65d789ca25cca13449",
+              "bytes": 157131,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "25e71b22-3e02-4146-b5a5-0c2e8e9edf34",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH1-SSH/en_US-SWSH1-034-cinderace-std-a.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh1/34/high.webp",
+              "mappingRule": "source_cosmos_effect_existing_cosmos_profile",
+              "catalogueDetailSha256": "d56f69edaa2a5984cd9d310fbac5b7e5fefdf8c1b1207e5cddb7f27cffe48637"
+            }
+          ],
+          "proposed_printing_detail": "@holo/cosmos"
+        }
+      ]
+    },
+    {
+      "card_id": "swsh1-76",
+      "language": "en",
+      "finish": "Holo",
+      "name": "Boltund",
+      "references": [
+        {
+          "url": "https://pricecharting.com/game/pokemon-sword-&-shield/boltund-cosmos-holo-76",
+          "excerpt": "[ Boltund Cosmos Swirl Holo Rare Pokemon TCG Card (#076/202 - Sword & Shield 2020) 076/202](https://www.ebay.com/itm/267740119930?nordt=true&rt=nc&mkevt=1&mkcid=1&mkrid=711-53200-19255-0&campid=5338999485&customid=noId&toolid=10001) [eBay]\n$2.99"
+        },
+        {
+          "url": "https://thelabtcg.com/card/268050%3AHolofoil",
+          "excerpt": "# Boltund 076/202 Cosmos Holo\n[![Boltund - 076/202 (Cosmos Holo)](https://tcgplayer-cdn.tcgplayer.com/product/268050_400w.jpg)](https://thelabtcg.com/out/tcgplayer?product_id=268050&issue_id=2026-11-22&section_name=card_detail&product_type=single&product_name=Boltund+-+076%2F202+%28Cosmos+Holo%29&price=0.34&placement=hero_image&page_path=%2Fcard%2F268050%253AHolofoil)\n\nStage 1 Pokémon · 120 HP · Lightning\n- 2Bite50\n- 1Electric Dash160\nDuring your next turn, this Pokémon can't attack.\nWeakness Fx2 · Retreat 0"
+        },
+        {
+          "url": "https://pokevalues.com/card/boltund-cosmos-holo-miscellaneous-cards-and-products-076",
+          "excerpt": "# Boltund (Cosmos Holo)\n[#076/202](https://pokevalues.com/set/miscellaneous-cards-and-products)\n![PSA graded](https://pokevalues.com/graders/psa.png)\nBoltund (Cosmos Holo) 076/202 from Miscellaneous Cards & Products: price by grade, PSA population and sales in the last 90 days\n| Price type | Pop share | PopulationPop | Sold 90d | Median | Price |\n|---|---|---|---|---|---|\n| Raw | | – | – | – | $0.58£0.44€0.53 |\n| PSA 9 | | – | – | – | $39.97£30.52€36.46 |\nPriced from 53 completed sales, updated Nov 23, 2026."
+        },
+        {
+          "url": "https://bulbapedia.bulbagarden.net/wiki/Boltund_(Sword_%26_Shield_76)",
+          "excerpt": ""
+        }
+      ],
+      "candidates": [
+        {
+          "candidate_key": "en_swsh1-76_holo_swholo_77bb7915d5e4",
+          "foil_profile": "swholo",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "SwHolo"
+          },
+          "source_sha256": "77bb7915d5e4004412c11251968f29de7b706c054707bae55e7e89e04575e1bf",
+          "base_sha256": "e638ccea3e5011087970ed04097f352bbb3f8f68a4cef0f0ff2df45ea5e69cce",
+          "assets": {
+            "mask.png": {
+              "sha256": "d6c28fa4dabe039dcedc1e35ea48e4de4a009802dc1335f9ab6f2592f59714d7",
+              "bytes": 125069,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "21a5cc188c0c6c9ad999082a0e20566b4c3bbddbef4a6e221c60cd74cd6985f7",
+              "bytes": 122968,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "9483f9a2-5e68-40a1-9e16-bd2b89070fd9",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH1-SSH/en_US-SWSH1-076-boltund-std.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh1/76/high.webp",
+              "mappingRule": "published_swholo_recipe",
+              "catalogueDetailSha256": "41c9a09bc5de9fd459ae532577d45d0f18d5c4224042c34312f2fac4c6b1625f"
+            }
+          ],
+          "proposed_printing_detail": "@holo/striped"
+        },
+        {
+          "candidate_key": "en_swsh1-76_holo_cosmos_e4b21d00e78a",
+          "foil_profile": "cosmos",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "Cosmos"
+          },
+          "source_sha256": "e4b21d00e78ab6315a826150a2aa1a2496e62d320d1523f1c3e311248344d6ae",
+          "base_sha256": "e638ccea3e5011087970ed04097f352bbb3f8f68a4cef0f0ff2df45ea5e69cce",
+          "assets": {
+            "mask.png": {
+              "sha256": "fd3a18e6df4dbb0c325f7c194cd30a965c36cf703be0e17a8defa9a940fd7dee",
+              "bytes": 160771,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "ac86a364222281a60f057c4e4972c57da1e586d51fc9b733997a40db744f7f9e",
+              "bytes": 163616,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "3695994e-4518-44c7-a079-ce83036e3d25",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH1-SSH/en_US-SWSH1-076-boltund-std-a.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh1/76/high.webp",
+              "mappingRule": "source_cosmos_effect_existing_cosmos_profile",
+              "catalogueDetailSha256": "41c9a09bc5de9fd459ae532577d45d0f18d5c4224042c34312f2fac4c6b1625f"
+            }
+          ],
+          "proposed_printing_detail": "@holo/cosmos"
+        }
+      ]
+    },
+    {
+      "card_id": "swsh10-045",
+      "language": "en",
+      "finish": "Holo",
+      "name": "Keldeo",
+      "references": [
+        {
+          "url": "https://www.pkmnprices.com/catalog/cards/35223",
+          "excerpt": "Keldeo (Cosmos Holo) 045/189 (Miscellaneous Cards & Products): price and value | PkmnPrices Rarity Holo Rare Pattern Cosmos Holo HP 110 Stage Basic Type Pokemon Energy Weakness ×2 Retreat Artist Naoyo Kimura Attacks - Smash Kick 20 - Line Force 10+ This attack does 20 more damage for each of your Benched Pokémon. Flavor NO. 647 Colt Pokémon HT: 4'7\" WT: 106.9 lbs. When it is resolute, its body fills with power and it becomes swifter. Its jumps are then too fast to follow. ... Pattern ... HP 110 Stage ... Type ... Energy ... ×2 Retreat Artist Naoyo Kimura Attacks - Smash Kick 20 - Line Force 10+ This attack does 20 more damage for each of your Benched Pokémon. Flavor NO. 647 Colt Pokémon HT: "
+        },
+        {
+          "url": "https://tcgpromos.com/cards/pokemon-swsh10-045-cos",
+          "excerpt": "Keldeo 045/189 Cosmos Holo - Astral Radiance Pokémon Promo | TCG Promos Card art: TCGdex card art reference ↗ · this page documents the Cosmos Holo print Sealed product This card comes sealed in Virizion V Box · Product photo: Bulbagarden Archives ↗ # Keldeo Cosmos Holo 045/189 · Astral Radiance Non Holo Cosmos Holo Language English Selected print Cosmos Holofoil print Packaging Sealed retail product Distribution Virizion V Box Release date October 14, 2022 ## How this promo reached collectors Keldeo 045/189 is an expansion-numbered card from Astral Radiance. This page documents the Cosmos Holofoil print distributed via Virizion V Box. It carries the regular Astral Radiance set number and sy"
+        },
+        {
+          "url": "https://www.cardtrader.com/en-EU/cards/314197-keldeo-cosmos-holo-promo-045-189-miscellaneous-promos",
+          "excerpt": "## Keldeo(Cosmos Holo Promo | 045/189) View all 13 versions CT Min Price — CT Market Price — US Market Price — This is a promotional card from the \" Virizion V Box\", released on October 16, 2022. French, German, and Italian versions of the box included an Electrode card with a different Holofoil treatment."
+        },
+        {
+          "url": "https://bulbapedia.bulbagarden.net/wiki/Keldeo_(Astral_Radiance_45)",
+          "excerpt": ""
+        }
+      ],
+      "candidates": [
+        {
+          "candidate_key": "en_swsh10-045_holo_swholo_51bfcb4c79fb",
+          "foil_profile": "swholo",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "SwHolo"
+          },
+          "source_sha256": "51bfcb4c79fb52c2b9494f2c85ecb1ac8cfa3f5397e86d7b24f6b63cc983f256",
+          "base_sha256": "df2334d9f898c1dd5cd77851f3c41a3876436e4ed980112bbf37e5baecc21e69",
+          "assets": {
+            "mask.png": {
+              "sha256": "366ad3fd613292c6170039aa4c33e7a71bb63045dce0db46bfc4cc65eb85eaa7",
+              "bytes": 133144,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "ae3049d13a75f6a9c23e364d8e7c91dba904393024c57ce54d782b901a6e85c2",
+              "bytes": 127072,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "a49802fa-60fb-4721-acde-a212c0763481",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH10-ASR/en_US-SWSH10-045-keldeo-std.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh10/045/high.webp",
+              "mappingRule": "published_swholo_recipe",
+              "catalogueDetailSha256": "b4ee16c2f156b3b51dc65c6013372504cee2e0826240bd2d357f2e70ad6d55c1"
+            }
+          ],
+          "proposed_printing_detail": "@holo/striped"
+        },
+        {
+          "candidate_key": "en_swsh10-045_holo_cosmos_5c46da2d8363",
+          "foil_profile": "cosmos",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "Cosmos"
+          },
+          "source_sha256": "5c46da2d83637750f95cd7ae7b81e104d68d9c8cd8012e3bdf80283faea7373f",
+          "base_sha256": "df2334d9f898c1dd5cd77851f3c41a3876436e4ed980112bbf37e5baecc21e69",
+          "assets": {
+            "mask.png": {
+              "sha256": "cc742d224474f572e986b1ae8ab798f8bb6c2038ada5697b7ada2d4435a6f309",
+              "bytes": 164057,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "d02c9cf1c6f9d7aa02b5cb2289c46aecdc5d3ab08ca9a965f5cb38b760b776f8",
+              "bytes": 172840,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "8f7ed208-569a-4d4d-aa82-52e0d0720d66",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH10-ASR/en_US-SWSH10-045-keldeo-std-a.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh10/045/high.webp",
+              "mappingRule": "source_cosmos_effect_existing_cosmos_profile",
+              "catalogueDetailSha256": "b4ee16c2f156b3b51dc65c6013372504cee2e0826240bd2d357f2e70ad6d55c1"
+            }
+          ],
+          "proposed_printing_detail": "@holo/cosmos"
+        }
+      ]
+    },
+    {
+      "card_id": "swsh10.5-052",
+      "language": "en",
+      "finish": "Holo",
+      "name": "Blissey",
+      "references": [
+        {
+          "url": "https://pokevalues.com/card/blissey-cosmos-holo-miscellaneous-cards-and-products-052",
+          "excerpt": "# Blissey (Cosmos Holo)\n[#052/078](https://pokevalues.com/set/miscellaneous-cards-and-products)\n\nSet[Miscellaneous Cards & Products](https://pokevalues.com/set/miscellaneous-cards-and-products)\nNumber052/078\nRarity[Promo](https://pokevalues.com/rarity/promo)\nSold price movement\nWhere the price has been\n12 months ago$1.81£1.37€1.64\nToday$1.99£1.51€1.81\nChange+$0.18+£0.14+€0.16 (+9.9%)\n\nBlissey (Cosmos Holo) 052/078 from Miscellaneous Cards & Products: price by grade, PSA population and sales in the last 90 days\n| Price type | Pop share | PopulationPop | Sold 90d | Median | Price |\n|---|---|---|---|---|---|\n| Raw | | – | – | – | $1.99£1.51€1.81 |\n| PSA 6 | | 1 | – | – | – |\n| PSA 7 | | 2 | – |"
+        },
+        {
+          "url": "https://kardextcg.app/card/pgo-52",
+          "excerpt": "$0.77 raw Near Mint · Cosmos Holo\nBlissey from Pokémon GO is worth $0.77 raw Near Mint, synced November 12, 2026. A PSA 10 copy sells around $705.74. +26.2% over the last 30 days.\n## Blissey Price History\nRaw Near Mint market price (Cosmos Holo), recorded daily by Kardex since April 1, 2026: 224 days, +133.3% from $0.33. Low $0.33, high $0.79.\n\n| Variant | Condition | Market price | 30 days |\n|---|---|---|---|\n| Cosmos Holo | Raw NM | $0.77 | +26.2% |\n| Reverse Holo | Raw NM | $0.38 | +15.2% |\n| Holo | Raw NM | $0.32 | +23.1% |\nRarity**Rare Holo**\nSet**Pokémon GO**\nNumber**052/078**\nHP**200**\nType**Colorless**\nIllustrator**Teeziro**\n## Blissey Graded Prices\n| Grader | Grade | Market price | "
+        },
+        {
+          "url": "https://pricecharting.com/game/4442139",
+          "excerpt": "Blissey [Cosmos Holo] #52 Pokemon Go\n| Ungraded | Grade 7 | Grade 8 | Grade 9 | Grade 9.5 | PSA 10 | |\n|---|---|---|---|---|---|---|\n| $1.93 -$0.03 | - | $5.00 $0.00 | $16.85 $0.00 | $19.00 $0.00 | $53.75 $0.00 | + |\n| 2 sales per week | rare | 1 sale per year | 4 sales per year | rare | 2 sales per year | + |\n\n| 2024-10-12 | ![](/images/lock.gif) Time Warp shows photos of completed sales. [>Subscribe](/pricecharting-pro?f=salesPhotos) ($6/month) to see photos. OK | [ Pokémon TCG Blissey Pokemon Go 052/078 Promo Cosmos Holo Rare CGC 8.5 MINT ✨ 052/078](https://www.ebay.com/itm/167006492941?nordt=true&rt=nc&mkevt=1&mkcid=1&mkrid=711-53200-19255-0&campid=5338999485&customid=noId&toolid=10001) "
+        },
+        {
+          "url": "https://bulbapedia.bulbagarden.net/wiki/Blissey_(Pok%C3%A9mon_GO_52)",
+          "excerpt": ""
+        }
+      ],
+      "candidates": [
+        {
+          "candidate_key": "en_swsh10.5-052_holo_swholo_518a98e5451c",
+          "foil_profile": "swholo",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "SwHolo"
+          },
+          "source_sha256": "518a98e5451c6d9b4a1d657a8d78144f47b058985379ee220640a6f8293c9f20",
+          "base_sha256": "a35a579fe4822bfa6d2d38d25ffebf63dbe3399f1f07b2aa281358af57fadf59",
+          "assets": {
+            "mask.png": {
+              "sha256": "f4453be7fbf48e059bcec96ca0cf365f298eb823cc496bb677b04dee480399ef",
+              "bytes": 122614,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "8513434e8de0bffa1bd6955bed5986f882cf6b5f1925927b3c90bceb6032de48",
+              "bytes": 107632,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "b6c2ea14-8c12-44ad-b7b8-dfdc5653eda7",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/PGO/en_US-PGO-052-blissey-std.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh10.5/052/high.webp",
+              "mappingRule": "published_swholo_recipe",
+              "catalogueDetailSha256": "48d727e3bd6bfb5aed81f838a4a3ed832cd77aa4036c3fdae6c005109ac6c277"
+            }
+          ],
+          "proposed_printing_detail": "@holo/striped"
+        },
+        {
+          "candidate_key": "en_swsh10.5-052_holo_cosmos_07b7f4220d4e",
+          "foil_profile": "cosmos",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "Cosmos"
+          },
+          "source_sha256": "07b7f4220d4e351d9e93cf5f3c8e786fd40d4bf5183564426c74413fb9d3530d",
+          "base_sha256": "a35a579fe4822bfa6d2d38d25ffebf63dbe3399f1f07b2aa281358af57fadf59",
+          "assets": {
+            "mask.png": {
+              "sha256": "f7e8a92765f4297809acb359ed133b2f76092d5b8540ff24bc70a67973c00e15",
+              "bytes": 142031,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "e5614e5538af834591dcacf0c60d57b9f4ebf7fd09e98695e44736e6046f8ecf",
+              "bytes": 147033,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "3ebe052d-01f7-4863-ae11-84e521788a39",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/PGO/en_US-PGO-052-blissey-std-a.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh10.5/052/high.webp",
+              "mappingRule": "source_cosmos_effect_existing_cosmos_profile",
+              "catalogueDetailSha256": "48d727e3bd6bfb5aed81f838a4a3ed832cd77aa4036c3fdae6c005109ac6c277"
+            }
+          ],
+          "proposed_printing_detail": "@holo/cosmos"
+        }
+      ]
+    },
+    {
+      "card_id": "swsh10.5-055",
+      "language": "en",
+      "finish": "Holo",
+      "name": "Snorlax",
+      "references": [
+        {
+          "url": "https://bulbapedia.bulbagarden.net/wiki/Snorlax_(Pok%C3%A9mon_GO_55)",
+          "excerpt": "# Snorlax (Pokémon GO 55) | Snorlax カビゴン Kabigon | | | --- | --- | | Pokémon GO print Illus. N-DESIGN Inc. | | --- | | Evolution stage | Basic Pokémon | | --- | --- | | Card name | Snorlax | | Type | Colorless | | HP | 150 | | weakness ×2 resistance None retreat cost | | | English expansion | Pokémon GO | | --- | --- | | Rarity | | | English card no. | 055/078 | | Japanese expansion | Pokémon GO | | Japanese rarity | | | Japanese card no. | 056/071 | | For more information on this Pokémon's species, see Snorlax. | | --- | Snorlax (Japanese: カビゴン Kabigon) is a Colorless-type Basic Pokémon card. It is part of the Pokémon GO expansion. ## Card text Block とおせんぼ As long as this Pokémon is in the "
+        },
+        {
+          "url": "https://www.pricecharting.com/game/pokemon-go/snorlax-cosmos-holo-55",
+          "excerpt": "# Snorlax [Cosmos Holo] #55 Pokemon Go | Ungraded | Grade 7 | Grade 8 | Grade 9 | Grade 9.5 | PSA 10 | | | --- | --- | --- | --- | --- | --- | --- | | $6.10 -$0.88 | $20.50 $0.00 | $20.50 $0.00 | $55.14 $0.00 | $61.00 $0.00 | $1,967.07 +$56.93 | + | | volume: 1 sale per day | volume: 3 sales per year | volume: 1 sale per month | volume: 1 sale per week | volume: rare | volume: 4 sales per year | + | | Grade 9 | Grade 9.5 | PSA 10 | | | | | | $55.14 $0.00 | $61.00 $0.00 | $1,967.07 +$56.93 | | | | | | volume: 1 sale per week | volume: rare | volume: 4 sales per year | | | | | Ungraded Sold Listings (60) Grade 7 Sold Listings (6) Grade 8 Sold Listings (24) Grade 9 Sold Listings (30) PSA 10 Sol"
+        },
+        {
+          "url": "https://tcgcharts.com/pokemon/pokemon-go/snorlax-cosmos-pokemon-go-tins-55",
+          "excerpt": "Snorlax 55/78 (Cosmos-Pokemon Go Tins) Price · Pokémon GO Snorlax 55/78 $2,500.00 PSA 10 Snorlax 55/78 (Cosmos-Pokemon Go Tins) $2,500.00 PSA 10 N/A (3M) $9.77 Raw Regular card shown Market cap i $110,812 #8,686 Volume (30d) N/A Graded Population 729 PSA 10 count 39 PSA 10 rate 10.9% ### Grade information ... # Snorlax 55/78 (Cosmos-Pokemon Go Tins) $2,500.00 PSA 10 N/A (3M) $9.77 Raw English Rare Holo 2022 ## Statistics Market cap $110,812 #8,686 Volume (30d) N/A Graded Population i 729 PSA 10 count 39 PSA 10 rate 10.9% ... ## About Snorlax 55/78 Snorlax is a Rare Holo Pokémon card from the Pokémon GO set, released in July 2022, where it appears as card 55/78. This page tracks the Cosmos-Po"
+        },
+        {
+          "url": "https://bulbapedia.bulbagarden.net/wiki/Snorlax_(Pok%C3%A9mon_GO_55)",
+          "excerpt": ""
+        }
+      ],
+      "candidates": [
+        {
+          "candidate_key": "en_swsh10.5-055_holo_swholo_bd649fa7caef",
+          "foil_profile": "swholo",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "SwHolo"
+          },
+          "source_sha256": "bd649fa7caef62b55eb03f1b887c90ad8f9f24a8e095b99d34bae2964f23264e",
+          "base_sha256": "4256a71eee1e25d30ff16cb19038c45a937a873eeca3737d1de0d3145afd0405",
+          "assets": {
+            "mask.png": {
+              "sha256": "a1bc936fa6711b23f57eecb4d8aa8aefe193ab875768544e4f23e147345c8739",
+              "bytes": 112688,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "a555900bdd9899adbaa245bead74c5db8a302fc85973d2059e7a82948411dd48",
+              "bytes": 107368,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "f4b46566-8bca-4edb-831a-4a2cdeaad8a8",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/PGO/en_US-PGO-055-snorlax-std.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh10.5/055/high.webp",
+              "mappingRule": "published_swholo_recipe",
+              "catalogueDetailSha256": "85339ca2c1a2492e4ba10f9f2cc26f25d96fb916b12aca083299c25442eeac3c"
+            }
+          ],
+          "proposed_printing_detail": "@holo/striped"
+        },
+        {
+          "candidate_key": "en_swsh10.5-055_holo_cosmos_0faaa9601fc2",
+          "foil_profile": "cosmos",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "Cosmos"
+          },
+          "source_sha256": "0faaa9601fc2056966b0ee3854407e612d9b3a65ae952729f9359b4a04e95939",
+          "base_sha256": "4256a71eee1e25d30ff16cb19038c45a937a873eeca3737d1de0d3145afd0405",
+          "assets": {
+            "mask.png": {
+              "sha256": "b21afa73128fe0f4cbed1de002236cc89f8d6237a4d26e2c625c14c44e90e22d",
+              "bytes": 147261,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "9783298c95bbe9999b1d7bf7fa50ccfedf437fe8d4e31af502cccbc79d474b60",
+              "bytes": 159237,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "02d32bcf-6a7d-4097-b953-542ab7ba7e19",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/PGO/en_US-PGO-055-snorlax-std-a.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh10.5/055/high.webp",
+              "mappingRule": "source_cosmos_effect_existing_cosmos_profile",
+              "catalogueDetailSha256": "85339ca2c1a2492e4ba10f9f2cc26f25d96fb916b12aca083299c25442eeac3c"
+            }
+          ],
+          "proposed_printing_detail": "@holo/cosmos"
+        }
+      ]
+    },
+    {
+      "card_id": "swsh12-036",
+      "language": "en",
+      "finish": "Holo",
+      "name": "Articuno",
+      "references": [
+        {
+          "url": "https://tcgrate.com/pokemon/miscellaneous-cards-and-products/articuno-cosmos-holo-036-195/",
+          "excerpt": "PK Pokémon\nOverview Prices Top cards Sets Rarity Card types Finish Years Releases Sealed\n1. tcgrate\n2. Games\n3. Pokémon\n4. Sets\n5. Miscellaneous Cards & Products\n6. Articuno (Cosmos Holo)\nArticuno (Cosmos Holo) (036/195), Miscellaneous Cards & Products — Pokémon card price Buy on eBay → graded, used and current listings\nWe may earn a commission if you buy through this link. It never changes the price you see or the numbers on this page.\nPokémon · Miscellaneous Cards & Products · #036/195 · Promo\n\nArticuno (Cosmos Holo)\n\nPokémon card price for Articuno (Cosmos Holo): $1.95 market, from $0.96 at the cheapest listing, Holofoil printing, updated Dec 3, 2026. Full price history since Feb 8, 2024 "
+        },
+        {
+          "url": "https://www.pricecharting.com/game/pokemon-silver-tempest/articuno-cosmos-holo-36",
+          "excerpt": "* Sports Cards\nTrading Cards > Pokemon Cards > Pokemon Silver Tempest\n\nArticuno [Cosmos Holo] #36 Pokemon Silver Tempest\n\nArticuno [Cosmos Holo] #36 Pokemon Silver Tempest Prices\nGrade Your Cards..\nPSA $25 Off Code: PC25 Code: PC25\nCGC\n* \n* In One Click\n* With Details\n+ Collection\n* + Wishlist\n* Buy/Sell\n* Item Details\n* Show Historic Prices\nAdd this item to your collection. Keep track of your collection value over time. Ok\nCompare vs Other Items\n\n...\n\n* volume: 1 sale per year | volume: rare | volume: rare | \nCompare Prices\nUngraded Sold Listings (60)\nGrade 7 Sold Listings (0)\nGrade 8 Sold Listings (1)\nGrade 9 Sold Listings (1)\nPSA 10 Sold Listings (0)\nAll Sold Listings Ungraded (60) BGS 10"
+        },
+        {
+          "url": "https://www.tcgplayer.com/product/489359/pokemon-miscellaneous-cards-and-products-articuno-cosmos-holo",
+          "excerpt": "All Filters 1\nCondition\nPrinting\nEnglish\nClear Filters\n124 Listings\nAs low as $0.50\n1. All Categories\n2. Pokemon Cards\n3. Miscellaneous Cards & Products\n4. Articuno (Cosmos Holo)\n\nArticuno (Cosmos Holo) - Miscellaneous Cards & Products (MCAP)\n\nMiscellaneous Cards & Products\nArticuno (Cosmos Holo)-0\n\nDirect Logo TCGplayer Direct\n\nNear Mint Holofoil\n$96.91 Free Shipping on Orders Over $50\nSold by pdcards\n1\n1\nof 1\nAdd to Cart\nView 124 Other Listings As low as $0.50\nSell this\nReport a problem\n\nProduct Details\n\n* Card Number / Rarity: 036/195 / Promo\n* Card Type / HP / Stage: Water / 110 / Basic\n* Attack 1: [W] Ice Wing (20)\n* Attack 2: [WW] Wild Freeze (70) This Pokémon also does 50 damage to it"
+        },
+        {
+          "url": "https://bulbapedia.bulbagarden.net/wiki/Articuno_(Silver_Tempest_36)",
+          "excerpt": ""
+        }
+      ],
+      "candidates": [
+        {
+          "candidate_key": "en_swsh12-036_holo_swholo_2e526856ccf9",
+          "foil_profile": "swholo",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "SwHolo"
+          },
+          "source_sha256": "2e526856ccf9d1bb0e2a5b545641d7cd8b7444b04a98aa0e1958258f29f2e47b",
+          "base_sha256": "f67b7c0c87465eab3a0f99af1905f2c65dc10fdff5f2fd3d6bc108ed66928f4e",
+          "assets": {
+            "mask.png": {
+              "sha256": "394e1865e2ca6f702d7dc71658a2858c5b144d769a6e0824ba58f5d5513bc693",
+              "bytes": 146713,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "4b17c6d7df38ea1f5fb770e48cb41d51f3b2f478429d013fdf702d7c9f49ecb6",
+              "bytes": 114858,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "d05a4ae1-4ea2-4993-bbf1-294ffa6a065a",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH12-SIT/en_US-SWSH12-036-articuno-std.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh12/036/high.webp",
+              "mappingRule": "published_swholo_recipe",
+              "catalogueDetailSha256": "8494e659402135b95dffaa4fc3c5b1ac36d58ba8d0a1d7d7ae739688a1a8d129"
+            }
+          ],
+          "proposed_printing_detail": "@holo/striped"
+        },
+        {
+          "candidate_key": "en_swsh12-036_holo_cosmos_1b367a49773d",
+          "foil_profile": "cosmos",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "Cosmos"
+          },
+          "source_sha256": "1b367a49773d4a88214674fcceb3ff2ce304e53df2e49f6601f502f998409491",
+          "base_sha256": "f67b7c0c87465eab3a0f99af1905f2c65dc10fdff5f2fd3d6bc108ed66928f4e",
+          "assets": {
+            "mask.png": {
+              "sha256": "1dc8f53b643fd5e457c71cbae323a4b0e26cde6d0b8d0f13fab94b7d31277fd7",
+              "bytes": 160723,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "c4391599d2694fdd95db52d90f4e8a13e21e04982a40cbf4bd225d679690d16e",
+              "bytes": 146943,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "ac3129f8-7efd-4dd9-9244-269ca1ddc424",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH12-SIT/en_US-SWSH12-036-articuno-std-a.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh12/036/high.webp",
+              "mappingRule": "source_cosmos_effect_existing_cosmos_profile",
+              "catalogueDetailSha256": "8494e659402135b95dffaa4fc3c5b1ac36d58ba8d0a1d7d7ae739688a1a8d129"
+            }
+          ],
+          "proposed_printing_detail": "@holo/cosmos"
+        }
+      ]
+    },
+    {
+      "card_id": "swsh2-54",
+      "language": "en",
+      "finish": "Holo",
+      "name": "Eiscue",
+      "references": [
+        {
+          "url": "https://eacollectibles.com/products/eiscue-054-192-cosmos-holo-054-192-mcap",
+          "excerpt": "# Eiscue - 054/192 (Cosmos Holo) (054/192) (MCAP)\n[## Eiscue - 054/192 (Cosmos Holo) (054/192) (MCAP) ](/products/eiscue-054-192-cosmos-holo-054-192-mcap)\n$0.99 CAD\n$0.99 CAD\nSale Sold out\n| Card Number: | 054/192 |\n|---|---|\n| Rarity: | Holo Rare |\n| Card Type: | Water |\n| HP: | 120 |\n| Stage: | Basic |\n| Card Text: | **Ability — Ice Face** If this Pokemon has full HP, it takes 60 less damage from your opponent's attacks *(after applying Weakness and Resistance)*. |\n| Attack 1: | [2W] Blizzard (70) This attack also does 10 damage to each of your opponent's Benched Pokemon. *(Don't apply Weakness and Resistance for Benched Pokemon.)* |\n| Weakness: | Mx2 |\n| Resistance: | None |\n| Retreat Cos"
+        },
+        {
+          "url": "https://cards.keenable.ai/w/01a242c9-1e3d-73c0-b8e7-df0f95f99189",
+          "excerpt": "Eiscue 054 Cosmos costs from $0.30 (Fanatics Collect) to $39.99 (eBay - sunboy311) across 8 offers.\n8 offers.\n| Offer | Merchant | Price | Rating |\n| --- | --- | ---: | --- |\n| Eiscue (054/192) (Cosmos Holo) \\[Sword & Shield: Rebel Clash\\] - Near Mint Holofoil | Fanatics Collect | $0.30 | |\n\n| Pokemon Trading Card Game Sword & Shield Rebel Clash Holo Rare Eiscue \\#54 | eBay - gearscape | $0.99 | 5.0 (1 reviews) |\n\n| SWSH02: Rebel Clash \\#054/192 Eiscue Cosmos Holo (1 Swirl bottom right) | Whatnot | $18.00 | 5.0 (1 reviews) |"
+        },
+        {
+          "url": "https://pokevalues.com/card/eiscue-cosmos-holo-miscellaneous-cards-and-products-054",
+          "excerpt": "# Eiscue (Cosmos Holo)\n[#054/192](https://pokevalues.com/set/miscellaneous-cards-and-products)\nEiscue (Cosmos Holo) 054/192 from Miscellaneous Cards & Products: price by grade, PSA population and sales in the last 90 days\n| Price type | Pop share | PopulationPop | Sold 90d | Median | Price |\n|---|---|---|---|---|---|\n| Raw | | – | – | – | $1.38£1.05€1.26 |\nPriced from 27 completed sales, updated Nov 22, 2026."
+        },
+        {
+          "url": "https://bulbapedia.bulbagarden.net/wiki/Eiscue_(Rebel_Clash_54)",
+          "excerpt": ""
+        }
+      ],
+      "candidates": [
+        {
+          "candidate_key": "en_swsh2-54_holo_swholo_1aee56a6104b",
+          "foil_profile": "swholo",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "SwHolo"
+          },
+          "source_sha256": "1aee56a6104b6cceedfad2243e069c0ace4618dfbef87a860fef3c2a38742635",
+          "base_sha256": "333d644bae4ae50425eb7b8b51035b865ab887a556987a01bf8f79ca6b193822",
+          "assets": {
+            "mask.png": {
+              "sha256": "d1b8fd055092b9a011e267daa1806c81311dea5cfc64c4e7d5767b57bd5727a5",
+              "bytes": 118128,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "6c4357b82f12b118e8eefd81c37804f936b57df310a4af28d18cfe111a58c33a",
+              "bytes": 112641,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "6d306900-58dc-11ea-8678-1866da0cc068",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH2-RCL/en_US-SWSH2-054-eiscue-std.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh2/54/high.webp",
+              "mappingRule": "published_swholo_recipe",
+              "catalogueDetailSha256": "9702dd671d1c9928226f1fb22ad2c8af1ba5173320456fc01d7d1a2ca524c020"
+            }
+          ],
+          "proposed_printing_detail": "@holo/striped"
+        },
+        {
+          "candidate_key": "en_swsh2-54_holo_cosmos_ac539b97d6a2",
+          "foil_profile": "cosmos",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "Cosmos"
+          },
+          "source_sha256": "ac539b97d6a269595f8d9edad13e40cc68aa92bdb31775129428cc7496a14712",
+          "base_sha256": "333d644bae4ae50425eb7b8b51035b865ab887a556987a01bf8f79ca6b193822",
+          "assets": {
+            "mask.png": {
+              "sha256": "dfd03976d6cb6bfcbee064c5bf149b99b875b0279e171dcc0c8eec8c6cb4527c",
+              "bytes": 145757,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "4322974190d549971991003a07f7d75708322c3aa96d671c3ba4ac492f09fff6",
+              "bytes": 162192,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "d30d651d-f6f1-4604-8eb1-df20c9156bcc",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH2-RCL/en_US-SWSH2-054-eiscue-std-a.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh2/54/high.webp",
+              "mappingRule": "source_cosmos_effect_existing_cosmos_profile",
+              "catalogueDetailSha256": "9702dd671d1c9928226f1fb22ad2c8af1ba5173320456fc01d7d1a2ca524c020"
+            }
+          ],
+          "proposed_printing_detail": "@holo/cosmos"
+        }
+      ]
+    },
+    {
+      "card_id": "swsh2-95",
+      "language": "en",
+      "finish": "Holo",
+      "name": "Galarian Sirfetch'd",
+      "references": [
+        {
+          "url": "https://www.pkmnprices.com/catalog/cards/35323",
+          "excerpt": "Galarian Sirfetch'd (Cosmos Holo) 095/192 (Miscellaneous Cards & Products): price and value | PkmnPrices Rarity Holo Rare Pattern Cosmos Holo HP 130 Stage Stage 1 Type Pokemon Energy Weakness ×2 Retreat Artist You Iribi Attacks - Pierce 40 - Meteor Assault 180 This Pokémon can't use Meteor Assault again until it leaves the Active Spot. Flavor NO. 865 Wild Duck Pokémon HT: 2'7\" WT: 257.9 lbs. Only Farfetch'd that have survived many battles can attain this evolution. When this Pokémon's leek withers, it will retire from combat. ... # Galarian Sirfetch'd 095/192 Miscellaneous Cards & Products · Holo Rare Cosmos Holo Galarian Sirfetch'd (Cosmos Holo) 095/192 has a TCGplayer market price of $0.32"
+        },
+        {
+          "url": "https://pkmn.com/cards/card/rebel-clash-galarian-sirfetchd-095",
+          "excerpt": "# Galarian Sirfetch'd $1.37 Pokémon Sirfetch'd 130 HP · Stage 1 · Evolves from Galarian Farfetch'd - Pierce 40 - Meteor Assault 180 This Pokémon can’t use Meteor Assault again until it leaves the Active Spot. Weakness ×2 Resistance - Retreat Prints Standard $0.35 Holo $0.39 Reverse Holo $0.96 Cosmos Holo $1.37 Rare Holo· Galarian· Regulation D· Illus. You Iribi· May 1, 2020 Only Farfetch’d that have survived many battles can attain this evolution. When this Pokémon’s leek withers, it will retire from combat. ## Prices Estimated for November 18, 2026, in US dollars Standard Holo Reverse Holo Cosmos Holo ### Ungraded - Near Mint $0.35 - Lightly Played $0.30 - Moderately Played $0.26 - Heavily "
+        },
+        {
+          "url": "https://www.pokemonwizard.com/cards/268052/galarian-sirfetchd-095192-cosmos-holo",
+          "excerpt": "# Galarian Sirfetch'd - 095/192 (Cosmos Holo) – 95/182 #865 Sirfetchd fighting Set Market Price $0.30 Holofoil Price updated Dec 4, 2026 -55.9% all time Galarian Sirfetch'd - 095/192 (Cosmos Holo) has dropped 55.9% since release. Holofoil prices range from $0.10 to $19.56. | Variant | Market | Low | Mid | High | Trend | | --- | --- | --- | --- | --- | --- | | Holofoil DEFAULT | $0.30 | $0.10 | $0.33 | $19.56 | ▼ 55.9% | ## Price History ... ### Card Details Type Fighting Stage Stage 1 HP 130 Weakness Px2 Retreat Cost 2 Set Miscellaneous Cards & Products Rarity Holo Rare Card # 95/182 ### Attacks [F] Pierce (40) [2F] Meteor Assault (180) This Pokémon can't use Meteor Assault again until it le"
+        },
+        {
+          "url": "https://bulbapedia.bulbagarden.net/wiki/Galarian_Sirfetch%27d_(Rebel_Clash_95)",
+          "excerpt": ""
+        }
+      ],
+      "candidates": [
+        {
+          "candidate_key": "en_swsh2-95_holo_swholo_86e785e2eb33",
+          "foil_profile": "swholo",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "SwHolo"
+          },
+          "source_sha256": "86e785e2eb33437241f87da9e7a2fa7850626af3beab31c7d51648234d2d3250",
+          "base_sha256": "e000cb469ecd0b21f0d2bcef4e753018a45721736a5ff85b766bda15f07ec1cd",
+          "assets": {
+            "mask.png": {
+              "sha256": "2af4cb45eeb73bf2694018b2965fe74455ac46f314abf259c681d71dea72de98",
+              "bytes": 133969,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "cd2bdb282795a5ef55692ee867f9a4b492faf1ed07bc50f4f39436b731dd7f48",
+              "bytes": 87514,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "8f1997d0-58dc-11ea-8678-1866da0cc068",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH2-RCL/en_US-SWSH2-095-galarian_sirfetchd-std.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh2/95/high.webp",
+              "mappingRule": "published_swholo_recipe",
+              "catalogueDetailSha256": "5e3bec7fd780fb85bf5c2c03bf6546ddf9432a04e4d9c49aef78216dedd473c5"
+            }
+          ],
+          "proposed_printing_detail": "@holo/striped"
+        },
+        {
+          "candidate_key": "en_swsh2-95_holo_cosmos_d2341ed5648b",
+          "foil_profile": "cosmos",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "Cosmos"
+          },
+          "source_sha256": "d2341ed5648b939246fcf844bca16a17aadcd2357a9906bd8b6aa7116ee4f85f",
+          "base_sha256": "e000cb469ecd0b21f0d2bcef4e753018a45721736a5ff85b766bda15f07ec1cd",
+          "assets": {
+            "mask.png": {
+              "sha256": "01d7dbf5027f0ace3251784a5b077fa4aa4cb2f884488ca467f8f6f0ea7cf8ba",
+              "bytes": 131269,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "0aa945ad7744abd438743f0bbbc33bae34943ed7109edef14cc6050ab4d011a5",
+              "bytes": 102779,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "ca612f4b-23e2-4aa9-9e7c-74864ce5add8",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH2-RCL/en_US-SWSH2-095-galarian_sirfetchd-std-a.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh2/95/high.webp",
+              "mappingRule": "source_cosmos_effect_existing_cosmos_profile",
+              "catalogueDetailSha256": "5e3bec7fd780fb85bf5c2c03bf6546ddf9432a04e4d9c49aef78216dedd473c5"
+            }
+          ],
+          "proposed_printing_detail": "@holo/cosmos"
+        }
+      ]
+    },
+    {
+      "card_id": "swsh3-105",
+      "language": "en",
+      "finish": "Holo",
+      "name": "Darkrai",
+      "references": [
+        {
+          "url": "https://pokevalues.com/card/darkrai-cosmos-holo-miscellaneous-cards-and-products-105",
+          "excerpt": "# Darkrai (Cosmos Holo)\n[#105/189](https://pokevalues.com/set/miscellaneous-cards-and-products)\n![PSA graded](https://pokevalues.com/graders/psa.png)![CGC and BGS graded](https://pokevalues.com/graders/cgc.png)\nRaw market value\n$1.43.\nNM raw · TCGplayer market\nMarket activity\n7 day -5.3% · 30 day -0.7%\nDarkrai (Cosmos Holo) 105/189 from Miscellaneous Cards & Products: price by grade, PSA population and sales in the last 90 days\n| Price type | Pop share | PopulationPop | Sold 90d | Median | Price |\n|---|---|---|---|---|---|\n| Raw | | – | – | – | $1.98£1.51€1.80 |\n| PSA 8 | | – | – | – | $15£11.45€13.67 |\n| PSA 9 | | – | – | – | $24.99£19.07€22.77 |\n| CGC/BGS 9.5 | | – | – | – | $27£20.60€24.6"
+        },
+        {
+          "url": "https://cards.keenable.ai/w/01a242c9-34c0-77d0-864a-629d9aefe4c8",
+          "excerpt": "# Darkrai 105 Cosmos price: from $0.30 at TCGplayer\nDarkrai 105 Cosmos costs from $0.30 (TCGplayer) to $3.00 (eBay - thegodlydeez) across 3 offers.\n3 offers.\n| Offer | Merchant | Price | Rating |\n| --- | --- | ---: | --- |\n| Darkrai (105/189) (Cosmos Holo) \\[Sword & Shield: Darkness Ablaze\\] | Games A Plunder | $1.45 | |\n| Pokemon Darkrai (Cosmos Holo) Miscellaneous Cards and Products | TCGplayer | $0.30 | |\n| Darkrai (cosmos Holo) 105/189 Cosmic Holo Lp | eBay - thegodlydeez | $3.00 | |"
+        },
+        {
+          "url": "https://magicstronghold.com/store/item/252263",
+          "excerpt": "# Darkrai (Cosmos Holo, #105/189) - Holofoil\n\n## Item Details\nFinish: Holofoil\nRarity: Promo\nCard Number: 105/189\nCard Type: Darkness\nHP: 120\nStage: Basic\nCard Text: Ability — Darkness Guard\nIf this Pokémon has a Darkness Energy attached to it, it takes 20 less damage from attacks (after applying Weakness and Resistance).\nAttack 1: [3] Darkness Spiral (60+)\nThis attack does 20 more damage times the amount of Darkness Energy attached to this Pokémon.\nResistance: None\nRetreat Cost: 2\nWeakness: Gx2\n## Inventory\nNM/Mint: Out of Stock - $0.50"
+        },
+        {
+          "url": "https://bulbapedia.bulbagarden.net/wiki/Darkrai_(Darkness_Ablaze_105)",
+          "excerpt": ""
+        }
+      ],
+      "candidates": [
+        {
+          "candidate_key": "en_swsh3-105_holo_swholo_5c6ee970e357",
+          "foil_profile": "swholo",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "SwHolo"
+          },
+          "source_sha256": "5c6ee970e35777b37516d774f926e43832b095e704aabd40cfc8121c0c4cd8bd",
+          "base_sha256": "47ef0f0e1b7d0c88308fa8a5cc7611986b5463dd9dfac8204164fa0a54426ad3",
+          "assets": {
+            "mask.png": {
+              "sha256": "920a6d83e27c7f4ef67249984112d7256479a0c98f7493ce0c154ec77b98c377",
+              "bytes": 152105,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "a27312838f18de754de5208e9d25283c0004b6239d007eb1d6d581bf6d7e513d",
+              "bytes": 114877,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "372539f6-b10e-4c4c-b93f-94f116af9116",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH3-DAA/en_US-SWSH3-105-darkrai-std.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh3/105/high.webp",
+              "mappingRule": "published_swholo_recipe",
+              "catalogueDetailSha256": "f187f700067cf3a3c50dfde74c9d664a7bc281f39a549c05043a4c1b77be19c2"
+            }
+          ],
+          "proposed_printing_detail": "@holo/striped"
+        },
+        {
+          "candidate_key": "en_swsh3-105_holo_cosmos_89c4d0817a79",
+          "foil_profile": "cosmos",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "Cosmos"
+          },
+          "source_sha256": "89c4d0817a792e6e2f5ca09ff710d19b73931f9d92da2204bc45d6877cecd276",
+          "base_sha256": "47ef0f0e1b7d0c88308fa8a5cc7611986b5463dd9dfac8204164fa0a54426ad3",
+          "assets": {
+            "mask.png": {
+              "sha256": "e514dfe1237a4a055ddec3f223ab84d628dc07b67006f3aa8667da553ad2922f",
+              "bytes": 159242,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "e2c4db0ba2d90b5d9875b45369da89c9faf0a1b7fbb11937e65614d083c4a68c",
+              "bytes": 137416,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "3e0cdc00-74b4-4523-982e-6680c5780b21",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH3-DAA/en_US-SWSH3-105-darkrai-std-a.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh3/105/high.webp",
+              "mappingRule": "source_cosmos_effect_existing_cosmos_profile",
+              "catalogueDetailSha256": "f187f700067cf3a3c50dfde74c9d664a7bc281f39a549c05043a4c1b77be19c2"
+            }
+          ],
+          "proposed_printing_detail": "@holo/cosmos"
+        }
+      ]
+    },
+    {
+      "card_id": "swsh3-63",
+      "language": "en",
+      "finish": "Holo",
+      "name": "Toxtricity",
+      "references": [
+        {
+          "url": "https://www.tcgplayer.com/product/268044/pokemon-miscellaneous-cards-and-products-toxtricity-063-189-cosmos-holo",
+          "excerpt": "* Weiss Schwarz\nGo to: Content The Most Valuable Magic Cards In Packs Now product listings\nThe Most Valuable Magic Cards In Packs Now\nRead Now\nAll Filters 1\nCondition\nPrinting\nEnglish\nClear Filters\n271 Listings\nAs low as $0.20\n1. All Categories\n2. Pokemon Cards\n3. Miscellaneous Cards & Products\n4. Toxtricity - 063/189 (Cosmos Holo)\n\nToxtricity - 063/189 (Cosmos Holo) - Miscellaneous Cards & Products (MCAP)\n\nMiscellaneous Cards & Products\nToxtricity - 063/189 (Cosmos Holo)-0\nDamaged Holofoil\n$0.20 + $1.49 Shipping Free Shipping on Orders Over $5\nSold by Edies Collection\n1\n1\nof 1\nAdd to Cart\nView 271 Other Listings As low as $0.20\nSell this\nReport a problem\n\nProduct Details\n\n* Card Number / Ra"
+        },
+        {
+          "url": "https://tcgcharts.com/pokemon/darkness-ablaze/toxtricity-63",
+          "excerpt": "Recent Sales\n\nSale days shown in US Eastern (ET) · Showing the last 3 months\nGrading: All Grades PSA CGC UNGRADED\nGrade: All Grades 10 (16) 9 (14) 8 (1) 7 (1) 1 (1)\nPlatform: All Platforms Fanatics Collect eBay Misprint\nSort: Newest first Oldest first Price: high to low Price: low to high Grade: high to low Grade: low to high\n* Platform | Date | Price | Title | Grade\n\n...\n\n2020 Pokemon Sword & Shield Darkness Ablaze Holo Toxtricity #63 CGC 10 GEM MINT\n27 October 2026\n$8.63\nFanatics Collect Fanatics Collect\nCGC 10\n2020 Pokemon Sword & Shield Darkness Ablaze Holo Toxtricity #63 CGC 10 GEM MINT\n25 October 2026\n$7.20\neBay eBay\nUngraded\nToxtricity 063/189 Holo Rare Darkness Ablaze Pokemon Lightly"
+        },
+        {
+          "url": "https://www.pricecharting.com/game/pokemon-darkness-ablaze/toxtricity-cosmos-holo-63",
+          "excerpt": "* Market\n* Buy\n* Sell\n* Newest Listings\n* More\n* Funko Pops\n* Comics\n* Coins\n* LEGO Sets\n* Sports Cards\nTrading Cards > Pokemon Cards > Pokemon Darkness Ablaze\n\nToxtricity [Cosmos Holo] #63 Pokemon Darkness Ablaze\n\nToxtricity [Cosmos Holo] #63 Pokemon Darkness Ablaze Prices\nGrade Your Cards..\nPSA $25 Off Code: PC25 Code: PC25\nCGC\n* \n* In One Click\n* With Details\n+ Collection\n* + Wishlist\n* Buy/Sell\n* Item Details\n* Show Historic Prices\nAdd this item to your collection. Keep track of your collection value over time. Ok\nCompare vs Other Items\n* Ungraded | Grade 7 | Grade 8 | Grade 9 | Grade 9.5 | PSA 10 | \n* $3.30 $0.00 | $10.00 $0.00 | $10.00 - $0.75 | $18.78 + $0.12 | $21.00 $0.00 | $69.99 $"
+        },
+        {
+          "url": "https://bulbapedia.bulbagarden.net/wiki/Toxtricity_(Darkness_Ablaze_63)",
+          "excerpt": ""
+        }
+      ],
+      "candidates": [
+        {
+          "candidate_key": "en_swsh3-63_holo_swholo_190ec1eae810",
+          "foil_profile": "swholo",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "SwHolo"
+          },
+          "source_sha256": "190ec1eae810a3807eb36fdd04f872a7ca4235116e72b8534dea96d31c005fd3",
+          "base_sha256": "ed20725e66f0faa6950f7a35397ccf6d987dd431946b841eeca43d29ba85e4e1",
+          "assets": {
+            "mask.png": {
+              "sha256": "43c115049dbf16da8251d8e0e0d74cc87be0d783b05bb50fe4d7deae52501ca3",
+              "bytes": 176110,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "ca575d8376b907488d2eaa51212b09daaa058450340e76258be81595354c2de8",
+              "bytes": 129736,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "6e17ff36-5b68-4af2-a53f-190c96b1b27f",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH3-DAA/en_US-SWSH3-063-toxtricity-std.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh3/63/high.webp",
+              "mappingRule": "published_swholo_recipe",
+              "catalogueDetailSha256": "a5ba683741ce2aea53c931675fab9fd5263d626714ed89c4f029786e219b8032"
+            }
+          ],
+          "proposed_printing_detail": "@holo/striped"
+        },
+        {
+          "candidate_key": "en_swsh3-63_holo_cosmos_73e0b5fce892",
+          "foil_profile": "cosmos",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "Cosmos"
+          },
+          "source_sha256": "73e0b5fce8926ec39803914b5aed8cfc00ff8f901d2b593ed6c4a87b1165de83",
+          "base_sha256": "ed20725e66f0faa6950f7a35397ccf6d987dd431946b841eeca43d29ba85e4e1",
+          "assets": {
+            "mask.png": {
+              "sha256": "927b7478d5d54352e6a296866525d9162bbd625a5a265a667ed9cae291c5fd20",
+              "bytes": 174130,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "2fc587ef0212a0a984fcd5579301c6bd5cd110b9561bab072627a6159b282b6f",
+              "bytes": 139810,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "7cf7ae7a-8be4-465f-b492-cab49d1f0737",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH3-DAA/en_US-SWSH3-063-toxtricity-std-a.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh3/63/high.webp",
+              "mappingRule": "source_cosmos_effect_existing_cosmos_profile",
+              "catalogueDetailSha256": "a5ba683741ce2aea53c931675fab9fd5263d626714ed89c4f029786e219b8032"
+            }
+          ],
+          "proposed_printing_detail": "@holo/cosmos"
+        }
+      ]
+    },
+    {
+      "card_id": "swsh4-129",
+      "language": "en",
+      "finish": "Holo",
+      "name": "Duraludon",
+      "references": [
+        {
+          "url": "https://www.pricecharting.com/game/pokemon-vivid-voltage/duraludon-cosmos-holo-129",
+          "excerpt": "* Market\n* Buy\n* Sell\n* Newest Listings\n* More\n* Funko Pops\n* Comics\n* Coins\n* LEGO Sets\n* Sports Cards\nTrading Cards > Pokemon Cards > Pokemon Vivid Voltage\n\nDuraludon [Cosmos Holo] #129 Pokemon Vivid Voltage\n\nDuraludon [Cosmos Holo] #129 Pokemon Vivid Voltage Prices\nGrade Your Cards..\nPSA $25 Off Code: PC25 Code: PC25\nCGC\n* \n* In One Click\n* With Details\n+ Collection\n* + Wishlist\n* Buy/Sell\n* Item Details\n* Show Historic Prices\nAdd this item to your collection. Keep track of your collection value over time. Ok\nCompare vs Other Items\n* Ungraded | Grade 7 | Grade 8 | Grade 9 | Grade 9.5 | PSA 10 | \n* $2.99 + $0.12 | - | - | - | - | - | +\n* volume: 1 sale per month | volume: rare | volume: ra"
+        },
+        {
+          "url": "https://www.pokemonwizard.com/cards/268048/duraludon-129185-cosmos-holo",
+          "excerpt": "Pokemon Wizard\nPokemon Wizard\n⌘ K\nSign in\nAdvertisement\nSets › Miscellaneous Cards & Products › Duraludon - 129/185 (Cosmos Holo)\nDuraludon - 129/185 (Cosmos Holo)\nHolo Rare Metal\n\nDuraludon - 129/185 (Cosmos Holo) – 129/182\n\nMiscellaneous Cards & Products #129/182 Basic HP 130\nBuy on TCGPlayer\nFavorite Collection\nFeatured Pokémon\nDuraludon #884Duraludon steel / dragon\nSet\nMiscellaneous Cards & Products Miscellaneous Cards & Products 503 cards · Special Collection\nMarket Price\n$0.28\nHolofoil\nPrice updated Nov 26, 2026\n-63.2% all time\nDuraludon - 129/185 (Cosmos Holo) has dropped 63.2% since release. Holofoil prices range from $0.05 to $19.64.\n* Variant | Market | Low | Mid | High | Trend\n* H"
+        },
+        {
+          "url": "https://www.tcgplayer.com/product/268048/pokemon-miscellaneous-cards-and-products-duraludon-129-185-cosmos-holo",
+          "excerpt": "All Filters 1\nCondition\nPrinting\nEnglish\nClear Filters\n335 Listings\nAs low as $0.15\n1. All Categories\n2. Pokemon Cards\n3. Miscellaneous Cards & Products\n4. Duraludon - 129/185 (Cosmos Holo)\n\nDuraludon - 129/185 (Cosmos Holo) - Miscellaneous Cards & Products (MCAP)\n\nMiscellaneous Cards & Products\nDuraludon - 129/185 (Cosmos Holo)-0\n\nDirect Logo TCGplayer Direct\n\nNear Mint Holofoil\n$0.40 Free Shipping on Orders Over $50\nSold by Tall Grass Games\n1\n1\nof 1\nAdd to Cart\nView 335 Other Listings As low as $0.15\nSell this\nReport a problem\n\nProduct Details\n\n* Card Number / Rarity: 129/185 / Holo Rare\n* Card Type / HP / Stage: Metal / 130 / Basic\n* Attack 1: [2] Raging Claws (20+) This attack does 10 mo"
+        },
+        {
+          "url": "https://bulbapedia.bulbagarden.net/wiki/Duraludon_(Vivid_Voltage_129)",
+          "excerpt": ""
+        }
+      ],
+      "candidates": [
+        {
+          "candidate_key": "en_swsh4-129_holo_swholo_9f660deedeb4",
+          "foil_profile": "swholo",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "SwHolo"
+          },
+          "source_sha256": "9f660deedeb4d67f0474b329d2a19407e3c8a74b42044b91f1082df1040f3519",
+          "base_sha256": "e2ae4dd78df1591ed256fe30dc78b30ee8a9b18d1e9a2e5e26f4f96872b3461e",
+          "assets": {
+            "mask.png": {
+              "sha256": "51a8fb88615fde1327a9bf20fbbb80226b20c397e4dd0d78fa4d7d03009cdd21",
+              "bytes": 126438,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "5ab177c15db3c77dec3a2b41686375c7bf2f4fd82e3e54d65deff9433afa4d75",
+              "bytes": 94657,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "934603e9-4ac5-487b-a9fe-c82fdc366e92",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH4-VIV/en_US-SWSH4-129-duraludon-std.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh4/129/high.webp",
+              "mappingRule": "published_swholo_recipe",
+              "catalogueDetailSha256": "ee0f0ae37efbd3656886228ddff0149eeb1c3274902f018499691d343355bd71"
+            }
+          ],
+          "proposed_printing_detail": "@holo/striped"
+        },
+        {
+          "candidate_key": "en_swsh4-129_holo_cosmos_3111d9755719",
+          "foil_profile": "cosmos",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "Cosmos"
+          },
+          "source_sha256": "3111d9755719e1677110fda0305e258309d084c7f167708b437ef82754c41b67",
+          "base_sha256": "e2ae4dd78df1591ed256fe30dc78b30ee8a9b18d1e9a2e5e26f4f96872b3461e",
+          "assets": {
+            "mask.png": {
+              "sha256": "eec3c460084c91d8ae02b705fafcd80a17ee8bbf2e1d4209e930d1347e18cf3c",
+              "bytes": 133468,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "151ee4cae01413f56f5986911e9a49a5f31636be4f96d27d754b9d9b90f993e8",
+              "bytes": 116324,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "3c8c08a2-52e6-4c5c-97a1-1c7804fd8ee1",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH4-VIV/en_US-SWSH4-129-duraludon-std-a.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh4/129/high.webp",
+              "mappingRule": "source_cosmos_effect_existing_cosmos_profile",
+              "catalogueDetailSha256": "ee0f0ae37efbd3656886228ddff0149eeb1c3274902f018499691d343355bd71"
+            }
+          ],
+          "proposed_printing_detail": "@holo/cosmos"
+        }
+      ]
+    },
+    {
+      "card_id": "swsh4-48",
+      "language": "en",
+      "finish": "Holo",
+      "name": "Zapdos",
+      "references": [
+        {
+          "url": "https://pokevalues.com/card/zapdos-cosmos-holo-miscellaneous-cards-and-products-048",
+          "excerpt": "# Zapdos (Cosmos Holo)\n[#048/185](https://pokevalues.com/set/miscellaneous-cards-and-products)\n\nSet[Miscellaneous Cards & Products](https://pokevalues.com/set/miscellaneous-cards-and-products)\nNumber048/185\nRarity[Promo](https://pokevalues.com/rarity/promo)\nSold price movement\nWhere the price has been\n12 months ago$0.84£0.64€0.76\nToday$1.34£1.01€1.21\nChange+$0.50+£0.38+€0.45 (+59.5%)\n\nRaw market value\n$1.71.\nNM raw · TCGplayer market\nMarket activity\n7 day +22.1% · 30 day +14.8%\nZapdos (Cosmos Holo) 048/185 from Miscellaneous Cards & Products: price by grade, PSA population and sales in the last 90 days\n| Price type | Pop share | PopulationPop | Sold 90d | Median | Price |\n|---|---|---|---|--"
+        },
+        {
+          "url": "https://mytcgvalue.com/card/pokemon/miscellaneous-cards-and-products/48/zapdos-cosmos-holo",
+          "excerpt": "# Zapdos (Cosmos Holo) 48/185Miscellaneous Cards & Products #48/185\nAlso searched as: Zapdos (Cosmos Holo) Miscellaneous Cards & Products · Zapdos (Cosmos Holo) 048/185 · Zapdos (Cosmos Holo) 48 · Zapdos (Cosmos Holo) 48 185\nMarket price\n$1.400.0%\nUS market estimate from TCGplayer · Nov 11, 2026\nClose to its 20-day average\nAverage $1.38 · range $1.24 to $1.43\n\n| Printing | Market | Low | High |\n|---|---|---|---|\n| Holofoil | $1.40 | $0.60 | $65.00 |\n\n- [Near Mint (NM)](https://mytcgvalue.com/condition-guide#near-mint)$1.40\n- [Lightly Played (LP)](https://mytcgvalue.com/condition-guide#lightly-played)$1.05 – $1.26\n- [Moderately Played (MP)](https://mytcgvalue.com/condition-guide#moderately-pl"
+        },
+        {
+          "url": "https://fintcg.com/miscellaneous-cards-and-products/zapdos-cosmos-holo-048",
+          "excerpt": "# Zapdos (Cosmos Holo)\nEnglishMiscellaneous Cards & Products · 048/185 · Promo\n$1.23\n-0.8% 7d\n$2.49 shipped(TCGplayer Direct)\n\nZapdos (Cosmos Holo) (Holofoil) is at **$1.23** · all-time high $1.43 on 2026-08-08 (14% below it) · low $0.28 on 2024-09-05 · 950 days of recorded history, tracked since 2024-02-08."
+        },
+        {
+          "url": "https://bulbapedia.bulbagarden.net/wiki/Zapdos_(Vivid_Voltage_48)",
+          "excerpt": ""
+        }
+      ],
+      "candidates": [
+        {
+          "candidate_key": "en_swsh4-48_holo_swholo_1aa0254cb4f1",
+          "foil_profile": "swholo",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "SwHolo"
+          },
+          "source_sha256": "1aa0254cb4f1d6b65ad4aebc0b0f3af83967fa591ae88238fae526633f8a8342",
+          "base_sha256": "838c956cbfbdcab5833033d601ddb5dea9a698efc7182eeaba6c4b94b7b35a74",
+          "assets": {
+            "mask.png": {
+              "sha256": "d59cff938a4663d738670e538f4ea5fd64c52e09b087502bacd7e8753041b483",
+              "bytes": 193038,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "5f7170cbed3040a07aab1b805d92ba1482bf17c2b849e9e5700f6b8c7a6e4239",
+              "bytes": 117319,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "ac777deb-39e4-4416-8862-7acc91ad79ef",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH4-VIV/en_US-SWSH4-048-zapdos-std.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh4/48/high.webp",
+              "mappingRule": "published_swholo_recipe",
+              "catalogueDetailSha256": "04dfbd0b2887e7e53c94e0727a75e9dbb20cf65c0d4b3a46ea69e2cf00129409"
+            }
+          ],
+          "proposed_printing_detail": "@holo/striped"
+        },
+        {
+          "candidate_key": "en_swsh4-48_holo_cosmos_6aea2fe77a62",
+          "foil_profile": "cosmos",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "Cosmos"
+          },
+          "source_sha256": "6aea2fe77a62d77123daa7bb7ef20f13537ee43cefd5bdf914bf7dc7f7f75294",
+          "base_sha256": "838c956cbfbdcab5833033d601ddb5dea9a698efc7182eeaba6c4b94b7b35a74",
+          "assets": {
+            "mask.png": {
+              "sha256": "789152c4df41f257769d1560f3beeda84e9ffef0cef2c974dded9f1fea4cc9b6",
+              "bytes": 180802,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "fdc69433372a587ceadeeedc0ab48346961e5d2d16c66a3b06b06e821ca8917f",
+              "bytes": 112135,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "809d4033-c359-4fc1-897a-c5fd41a2eb7b",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH4-VIV/en_US-SWSH4-048-zapdos-std-a.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh4/48/high.webp",
+              "mappingRule": "source_cosmos_effect_existing_cosmos_profile",
+              "catalogueDetailSha256": "04dfbd0b2887e7e53c94e0727a75e9dbb20cf65c0d4b3a46ea69e2cf00129409"
+            }
+          ],
+          "proposed_printing_detail": "@holo/cosmos"
+        }
+      ]
+    },
+    {
+      "card_id": "swsh4-60",
+      "language": "en",
+      "finish": "Holo",
+      "name": "Zekrom",
+      "references": [
+        {
+          "url": "https://www.pkmnprices.com/catalog/cards/35594",
+          "excerpt": "Rarity Promo Pattern Cosmos Holo HP 130 Stage Basic Type Pokemon Energy Weakness ×2 Retreat Artist hatochu Attacks - Slash 30 - Wild Shock 130 This Pokémon does 60 damage to itself. Your opponent's Active Pokémon is now Paralyzed. ... # Zekrom 060/185 Miscellaneous Cards & Products · Promo Cosmos Holo Zekrom (Cosmos Holo) 060/185 has a TCGplayer market price of $4.46 (Near Mint). Cardmarket lists it at €2.47 (Near Mint). ## Market prices Updated Nov 16, 2026 Near Mint$4.46 Lightly Played$4.55 Moderately Played$1.45 ... ## Graded population Updated Nov 1, 2026 2 copies graded across PSA, BGS, CGC and SGC. None of them are gem mint. Graded copies of this printing by grade, across all grading c"
+        },
+        {
+          "url": "https://cardlist.io/cards/pokemon/pk-mcap/pk-mcap-zekrom-060-185-cosmos-holo-60",
+          "excerpt": "Pokémon # Zekrom (Cosmos Holo) #060/185 Zekrom Lightning 130 HP Basic Slash 30 Wild Shock 130 This Pokémon does 60 damage to itself. Your opponent's Active Pokémon is now Paralyzed. Weakness x2 Retreat ## Variants & Prices Updated today Holofoil USD$4.56 Not in your collection yet. ... 100 ... 150 ... 120 ... Sp."
+        },
+        {
+          "url": "https://tcgvault.io/pokemon/card/miscellaneous-cards-products-zekrom-060-185-cosmos-holo-promo/",
+          "excerpt": "# Zekrom (Cosmos Holo) 060/185 Price Zekrom (Cosmos Holo) (060/185, Promo) from Miscellaneous Cards & Products is worth $4.61 in Near Mint condition on TCGplayer as of December 1, 2026. Own Zekrom (Cosmos Holo)? Scan it to see what your copy is worth and follow its price. Near Mint · TCGplayer $4.61 Near Mint · Cardmarket 30-day change +1.1% Printings 1 ## Zekrom (Cosmos Holo) prices by printing Near Mint market prices, updated December 1, 2026. | Printing | TCGplayer (USD) | Cardmarket (EUR) | | --- | --- | --- | | Holofoil | $4.61 | — | TCGplayer market price and Cardmarket price for Near Mint English copies. They are two separate markets, so the euro figure is Cardmarket's own price, not "
+        },
+        {
+          "url": "https://bulbapedia.bulbagarden.net/wiki/Zekrom_(Vivid_Voltage_60)",
+          "excerpt": ""
+        }
+      ],
+      "candidates": [
+        {
+          "candidate_key": "en_swsh4-60_holo_swholo_64798e887ffe",
+          "foil_profile": "swholo",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "SwHolo"
+          },
+          "source_sha256": "64798e887ffeb6543602391fa9fa5a62f5db937eb0212e0947e1465e927112b5",
+          "base_sha256": "67d2c6c96c936235f5db70e72702078bf2df8ce98b7f8ec56a9d4e84c519f57e",
+          "assets": {
+            "mask.png": {
+              "sha256": "d0551304c165ca02f3716bd6f3609b654a23b78501238e25b06b82f6a9c9d07c",
+              "bytes": 164509,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "387d00e35ba11705c5d985c69c4c9e980a5ece16fba55663c5f4dcc7c6012726",
+              "bytes": 122189,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "c8ac7d7c-564c-45d4-85e0-afd6b91928dd",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH4-VIV/en_US-SWSH4-060-zekrom-std.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh4/60/high.webp",
+              "mappingRule": "published_swholo_recipe",
+              "catalogueDetailSha256": "6323ff457ffbef9edac776cf58664d9d6092e297b38b7d08740ac69202c7158e"
+            }
+          ],
+          "proposed_printing_detail": "@holo/striped"
+        },
+        {
+          "candidate_key": "en_swsh4-60_holo_cosmos_a91318e619a9",
+          "foil_profile": "cosmos",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "Cosmos"
+          },
+          "source_sha256": "a91318e619a96df8637c2e6aa9f2e597afb0bca17f6a75cff73884bfd4a07920",
+          "base_sha256": "67d2c6c96c936235f5db70e72702078bf2df8ce98b7f8ec56a9d4e84c519f57e",
+          "assets": {
+            "mask.png": {
+              "sha256": "0cc6d6b45a71f176f58e2167ac0bcce1f1a30729794add83d6f09022c4b0fe00",
+              "bytes": 171283,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "f66c1a9303a60d8446f45aea5128066e220d2dea25bf6c5e563b19796f21fcbb",
+              "bytes": 137123,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "3208be4b-a72a-4b9a-ba50-784f5fb4ce39",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH4-VIV/en_US-SWSH4-060-zekrom-std-a.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh4/60/high.webp",
+              "mappingRule": "source_cosmos_effect_existing_cosmos_profile",
+              "catalogueDetailSha256": "6323ff457ffbef9edac776cf58664d9d6092e297b38b7d08740ac69202c7158e"
+            }
+          ],
+          "proposed_printing_detail": "@holo/cosmos"
+        }
+      ]
+    },
+    {
+      "card_id": "swsh5-82",
+      "language": "en",
+      "finish": "Holo",
+      "name": "Sandaconda",
+      "references": [
+        {
+          "url": "https://pokevalues.com/card/sandaconda-cosmos-holo-miscellaneous-cards-and-products-082",
+          "excerpt": "# Sandaconda (Cosmos Holo)\n[#082/163](https://pokevalues.com/set/miscellaneous-cards-and-products)\n\nNumber082/163\nRarity[Promo](https://pokevalues.com/rarity/promo)\nSold price movement\nWhere the price has been\n12 months ago$2.50£1.89€2.26\nToday$2.03£1.53€1.83\nChange-$0.47-£0.35-€0.42 (-18.8%)\n\nSandaconda (Cosmos Holo) 082/163 from Miscellaneous Cards & Products: price by grade, PSA population and sales in the last 90 days\n| Price type | Pop share | PopulationPop | Sold 90d | Median | Price |\n|---|---|---|---|---|---|\n| Raw | | – | – | – | $2.03£1.53€1.83 |\n| PSA 9 | | – | – | – | $13.50£10.18€12.18 |\n| CGC/BGS 9.5*modelled* | | – | – | – | $15£11.32€13.54 |\nAbout these prices\nThe 9.5 is a CG"
+        },
+        {
+          "url": "https://raredex.app/pokemon-tcg-sets/miscellaneous/082%2F163-sandaconda-cosmos-holo",
+          "excerpt": "# Sandaconda (Cosmos Holo) #082/163\nMiscellaneous · #082/163\n\nSandaconda (Cosmos Holo) #082/163 is an english card from Miscellaneous.\n| Rarity | Promo |\n|---|---|\n| Card number | 082/163 |\n| Stage | Stage 1 |\n| HP | 130 HP |\n| Type | ![Fighting Energy](/energy-icons/tcg-fighting.png)Fighting |\n| Language | English |\n| Weakness | ![Grass Energy](/energy-icons/tcg-grass.png)x2 |\n| Retreat cost | ![Colorless Energy](/energy-icons/tcg-colorless.png)![Colorless Energy](/energy-icons/tcg-colorless.png)![Colorless Energy](/energy-icons/tcg-colorless.png) |"
+        },
+        {
+          "url": "https://eacollectibles.com/products/sandaconda-082-163-cosmos-holo-082-163-mcap",
+          "excerpt": "# Sandaconda - 082/163 (Cosmos Holo) (082/163) (MCAP)\n[## Sandaconda - 082/163 (Cosmos Holo) (082/163) (MCAP) ](/products/sandaconda-082-163-cosmos-holo-082-163-mcap)\n$3.49 CAD\n$3.49 CAD\nSale Sold out\n| Card Number: | 082/163 |\n|---|---|\n| Rarity: | Promo |\n| Card Type: | Fighting |\n| HP: | 130 |\n| Stage: | Stage 1 |\n| Attack 1: | [F] Big Sand Cannon (60x) Discard the top 6 cards of your deck. This attack does 60 damage for each Fighting Energy card you discarded in this way. |\n| Attack 2: | [1FF] Skull Bash (120) |\n| Weakness: | Gx2 |\n| Retreat Cost: | 3 |\n| Set: | Miscellaneous Cards & Products |\n| Number: | 082/163 |"
+        },
+        {
+          "url": "https://bulbapedia.bulbagarden.net/wiki/Sandaconda_(Battle_Styles_82)",
+          "excerpt": ""
+        }
+      ],
+      "candidates": [
+        {
+          "candidate_key": "en_swsh5-82_holo_swholo_12d1b13ac8e9",
+          "foil_profile": "swholo",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "SwHolo"
+          },
+          "source_sha256": "12d1b13ac8e975fe061af99794ec46f34f0db90511d4623b443f7d52d34f60d8",
+          "base_sha256": "cd813c84e2f066ffe7a4bf2c142a7a98e5a4066eec5a38515894687efaad650d",
+          "assets": {
+            "mask.png": {
+              "sha256": "880fe0120ad01008a47ece00bf5157aab37c09958434f2e5bc66cd46450a8d6a",
+              "bytes": 92878,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "08a8f20c6af915a1257ad32fd0b2427a32abf5ca4938107196bb5445e5a5d168",
+              "bytes": 92337,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "b6da5504-4cdb-4f99-b4d8-aa92c003e3b7",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH5-BST/en_US-SWSH5-082-sandaconda-std.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh5/82/high.webp",
+              "mappingRule": "published_swholo_recipe",
+              "catalogueDetailSha256": "d7155d7d195f312fdf2858491bc7572b875bae1dc37343c1bc488eb7c28353d0"
+            }
+          ],
+          "proposed_printing_detail": "@holo/striped"
+        },
+        {
+          "candidate_key": "en_swsh5-82_holo_cosmos_a2c55535a5a8",
+          "foil_profile": "cosmos",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "Cosmos"
+          },
+          "source_sha256": "a2c55535a5a81059b5b7a068ee0f19f1d5f2fb5865116b9dbb2026e22272b662",
+          "base_sha256": "cd813c84e2f066ffe7a4bf2c142a7a98e5a4066eec5a38515894687efaad650d",
+          "assets": {
+            "mask.png": {
+              "sha256": "f67f385120b21bdcefd92dd8c5ef6be895eb67f5424a9e5676c7bf378af1e5f7",
+              "bytes": 113816,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "f2685b97075d72e4c0bf3a0f8fdb33b492b1814360f4617e77410d651af2fcf9",
+              "bytes": 117420,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "916b8227-58c7-41ff-99c8-2e48558d577c",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH5-BST/en_US-SWSH5-082-sandaconda-std-a.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh5/82/high.webp",
+              "mappingRule": "source_cosmos_effect_existing_cosmos_profile",
+              "catalogueDetailSha256": "d7155d7d195f312fdf2858491bc7572b875bae1dc37343c1bc488eb7c28353d0"
+            }
+          ],
+          "proposed_printing_detail": "@holo/cosmos"
+        }
+      ]
+    },
+    {
+      "card_id": "swsh6-98",
+      "language": "en",
+      "finish": "Holo",
+      "name": "Galarian Slowking",
+      "references": [
+        {
+          "url": "https://bulbapedia.bulbagarden.net/wiki/Galarian_Slowking_(Chilling_Reign_98)",
+          "excerpt": "| **English card no.** | 098/198 |\n\n**Galarian Slowking** (Japanese: **ガラルヤドキング** *Galarian Yadoking*) is a [Darkness-type](https://bulbapedia.bulbagarden.net/wiki/Darkness_(TCG)) Stage 1 Pokémon card. It was first released as part of the [Chilling Reign](https://bulbapedia.bulbagarden.net/wiki/Chilling_Reign_(TCG)) expansion.\n\nThis card was included in the [Chilling Reign](https://bulbapedia.bulbagarden.net/wiki/Chilling_Reign_(TCG)) expansion, first released in the Japanese [Silver Lance](https://bulbapedia.bulbagarden.net/wiki/Silver_Lance_(TCG)) expansion. It was reprinted as a Mirror Holofoil in the Japanese [Start Deck 100](https://bulbapedia.bulbagarden.net/wiki/Start_Deck_100_(TCG))."
+        },
+        {
+          "url": "https://pokevalues.com/card/galarian-slowking-cosmos-holo-miscellaneous-cards-and-products-098",
+          "excerpt": "# Galarian Slowking (Cosmos Holo)\n[#098/198](https://pokevalues.com/set/miscellaneous-cards-and-products)\n\nNumber098/198\nRarity[Holo Rare](https://pokevalues.com/rarity/holo-rare)\nSold price movement\nWhere the price has been\n12 months ago$2.50£1.89€2.26\nToday$2.17£1.64€1.96\nChange-$0.33-£0.25-€0.30 (-13.2%)\nUngraded sold price, the raw line on the chart below · 25 sales in the last year\nRaw market value\n$2.93.\nNM raw · TCGplayer market\nMarket activity\n7 day -7.6% · 30 day -26.9%\nGalarian Slowking (Cosmos Holo) 098/198 from Miscellaneous Cards & Products: price by grade, PSA population and sales in the last 90 days\n\nPriced from 30 completed sales, updated Nov 14, 2026.\n## Recent sales\n30 comp"
+        },
+        {
+          "url": "https://cosmicgames.com/products/galarian-slowking-098-198-cosmos-holo-sword-shield-chilling-reign",
+          "excerpt": "# Galarian Slowking (098/198) (Cosmos Holo) [Sword & Shield: Chilling Reign]\n[## Galarian Slowking (098/198) (Cosmos Holo) [Sword & Shield: Chilling Reign] ](https://cosmicgames.com/products/galarian-slowking-098-198-cosmos-holo-sword-shield-chilling-reign)\n$3.50 USD\n$3.50 USD\nSale Sold out"
+        },
+        {
+          "url": "https://bulbapedia.bulbagarden.net/wiki/Galarian_Slowking_(Chilling_Reign_98)",
+          "excerpt": ""
+        }
+      ],
+      "candidates": [
+        {
+          "candidate_key": "en_swsh6-98_holo_swholo_0b5db26f3c3c",
+          "foil_profile": "swholo",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "SwHolo"
+          },
+          "source_sha256": "0b5db26f3c3caa21b89f7e625807cdbee7dc91c8934ae970deb95aff193588dd",
+          "base_sha256": "061ea304547a7983fbb330d9b74cadb8879c989c70370c83387805f2f2cf083e",
+          "assets": {
+            "mask.png": {
+              "sha256": "e16c3e87df6af1d5c7dac9017e3b21e588ddaaf7ee005de306bf309594f6fe17",
+              "bytes": 112920,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "fd814d2adcc447ab4fb88f5aad5f6965cb2009cbc2d707dc758de4623224a32d",
+              "bytes": 109430,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "74c94ad9-adf5-43fa-8d83-39b64141a67d",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH6-CRE/en_US-SWSH6-098-galarian_slowking-std.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh6/98/high.webp",
+              "mappingRule": "published_swholo_recipe",
+              "catalogueDetailSha256": "0777b54f2a4ce951fcbdab110bf5d5b8c737b1dd966af1712f8a624b41754c38"
+            }
+          ],
+          "proposed_printing_detail": "@holo/striped"
+        },
+        {
+          "candidate_key": "en_swsh6-98_holo_cosmos_8ba931867fe0",
+          "foil_profile": "cosmos",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "Cosmos"
+          },
+          "source_sha256": "8ba931867fe088e781207f58a46108d6e84b43c6a0ad79936c7718f5b9058eaf",
+          "base_sha256": "061ea304547a7983fbb330d9b74cadb8879c989c70370c83387805f2f2cf083e",
+          "assets": {
+            "mask.png": {
+              "sha256": "61a65ad15e82a5d73eb95605d897c225c311ab2c8a728d10fdd69c020d48b69b",
+              "bytes": 128085,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "7c7b3514ad70770767a7dea2601a9e4ae9d3ee94c9dafe85f6609bed2de8bee1",
+              "bytes": 138161,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "9ed2e26f-9def-4d54-ac97-1c943534b053",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH6-CRE/en_US-SWSH6-098-galarian_slowking-std-a.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh6/98/high.webp",
+              "mappingRule": "source_cosmos_effect_existing_cosmos_profile",
+              "catalogueDetailSha256": "0777b54f2a4ce951fcbdab110bf5d5b8c737b1dd966af1712f8a624b41754c38"
+            }
+          ],
+          "proposed_printing_detail": "@holo/cosmos"
+        }
+      ]
+    },
+    {
+      "card_id": "swsh7-124",
+      "language": "en",
+      "finish": "Holo",
+      "name": "Regidrago",
+      "references": [
+        {
+          "url": "https://bulbapedia.bulbagarden.net/wiki/Regidrago_(Evolving_Skies_124)",
+          "excerpt": "# Regidrago (Evolving Skies 124) | Regidrago レジドラゴ Regidorago | | | --- | --- | | Illus. Kouki Saitou | | --- | | Evolution stage | Basic Pokémon | | --- | --- | | Card name | Regidrago | | Type | Dragon | | HP | 130 | | weakness None resistance None retreat cost | | | English expansion | Evolving Skies | | --- | --- | | Rarity | | | English card no. | 124/203 | | Japanese expansion | Blue Sky Stream | | Japanese rarity | | | Japanese card no. | 052/067 | | Japanese Deck | Start Deck 100 | | --- | --- | | Japanese card no. | 327/414 | | For more information on this Pokémon's species, see Regidrago. | | --- | Regidrago (Japanese: レジドラゴ Regidorago) is a Dragon-type Basic Pokémon card. It was f"
+        },
+        {
+          "url": "https://www.hobbyscan.com/card/1016435",
+          "excerpt": "# 2021 Pokémon Evolving Skies #124 Regidrago · Cosmos Holo RAW $1.74 eBay-based reference prices · How we calculate reference prices ## Pricing | RAW | $1.74 | | --- | --- | eBay-based reference prices, not offers. How we calculate reference prices ## Card Details Card Type : pokemon Name : Regidrago Card Number : 124 Set : Evolving Skies Rarity : Rare Language : English Year : 2021 Brand : Pokémon Parallel : Cosmos Holo Insert : Evolving Skies Slabbed : No ## Features - Holo - 2021 Pokémon SWSH07: Evolving Skies #124 Regidrago · Holo - 2021 Pokémon SWSH07: Evolving Skies #124 Regidrago · Reverse Holo"
+        },
+        {
+          "url": "https://pkmn.com/cards/card/evolving-skies-regidrago-124",
+          "excerpt": "# Regidrago Sword & Shield · Evolving Skies · #124/203 $1.03 Pokémon Regidrago 130 HP · Basic - Hammer In 30 - Dragon Energy 240− This attack does 20 less damage for each damage counter on this Pokémon. Weakness - Resistance - Retreat Prints Holo $0.22 Reverse Holo $0.34 Cosmos Holo $1.03 Stamped Play! Pokémon Standard Rare Holo· Regulation E· Illus. Kouki Saitou· Aug 27, 2021 Its body is composed of crystallized dragon energy. Regidrago is said to have the powers of every dragon Pokémon. ## Prices Estimated for November 18, 2026, in US dollars Holo Reverse Holo Cosmos Holo Play! Pokémon Standard ### Ungraded - Near Mint $0.22 - Lightly Played $0.20 - Moderately Played $0.18 - Heavily Played"
+        },
+        {
+          "url": "https://bulbapedia.bulbagarden.net/wiki/Regidrago_(Evolving_Skies_124)",
+          "excerpt": ""
+        }
+      ],
+      "candidates": [
+        {
+          "candidate_key": "en_swsh7-124_holo_swholo_022b47dc4b55",
+          "foil_profile": "swholo",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "SwHolo"
+          },
+          "source_sha256": "022b47dc4b5527635f09e0ab64cffddd4f643a32fc2150357a1ce9b716055e9b",
+          "base_sha256": "2cb950d1593f8c61d2e20e9a7d27d20b993943f1d809b41388905e7596072d20",
+          "assets": {
+            "mask.png": {
+              "sha256": "d40b995ae04a474774893415a427d2ab6ff40578ac055278cfb66ce4f17038d1",
+              "bytes": 133450,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "ffe08ce1bd01737d67402aa0356b56f24959be4b66fe8c98dbd9940ff38b0b00",
+              "bytes": 102513,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "0c3ee0e6-36d0-4e87-bc4a-99d31532e4c9",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH7-EVS/en_US-SWSH7-124-regidrago-std.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh7/124/high.webp",
+              "mappingRule": "published_swholo_recipe",
+              "catalogueDetailSha256": "f198c7b1d9a69f09191076cbccff2f3544d5a0b2df91b0176b39fbbf24fdbc6f"
+            }
+          ],
+          "proposed_printing_detail": "@holo/striped"
+        },
+        {
+          "candidate_key": "en_swsh7-124_holo_cosmos_8e4dbbb976b4",
+          "foil_profile": "cosmos",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "Cosmos"
+          },
+          "source_sha256": "8e4dbbb976b4552e8eeb418b35d12119a5940d2c7cffe0757362b6e1b2694ebf",
+          "base_sha256": "2cb950d1593f8c61d2e20e9a7d27d20b993943f1d809b41388905e7596072d20",
+          "assets": {
+            "mask.png": {
+              "sha256": "f72a64f7a48af8829613a2227f15aeb2b222a5b216a97a0e238ba8fcbb98448e",
+              "bytes": 142192,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "17bd63f5948353af125d193cc608b6d03aece8bf19011a0d9b5297f7bd9fd57c",
+              "bytes": 128788,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "5b7df74f-3364-4f05-aacf-4156341f7a88",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH7-EVS/en_US-SWSH7-124-regidrago-std-a.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh7/124/high.webp",
+              "mappingRule": "source_cosmos_effect_existing_cosmos_profile",
+              "catalogueDetailSha256": "f198c7b1d9a69f09191076cbccff2f3544d5a0b2df91b0176b39fbbf24fdbc6f"
+            }
+          ],
+          "proposed_printing_detail": "@holo/cosmos"
+        }
+      ]
+    },
+    {
+      "card_id": "swsh7-60",
+      "language": "en",
+      "finish": "Holo",
+      "name": "Regieleki",
+      "references": [
+        {
+          "url": "https://www.hobbyscan.com/card/350268",
+          "excerpt": "# 2021 Pokémon SWSH07: Evolving Skies #060 Regieleki · Cosmos Holo RAW $1.84 PSA 10 $84.99 eBay-based reference prices · How we calculate reference prices ## Pricing | RAW | $1.84 | | --- | --- | | PSA 10 | $84.99 | | BGS 10 Black | $550.00 | | SGC 10 | $51.00 | | CGC 10 | $68.00 | | CGC 10 Pristine | $122.00 | eBay-based reference prices, not offers. How we calculate reference prices ## Card Details Card Type : pokemon Name : Regieleki Card Number : 060 Set : Evolving Skies Rarity : Rare Language : English Year : 2021 Brand : Pokémon Parallel : Cosmos Holo Insert : Evolving Skies Slabbed : No ## Features - Holo Rare"
+        },
+        {
+          "url": "https://vaultedmarket.com/cards/evolving-skies-regieleki-060-rare-holo-cosmos-holo-40052",
+          "excerpt": "# Regieleki #060 · Cosmos Holo Evolving Skies · 2021 Ungraded (NM) & PSA-graded sold prices · updated 2 Dec 2026 Rare Holo Holo Cosmos Holo Regieleki Value ranks #2 of 11 Regieleki cards Trade volume ranks #6 of 11 Regieleki cards Evolving Skies Value ranks #83 of 379 Evolving Skies cards Trade volume ranks #164 of 379 Evolving Skies cards Regieleki #060 · Cosmos Holo Evolving Skies · 2021 Rare Holo Holo Cosmos Holo Share Regieleki Value ranks #2 of 11 Volume ranks #6 of 11 Evolving Skies Value ranks #83 of 379 Volume ranks #164 of 379 ## Sold price history 30 eBay sales Ungraded (NM) PSA 10 PSA 9 PSA 8 PSA 7 PSA 6 PSA 5 PSA 4 PSA 3 PSA 2 PSA 1 PSA 10 · Market price $177.50 Pop 7 · 27% › Typ"
+        },
+        {
+          "url": "https://pokemasterstcg.com/card/23056-regieleki-cosmos-holo-60-miscellaneous",
+          "excerpt": "# Regieleki Cosmos Holo Pokémon - Basic HP 120 Condition Prices Updated Nov 17, 2026 3:15 AM NM Near Mint LP Lightly Played MP Moderately Played DM Damaged | Printing | Price | History | | --- | --- | --- | | Holofoil | $0.35 | +$0.08 | | Printing | Price | History | | --- | --- | --- | | Holofoil | $0.32 | +$0.05 | | Printing | Price | History | | --- | --- | --- | | Holofoil | $0.41 | +$0.23 | | Printing | Price | History | | --- | --- | --- | | Holofoil | $0.24 | $-5.11 | Price History 4 price lines | 94 snapshots 7 day 30 day 3 month 6 month 1 year All No price snapshots in this range. Static Shock 20 Teraspark 120 Discard all Lightning Energy from this Pokémon. This attack also does 40 "
+        },
+        {
+          "url": "https://bulbapedia.bulbagarden.net/wiki/Regieleki_(Evolving_Skies_60)",
+          "excerpt": ""
+        }
+      ],
+      "candidates": [
+        {
+          "candidate_key": "en_swsh7-60_holo_swholo_bb791786efc7",
+          "foil_profile": "swholo",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "SwHolo"
+          },
+          "source_sha256": "bb791786efc7b867c9b8b1093b7ca42e196b4764b27d500c4a7f40ff1d221e51",
+          "base_sha256": "7e09db5ddcc67f5bc23948cf2472172aa2bf444683e2d39ee0c8f0dc9df1b477",
+          "assets": {
+            "mask.png": {
+              "sha256": "b33eaca4672fd1c49afd8019b78a9a97ea58221caa916ec80a2acca11f9fc15c",
+              "bytes": 168206,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "2846ff421a179aa608a5f1c5d9e49051c0fd6f698a99ad1dd3ec6b9ab5bb0db0",
+              "bytes": 133110,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "1f46cf32-69c3-4b63-87d3-384d7ca6cec6",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH7-EVS/en_US-SWSH7-060-regieleki-std.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh7/60/high.webp",
+              "mappingRule": "published_swholo_recipe",
+              "catalogueDetailSha256": "c326c78029164faa762284845e9236556d74bbefec45c37f259b22245e547144"
+            }
+          ],
+          "proposed_printing_detail": "@holo/striped"
+        },
+        {
+          "candidate_key": "en_swsh7-60_holo_cosmos_7a5b4051d55b",
+          "foil_profile": "cosmos",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "Cosmos"
+          },
+          "source_sha256": "7a5b4051d55b21e7d104d98a8820ea0010fd596e31703fb93d4590c76d244720",
+          "base_sha256": "7e09db5ddcc67f5bc23948cf2472172aa2bf444683e2d39ee0c8f0dc9df1b477",
+          "assets": {
+            "mask.png": {
+              "sha256": "2058e77fe872fb43740c4035d20ca1dca7b135670156ee93c4db909dbf507f60",
+              "bytes": 161822,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "fd3e4fd4b6721ca41210a753f5ce0e708c8dfa7861ad26331f7af63f67b4b898",
+              "bytes": 133849,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "c109bd52-15a8-4272-8938-6d162cfe066b",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH7-EVS/en_US-SWSH7-060-regieleki-std-a.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh7/60/high.webp",
+              "mappingRule": "source_cosmos_effect_existing_cosmos_profile",
+              "catalogueDetailSha256": "c326c78029164faa762284845e9236556d74bbefec45c37f259b22245e547144"
+            }
+          ],
+          "proposed_printing_detail": "@holo/cosmos"
+        }
+      ]
+    },
+    {
+      "card_id": "swsh7-63",
+      "language": "en",
+      "finish": "Holo",
+      "name": "Galarian Articuno",
+      "references": [
+        {
+          "url": "https://skyfoxgames.com/products/galarian-articuno-063-203-cosmos-holo-sword-shield-evolving-skies",
+          "excerpt": "* Bandai TCG+ +\nLogin\n$ CAD / EN\n* \n* \n* \n* \nImage of Galarian Articuno (063/203) (Cosmos Holo) [Sword & Shield: Evolving Skies]\nGalarian Articuno (063/203) (Cosmos Holo) [Sword & Shield: Evolving Skies]\n$6.98\nTitle\n* Near Mint Holofoil\n* Lightly Played Holofoil\n* Moderately Played Holofoil\n* Heavily Played Holofoil\n* Damaged Holofoil\nQuantity\nQuantity\nOut of stock, check back soon\nSold out\nYou're $ away from free shipping!\nYou're eligible for Free Shipping!\nEnjoy FREE shipping on orders over $200 within Canada and the USA (excluding pre-orders) for shipping costs under $25.\nSell Us Your Card\n* Set: | Sword & Shield: Evolving Skies\n* Type: | Psychic\n* Rarity: | Promo\n* Retreat cost: | Colorl"
+        },
+        {
+          "url": "https://spankyscardshop.com/products/galarian-articuno-063-203-cosmos-holo-sword-shield-evolving-skies",
+          "excerpt": "1. Home\n2. All products\n3. Galarian Articuno (Cosmos Holo) 063/2...\nGalarian Articuno (Cosmos Holo) 063/203 [Miscellaneous Cards & Products]\nRoll over image to zoom in Click on image to zoom\n/\n\nGalarian Articuno (Cosmos Holo) 063/203 [Miscellaneous Cards & Products]\n\nPokémon\n* \n* \n* \n* \nTitle: Near Mint Holofoil\nNear Mint Holofoil\nModerately Played Holofoil\nHeavily Played Holofoil\nLightly Played Holofoil\nVariant\nNear Mint Holofoil - $4.50 USD Moderately Played Holofoil - $3.15 USD Heavily Played Holofoil - $2.25 USD Lightly Played Holofoil - $3.82 USD\nAdd to Wishlist\nPrice:\nSale price $4.50\nStock:\nSold out\nShare this product\n* \n* \n* \n* \n\nDescription\n\nRarity Promo\nHit Points 120 HP\nAbility\nCr"
+        },
+        {
+          "url": "https://tradingcardworld.store/products/galarian-articuno-063-203-cosmos-holo-sword-shield-evolving-skies",
+          "excerpt": "* ja\nTrading Card World\nAccount\nCart\nHome Galarian Articuno (063/203) (Cosmos Holo) [Sword & Shield: Evolving Skies]\nSold out\n063, Darkness [x2], Fighting [-30], Holofoil, Promo, Psychic, Sword & Shield: Evolving Skies Galarian Articuno (063/203) (Cosmos Holo) [Sword & Shield: Evolving Skies] - Trading Card World\n\nGalarian Articuno (063/203) (Cosmos Holo) [Sword & Shield: Evolving Skies]\n\nSet: Sword & Shield: Evolving Skies Type: Psychic Rarity: Promo Retreat cost: Colorless,Colorless\nVendor: Pokémon\nAvailability: Out Of Stock\nProduct type: Pokemon Single\n$4.00\n$4.00\nUnit price / per\nPlease hurry! Only 0 left in stock\nTitle: Near Mint Holofoil Near Mint Holofoil Lightly Played Holofoil Moder"
+        },
+        {
+          "url": "https://bulbapedia.bulbagarden.net/wiki/Galarian_Articuno_(Evolving_Skies_63)",
+          "excerpt": ""
+        }
+      ],
+      "candidates": [
+        {
+          "candidate_key": "en_swsh7-63_holo_swholo_f6210461d510",
+          "foil_profile": "swholo",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "SwHolo"
+          },
+          "source_sha256": "f6210461d5105c690e5d7e567d6c579e25aa8f8357251e6a46b669971938e631",
+          "base_sha256": "6e44431bb1086c8de23c491c1c14026bc420633e25342ed7d9a555daa3491c5b",
+          "assets": {
+            "mask.png": {
+              "sha256": "d81aba69ca9b13120089f138e103b7eedd01ce7f94fdd725ee91230f52796ae8",
+              "bytes": 160117,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "e5046f9862a7c8a9534f94d180dfb03c45f6889c4b346c032e03660c9a89ec59",
+              "bytes": 118305,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "718ef683-e5a0-45b5-9ccb-ebf029beb07c",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH7-EVS/en_US-SWSH7-063-galarian_articuno-std.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh7/63/high.webp",
+              "mappingRule": "published_swholo_recipe",
+              "catalogueDetailSha256": "c9bdcc1014882a5e7593374ee4aeb2ba8e1df2725adeb11c057ec5360deb4829"
+            }
+          ],
+          "proposed_printing_detail": "@holo/striped"
+        },
+        {
+          "candidate_key": "en_swsh7-63_holo_cosmos_b4936f958b4e",
+          "foil_profile": "cosmos",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "Cosmos"
+          },
+          "source_sha256": "b4936f958b4e435de847ee44f53de7c5d11f7ecc49d41e9807c0e6a2636be1df",
+          "base_sha256": "6e44431bb1086c8de23c491c1c14026bc420633e25342ed7d9a555daa3491c5b",
+          "assets": {
+            "mask.png": {
+              "sha256": "7e8fbb6aa48d4dfcd2cf5168b265ea3d628d80dd5b4bebc7613cc71f028cfccf",
+              "bytes": 177600,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "9d912d083a42a8ae1cc22ca88127ae88b757c4495df02c22e5057f6b36009c20",
+              "bytes": 156995,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "64b1a17e-25dd-4cf4-830b-84003a5dbe7d",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH7-EVS/en_US-SWSH7-063-galarian_articuno-std-a.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh7/63/high.webp",
+              "mappingRule": "source_cosmos_effect_existing_cosmos_profile",
+              "catalogueDetailSha256": "c9bdcc1014882a5e7593374ee4aeb2ba8e1df2725adeb11c057ec5360deb4829"
+            }
+          ],
+          "proposed_printing_detail": "@holo/cosmos"
+        }
+      ]
+    },
+    {
+      "card_id": "swsh7-82",
+      "language": "en",
+      "finish": "Holo",
+      "name": "Galarian Zapdos",
+      "references": [
+        {
+          "url": "https://cardbrawlers.com/products/galarian-zapdos-082-203-cosmos-holo-sword-shield-evolving-skies",
+          "excerpt": "Galarian Zapdos (082/203) (Cosmos Holo) [Sword & Shield: Evolving Skies]\nHit Points110 HP Ability Strong Legs Charge When you play this Pokémon from your hand onto your Bench during your turn, you may attach up to 2 Fighting Energy cards from your hand to this Pokémon. Zapper Kick (70) You may discard all Energy from this Pokémon. If you do, your opponent's Active Pokémon is now Paralyzed. Weakness: ×2\nBrand: Pokémon\nPrice: 8.90 CAD\nSKU: PKMN-SWSH7-082/203-COSMOS-EN-HF-1-pokemon"
+        },
+        {
+          "url": "https://pgcollectables.com/products/galarian-zapdos-082-203-cosmos-holo-sword-shield-evolving-skies",
+          "excerpt": "# Galarian Zapdos (082/203) (Cosmos Holo) [Sword & Shield: Evolving Skies]\n$6.99\nTax included. [Shipping](/policies/shipping-policy) calculated at checkout.\n| Set: | Sword & Shield: Evolving Skies |\n|---|---|\n| Type: | Fighting |\n| Rarity: | Promo |"
+        },
+        {
+          "url": "https://cardtrader.com/en/cards/166320-galarian-zapdos-holo-rare-082-203-evolving-skies",
+          "excerpt": "## Galarian Zapdos(Holo Rare | 082/203)\n\n**Cosmos Holo**\n- Holographic effect with **stars and circles** in the background.\nIntroduced with **Base Set 2**, used for all Holo cards up to **Call of Legends**.\nLater brought back mainly for **Promo cards** (Black Star, GameStop, Theme Deck & Blister Exclusives...).\n\n**Starlight Holo**\n- Foil with **fine, sparkling microdots**, creating a subtle starry effect across the artwork.\nUsed in early sets (**Jungle, Base Set, Fossil**) and some **modern promotional cards**.\nNot to be confused with Cosmos Holo."
+        },
+        {
+          "url": "https://bulbapedia.bulbagarden.net/wiki/Galarian_Zapdos_(Evolving_Skies_82)",
+          "excerpt": ""
+        }
+      ],
+      "candidates": [
+        {
+          "candidate_key": "en_swsh7-82_holo_swholo_3e427ae19aaa",
+          "foil_profile": "swholo",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "SwHolo"
+          },
+          "source_sha256": "3e427ae19aaaed35efda7472a83fbf3e30b90508c3033af89a0ed05abb620d52",
+          "base_sha256": "2a7c4789260837c4a2194dc4cc37d0acf5ce5da211629114d0d662a6fa17e57e",
+          "assets": {
+            "mask.png": {
+              "sha256": "e43fa1f6c58a95926a3c20153eb98f77d349d33021252c7f18435ea6d0d2c434",
+              "bytes": 141015,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "a4fb9eb2987395496248f8b9da54c062ceefe7356ab7ac1d3f9afd392605a13d",
+              "bytes": 129673,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "1e7c977b-9c9c-458d-8f72-d3e6f9453dfa",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH7-EVS/en_US-SWSH7-082-galarian_zapdos-std.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh7/82/high.webp",
+              "mappingRule": "published_swholo_recipe",
+              "catalogueDetailSha256": "7e5137cb87799bc86c84225081972dc8a37e9054573e1ecf7061b31401757420"
+            }
+          ],
+          "proposed_printing_detail": "@holo/striped"
+        },
+        {
+          "candidate_key": "en_swsh7-82_holo_cosmos_9e3105b78764",
+          "foil_profile": "cosmos",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "Cosmos"
+          },
+          "source_sha256": "9e3105b787644c5149b479aaa0fef5a8655829cc50ac91b04187a171de764c7b",
+          "base_sha256": "2a7c4789260837c4a2194dc4cc37d0acf5ce5da211629114d0d662a6fa17e57e",
+          "assets": {
+            "mask.png": {
+              "sha256": "89a608e0d7e811f46a20e2e38413a443fec8406f44daf2b39165e0543ad96578",
+              "bytes": 166124,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "6f21284985046606fd599e3bcf069d1e84322ddc118b124092cc8c3b9ed6cc6f",
+              "bytes": 169018,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "103fe3bd-57c8-4654-a0e6-bef88fbc28e8",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH7-EVS/en_US-SWSH7-082-galarian_zapdos-std-a.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh7/82/high.webp",
+              "mappingRule": "source_cosmos_effect_existing_cosmos_profile",
+              "catalogueDetailSha256": "7e5137cb87799bc86c84225081972dc8a37e9054573e1ecf7061b31401757420"
+            }
+          ],
+          "proposed_printing_detail": "@holo/cosmos"
+        }
+      ]
+    },
+    {
+      "card_id": "swsh7-93",
+      "language": "en",
+      "finish": "Holo",
+      "name": "Galarian Moltres",
+      "references": [
+        {
+          "url": "https://cosmicgames.com/products/galarian-moltres-093-203-cosmos-holo-sword-shield-evolving-skies",
+          "excerpt": "# Galarian Moltres (093/203) (Cosmos Holo) [Sword & Shield: Evolving Skies]\n[## Galarian Moltres (093/203) (Cosmos Holo) [Sword & Shield: Evolving Skies] ](/products/galarian-moltres-093-203-cosmos-holo-sword-shield-evolving-skies)\n| Set: | Sword & Shield: Evolving Skies |\n|---|---|\n| Type: | Darkness |\n| Rarity: | Holo Rare |\n| Retreat cost: | Colorless,Colorless |\n$5.00 USD\n$5.00 USD\nSale Sold out"
+        },
+        {
+          "url": "https://epikcg.com/products/galarian-moltres-093-203-cosmos-holo-sword-shield-evolving-skies",
+          "excerpt": "$3.90\nVendor: Pokémon\nProduct Type : Pokemon Single\nHurry! Only\n0\nunits left in stock!\n| Set: | Sword & Shield: Evolving Skies |\n|---|---|\n| Type: | Darkness |\n| Rarity: | Holo Rare |\n| Retreat cost: | Colorless,Colorless |\n\n![Galarian Moltres (093/203) (Cosmos Holo) [Sword & Shield: Evolving"
+        },
+        {
+          "url": "https://cardtrader.com/en/cards/166331-galarian-moltres-holo-rare-093-203-evolving-skies",
+          "excerpt": "## Galarian Moltres(Holo Rare | 093/203)\n\n**Cosmos Holo**\n- Holographic effect with **stars and circles** in the background.\nIntroduced with **Base Set 2**, used for all Holo cards up to **Call of Legends**.\nLater brought back mainly for **Promo cards** (Black Star, GameStop, Theme Deck & Blister Exclusives...).\n\n**Starlight Holo**\n- Foil with **fine, sparkling microdots**, creating a subtle starry effect across the artwork.\nUsed in early sets (**Jungle, Base Set, Fossil**) and some **modern promotional cards**.\nNot to be confused with Cosmos Holo."
+        },
+        {
+          "url": "https://bulbapedia.bulbagarden.net/wiki/Galarian_Moltres_(Evolving_Skies_93)",
+          "excerpt": ""
+        }
+      ],
+      "candidates": [
+        {
+          "candidate_key": "en_swsh7-93_holo_swholo_04574c69c328",
+          "foil_profile": "swholo",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "SwHolo"
+          },
+          "source_sha256": "04574c69c328bce5beedc90479fdbfc5a2e0ae984df3dd0dae2979771b55526d",
+          "base_sha256": "e87bd849e5b66ce22bdbd814ce2693dcc8ab98aa91f6335b1e5af33776a21e07",
+          "assets": {
+            "mask.png": {
+              "sha256": "c84a70808aa8fe03911ac4c9f6cc6f4a0a1d61d63844f2928fa2791553b138c2",
+              "bytes": 157794,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "72525f879b5097baba7f1dc2667a9894620f21fae8287357158a0887183ee585",
+              "bytes": 99224,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "f5b5d1fb-59e2-4327-9c36-86cfb497b9b7",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH7-EVS/en_US-SWSH7-093-galarian_moltres-std.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh7/93/high.webp",
+              "mappingRule": "published_swholo_recipe",
+              "catalogueDetailSha256": "941add6df22e06a2b5180fc543b3ab8bfd6dc20a1727edd44f6a830cd0a2c263"
+            }
+          ],
+          "proposed_printing_detail": "@holo/striped"
+        },
+        {
+          "candidate_key": "en_swsh7-93_holo_cosmos_8a84de4d2075",
+          "foil_profile": "cosmos",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "Cosmos"
+          },
+          "source_sha256": "8a84de4d2075808772920fb6628665d6cb44f8890c308361ffc56fe095de3437",
+          "base_sha256": "e87bd849e5b66ce22bdbd814ce2693dcc8ab98aa91f6335b1e5af33776a21e07",
+          "assets": {
+            "mask.png": {
+              "sha256": "97257e8444620ff8619c2e9df59ae92c61c734bb5f8d4ccca61c28618a49570c",
+              "bytes": 152792,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "8967c731f6669f370f58f6af442e45a751469e33e0cf2543465006b95d167a7b",
+              "bytes": 120948,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "bd95293b-7653-426d-b30e-7b5fe39616e0",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH7-EVS/en_US-SWSH7-093-galarian_moltres-std-a.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh7/93/high.webp",
+              "mappingRule": "source_cosmos_effect_existing_cosmos_profile",
+              "catalogueDetailSha256": "941add6df22e06a2b5180fc543b3ab8bfd6dc20a1727edd44f6a830cd0a2c263"
+            }
+          ],
+          "proposed_printing_detail": "@holo/cosmos"
+        }
+      ]
+    },
+    {
+      "card_id": "swsh8-130",
+      "language": "en",
+      "finish": "Holo",
+      "name": "Dragapult",
+      "references": [
+        {
+          "url": "https://tcgcharts.com/pokemon/fusion-strike/dragapult-130",
+          "excerpt": "*  |  |  |  |  |  |  |  | \n*  |  |  |  |  |  |  |  | \n\nCard Activity\n\nRecent Sales\n\nSale days shown in US Eastern (ET)\nSort: Newest first Oldest first Price: high to low Price: low to high Grade: high to low Grade: low to high\n* Platform | Date | Price | Title | Grade\n* eBay eBay | 29 November 2026 | $2.50 | Pokemon Dragapult Fusion Strike 130/264 Cosmo Holo | Ungraded\n\n...\n\n17 October 2026\n$2.25\neBay eBay\nUngraded\nDragapult 130/264 Holo Rare Fusion Strike Pokemon Near Mint\n15 October 2026\n$1.49\neBay eBay\nPSA 9\n2021 POKEMON SWORD & SHIELD FUSION STRIKE #130 DRAGAPULT-HOLO PSA 9\n14 October 2026\n$28.00\n< 1 2 >\nShowing 1 - 20 out of 33 from the last 3 months\nGo to page: Go\n\nCard Variants\n\n8vari"
+        },
+        {
+          "url": "https://tcgpricelookup.com/card/pokemon-miscellaneous-cards-and-products-dragapult-cosmos-holo-130-264-holofoil",
+          "excerpt": "Catalog / Pokemon / Miscellaneous Cards & Products\nDragapult (Cosmos Holo)\n\nDragapult (Cosmos Holo)\n\nMiscellaneous Cards & Products · #130/264 · Pokemon\nPokemon Miscellaneous Cards & Products Holo Rare Holofoil #130/264\nTCGPlayer $0.79 eBay $2.99\nUpdated Dec 3, 2026, 09:01 PM\nRaw Prices Graded Prices\nSign in to unlock graded prices and full history.\nNear Mint ($0.79) Lightly Played ($0.81) Moderately Played ($0.71) Heavily Played Damaged ($0.78)\nTCGPlayer\nMarket Price\n$0.79\nLow Market High\n$0.70 $0.79 $1.25\n1-Day Avg $0.79\n7-Day Avg $0.79\n30-Day Avg $0.80\n30d Trend 1.5%\nView on TCGPlayer\neBay\nSold Listings\n$2.99\nLow Avg High\n$2.99 $2.99 $2.99\n1-Day Avg $2.99\n7-Day Avg $2.99\n30-Day Avg $2.99\n"
+        },
+        {
+          "url": "https://pokescope.app/card/swsh8-130",
+          "excerpt": "PokeScope PokeScope\nTools Card Value Calculator Sets Condition Guide Blog\nApp Store Google Play\nHome / Tools / Card Value Calculator / Dragapult\nDragapult Fusion Strike\nAdd to Collection\n\nDragapult\n\nFusion Strike #130/264 Rare Holo\n\nCurrent Market Prices\n\nCard Variants:\n4 variants available\n\nCosmos Holofoil\n\nHighest Value\nTCGPlayer\n$0.80\nLow: $0.46\nHigh: $1.69\n\nNormal\n\nTCGPlayer\n$0.38\nLow: $0.07\nHigh: $1.00\n\nReverse Holofoil\n\nTCGPlayer\n$0.36\nLow: $0.10\nHigh: $0.99\n\nHolofoil\n\nTCGPlayer\n$0.35\nLow: $0.01\nHigh: $1.00\nLast updated: Nov 20, 2026\n\nGraded Card Prices\n\nView All\nPSA10 - Holofoil\n$326.89\nRange\n$256.00 - $399.99\n* PSA10 | $326.89\n* PSA9 | $51.43\n* PSA7 | $14.00\n\nCard Details\n\nIdentifier"
+        },
+        {
+          "url": "https://bulbapedia.bulbagarden.net/wiki/Dragapult_(Fusion_Strike_130)",
+          "excerpt": ""
+        }
+      ],
+      "candidates": [
+        {
+          "candidate_key": "en_swsh8-130_holo_swholo_5ca95c8605b8",
+          "foil_profile": "swholo",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "SwHolo"
+          },
+          "source_sha256": "5ca95c8605b87e0cd30f6685d3472d08d1680767abac25bcad1e265d37270a58",
+          "base_sha256": "0a8a1a1b9176ed498d54b88023ef9b9ec42c3d30d7e7e3471d5894ea280aa1a3",
+          "assets": {
+            "mask.png": {
+              "sha256": "b79943579a7faee13f9a50316a41d132903b96f2da44cf7be5a10c68337ffadd",
+              "bytes": 173991,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "8b8bb7098724806a5ae2392fb4b6ee12f050df8ea0cc9e8a6201ad965ee6cd3f",
+              "bytes": 114394,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "a40957aa-fc44-4979-a022-a52a9bc74a9b",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH8-FST/en_US-SWSH8-130-dragapult-std.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh8/130/high.webp",
+              "mappingRule": "published_swholo_recipe",
+              "catalogueDetailSha256": "da50a813040a66d9320f21ecce5421ce9349d0d7879c575ca8f473e5820f1160"
+            }
+          ],
+          "proposed_printing_detail": "@holo/striped"
+        },
+        {
+          "candidate_key": "en_swsh8-130_holo_cosmos_55cca9808a2c",
+          "foil_profile": "cosmos",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "Cosmos"
+          },
+          "source_sha256": "55cca9808a2c8499f8f547187f34bf455423250a0a4fd7b9067e42f18740f4aa",
+          "base_sha256": "0a8a1a1b9176ed498d54b88023ef9b9ec42c3d30d7e7e3471d5894ea280aa1a3",
+          "assets": {
+            "mask.png": {
+              "sha256": "50fbee8e9c5d5e9d964b2bed07d182658bc156cda0bcfcbb367b6a9d78b5d0ae",
+              "bytes": 171071,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "14ce74c134716af41ef5563f73b6a870ff1f2ca4279f71905cae62364b19fd17",
+              "bytes": 120383,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "33328f31-6ca8-4ff6-aad4-5b9eeb23994c",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH8-FST/en_US-SWSH8-130-dragapult-std-a.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh8/130/high.webp",
+              "mappingRule": "source_cosmos_effect_existing_cosmos_profile",
+              "catalogueDetailSha256": "da50a813040a66d9320f21ecce5421ce9349d0d7879c575ca8f473e5820f1160"
+            }
+          ],
+          "proposed_printing_detail": "@holo/cosmos"
+        }
+      ]
+    },
+    {
+      "card_id": "swsh8-161",
+      "language": "en",
+      "finish": "Holo",
+      "name": "Galarian Obstagoon",
+      "references": [
+        {
+          "url": "https://pokevalues.com/card/galarian-obstagoon-cosmos-holo-miscellaneous-cards-and-products-161",
+          "excerpt": "# Galarian Obstagoon (Cosmos Holo)\n[#161/264](https://pokevalues.com/set/miscellaneous-cards-and-products)\n\nNumber161/264\nRarity[Holo Rare](https://pokevalues.com/rarity/holo-rare)\nSold price movement\nWhere the price has been\n12 months ago$2.65£2.01€2.41\nToday$2.65£2.01€2.41\nChange+$0+£0+€0 (+0.0%)\n\nGalarian Obstagoon (Cosmos Holo) 161/264 from Miscellaneous Cards & Products: price by grade, PSA population and sales in the last 90 days\n| Price type | Pop share | PopulationPop | Sold 90d | Median | Price |\n|---|---|---|---|---|---|\n| Raw | | – | – | – | $2.65£2.01€2.41 |\nPriced from 16 completed sales, updated Nov 16, 2026."
+        },
+        {
+          "url": "https://scryda.com/pokemon/sets/miscellaneous-cards-and-products/161",
+          "excerpt": "# Galarian Obstagoon (Cosmos Holo) #161/616\nRarity\nHolo Rare\nNumber\n161 / 616\nHP\n170\nType\nDarkness\nGalarian Obstagoon (Cosmos Holo) is a Holo Rare from the Pokémon TCG set Miscellaneous Cards & Products, card #161 of 616. It's one of 28 Holo Rare cards in the set.\nIt's a Stage 2 Darkness Pokémon with 170 HP.\n\nGalarian Obstagoon (Cosmos Holo) (Miscellaneous Cards & Products #161) is worth about $0.59 raw and ungraded. Over the last 30 days it has moved from $0.58 to $0.59 (up 1.7%). Price data last refreshed 2 days ago.\n\n## Card details\nStageStage 2\n## In this set\nSetMiscellaneous Cards & Products\nCard number#161 / 616\nRarityHolo Rare\n## Common questions\n### What rarity is Galarian Obstagoon "
+        },
+        {
+          "url": "https://magicstronghold.com/store/item/305058",
+          "excerpt": "# Galarian Obstagoon (Cosmos Holo, #161/264) - Holofoil\n\n## Item Details\nFinish: Holofoil\nRarity: Holo Rare\nCard Number: 161/264\nCard Type: Darkness\nHP: 170\nStage: Stage 2\nAttack 1: [D] Silence (30)\nChoose 1 of your opponent's Active Pokémon's attacks. During your opponent's next turn, that Pokémon can't use that attack.\nAttack 2: [D] Merciless Strike (60+)\nIf your opponent's Active Pokémon already has any damage counters on it, this attack does 90 more damage.\nResistance: None\nRetreat Cost: 2\nWeakness: Gx2\n## Inventory\nNM/Mint: Out of Stock - $0.00"
+        },
+        {
+          "url": "https://bulbapedia.bulbagarden.net/wiki/Galarian_Obstagoon_(Fusion_Strike_161)",
+          "excerpt": ""
+        }
+      ],
+      "candidates": [
+        {
+          "candidate_key": "en_swsh8-161_holo_swholo_4020931cec04",
+          "foil_profile": "swholo",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "SwHolo"
+          },
+          "source_sha256": "4020931cec046f333849ee1e772c2225d47380a390e2281173543ece30254959",
+          "base_sha256": "3336462611ec78eadffeea3df8e120589e1b2e369803e291ad1248c399819441",
+          "assets": {
+            "mask.png": {
+              "sha256": "16824430b304f4b42427b216bd9f82d43ff1f72c3f187ba6f7e4aef448a1d906",
+              "bytes": 124915,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "6416ae25fd878406c1bac136f551e3bcc706dce84a38857c7182439cfaec6830",
+              "bytes": 103010,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "523ba02e-f678-4194-8600-db995febb23b",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH8-FST/en_US-SWSH8-161-galarian_obstagoon-std.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh8/161/high.webp",
+              "mappingRule": "published_swholo_recipe",
+              "catalogueDetailSha256": "0ac0a4d16ab43a3bf08c834843d282966ab67a36ed0e17631b196a1422801898"
+            }
+          ],
+          "proposed_printing_detail": "@holo/striped"
+        },
+        {
+          "candidate_key": "en_swsh8-161_holo_cosmos_b63f9949feb8",
+          "foil_profile": "cosmos",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "Cosmos"
+          },
+          "source_sha256": "b63f9949feb850038795f240cf1ab54848c5ded402e1e4a17b5ac60f5174d085",
+          "base_sha256": "3336462611ec78eadffeea3df8e120589e1b2e369803e291ad1248c399819441",
+          "assets": {
+            "mask.png": {
+              "sha256": "9b4c5131ca255805ea68d9994fcab97318ed36a23085632c5eb94023a2f6848b",
+              "bytes": 139407,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "1b7c6490599bf03efec6d51383068e2fbc69b60db6f271c88726af35435cc32b",
+              "bytes": 126221,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "dc3eafc8-70ea-4a0a-9972-c2043d6befb6",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH8-FST/en_US-SWSH8-161-galarian_obstagoon-std-a.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh8/161/high.webp",
+              "mappingRule": "source_cosmos_effect_existing_cosmos_profile",
+              "catalogueDetailSha256": "0ac0a4d16ab43a3bf08c834843d282966ab67a36ed0e17631b196a1422801898"
+            }
+          ],
+          "proposed_printing_detail": "@holo/cosmos"
+        }
+      ]
+    },
+    {
+      "card_id": "swsh9-037",
+      "language": "en",
+      "finish": "Holo",
+      "name": "Empoleon",
+      "references": [
+        {
+          "url": "https://pokevalues.com/card/empoleon-cosmos-holo-miscellaneous-cards-and-products-037",
+          "excerpt": "# Empoleon (Cosmos Holo)\n[#037/172](https://pokevalues.com/set/miscellaneous-cards-and-products)\n\nSet[Miscellaneous Cards & Products](https://pokevalues.com/set/miscellaneous-cards-and-products)\nNumber037/172\nRarity[Holo Rare](https://pokevalues.com/rarity/holo-rare)\nSold price movement\nWhere the price has been\n12 months ago$2.40£1.82€2.18\nToday$1.36£1.03€1.24\nChange-$1.04-£0.79-€0.95 (-43.3%)\n\nEmpoleon (Cosmos Holo) 037/172 from Miscellaneous Cards & Products: price by grade, PSA population and sales in the last 90 days\n| Price type | Pop share | PopulationPop | Sold 90d | Median | Price |\n|---|---|---|---|---|---|\n| Raw | | – | – | – | $1.36£1.03€1.24 |\n| PSA 8 | | – | – | – | $3.75£2.84€3"
+        },
+        {
+          "url": "https://pricecharting.com/game/pokemon-brilliant-stars/empoleon-cosmos-holo-37",
+          "excerpt": "[ Empoleon - 037/172 (Cosmos Holo) #37 Near Mint English Cosmos Holo](https://partner.tcgplayer.com/c/3029031/1780961/21018?u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F448614%2F-&sharedId=web&subId1=completed) [TCGPlayer]\n$1.62"
+        },
+        {
+          "url": "https://cosmicgames.com/products/empoleon-037-172-cosmos-holo-sword-shield-brilliant-stars",
+          "excerpt": "# Empoleon (037/172) (Cosmos Holo) [Sword & Shield: Brilliant Stars]\n[## Empoleon (037/172) (Cosmos Holo) [Sword & Shield: Brilliant Stars] ](/products/empoleon-037-172-cosmos-holo-sword-shield-brilliant-stars)\n| Set: | Sword & Shield: Brilliant Stars |\n|---|---|\n| Type: | Water |\n| Rarity: | Holo Rare |\n| Retreat cost: | Colorless,Colorless |\n$1.75 USD\n$1.75 USD\nSale Sold out"
+        },
+        {
+          "url": "https://bulbapedia.bulbagarden.net/wiki/Empoleon_(Brilliant_Stars_37)",
+          "excerpt": ""
+        }
+      ],
+      "candidates": [
+        {
+          "candidate_key": "en_swsh9-037_holo_swholo_a611091aefed",
+          "foil_profile": "swholo",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "SwHolo"
+          },
+          "source_sha256": "a611091aefed8d34fd92c2db8cecada0cb5fa37c358ab6ec69053a2d8b231fd0",
+          "base_sha256": "b581a77786c6b5a19465a1157405e7a97b6e15bdabd13900e654d99213b22a9b",
+          "assets": {
+            "mask.png": {
+              "sha256": "c8694990558fa91d0d5ac48f60f0885dc86530a940d77c2ffe806e011871414d",
+              "bytes": 148670,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "214e0592e85c1e02361545a65ea3ce8e96c9de7655f8916e1ec600f104c84d10",
+              "bytes": 119124,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "b7bd0a18-a335-4d3f-8da1-f7db6121a1bf",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH9-BRS/en_US-SWSH9-037-empoleon-std.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh9/037/high.webp",
+              "mappingRule": "published_swholo_recipe",
+              "catalogueDetailSha256": "369c483fec13ad282941c1e6cc435151862f989003e2ac6fb1976d1379be5fcb"
+            }
+          ],
+          "proposed_printing_detail": "@holo/striped"
+        },
+        {
+          "candidate_key": "en_swsh9-037_holo_cosmos_0f9bbec61440",
+          "foil_profile": "cosmos",
+          "source_metadata": {
+            "_foil_mask": "Holo",
+            "_foil_effect": "Cosmos"
+          },
+          "source_sha256": "0f9bbec614408efa8fbf3778d66b069197609a3318c3bed633157f72304b33e8",
+          "base_sha256": "b581a77786c6b5a19465a1157405e7a97b6e15bdabd13900e654d99213b22a9b",
+          "assets": {
+            "mask.png": {
+              "sha256": "4e9b14deb668fa368d089c45e39d0e542cd079d4a6c451d9eb202ceb3cd3e0dc",
+              "bytes": 156398,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGBA"
+            },
+            "foil-map.png": {
+              "sha256": "1d351b3f76898b31e541dfcd6fa838098897adc41a02fb7c378c7fd67c2b5139",
+              "bytes": 132006,
+              "size": [
+                600,
+                825
+              ],
+              "mode": "RGB"
+            }
+          },
+          "provenance": [
+            {
+              "source": "tcgo",
+              "sourceId": "a69e60eb-2a56-4276-a456-7018da14e6b6",
+              "sourceFoilUrl": "https://cdn.malie.io/file/malie-io/art/foils/png/en_US/SWSH/SWSH9-BRS/en_US-SWSH9-037-empoleon-std-a.png",
+              "sameLanguageBaseImageUrl": "https://assets.tcgdex.net/en/swsh/swsh9/037/high.webp",
+              "mappingRule": "source_cosmos_effect_existing_cosmos_profile",
+              "catalogueDetailSha256": "369c483fec13ad282941c1e6cc435151862f989003e2ac6fb1976d1379be5fcb"
+            }
+          ],
+          "proposed_printing_detail": "@holo/cosmos"
+        }
+      ]
+    }
+  ]
+}
