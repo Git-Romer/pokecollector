@@ -1576,6 +1576,15 @@
     "previousCard": "Carte précédente",
     "nextCard": "Carte suivante",
     "convertToReal": "Créer un vrai paquet",
-    "convertToRealHelp": "Réservez chaque exemplaire requis et transformez ce plan en un véritable paquet."
+    "convertToRealHelp": "Réservez chaque exemplaire requis et transformez ce plan en un véritable paquet.",
+    "convertToRealConfirm": "Transformer ce jeu de cartes planifié en un jeu réel ? Chaque exemplaire physique requis sera automatiquement réservé.",
+    "convertToRealUnavailable": "Chaque carte requise doit être possédée et gratuite pour que ce paquet puisse devenir un vrai paquet.",
+    "convertedToReal": "Converti en véritable paquet.",
+    "available": "Disponible",
+    "unavailableAfterAllocations": "{count} exemplaires requis sont actuellement utilisés dans d'autres listes de cartes physiques.",
+    "realDeckCopiesUnavailable": "Il n'y a pas assez d'exemplaires gratuits disponibles. Un autre jeu de cartes Real Deck ou un classeur physique les utilise peut-être déjà.",
+    "required": "Requis",
+    "ownedLabel": "Possédée",
+    "missingLabel": "Manquante"
   }
 }
