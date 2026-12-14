@@ -25,6 +25,13 @@ from services.access_log import install_oidc_access_log_redaction  # noqa: E402
 
 install_oidc_access_log_redaction()
 
+# Bot API tokens live in request URLs that httpx logs at INFO; redact them at
+# the logging boundary before any handler (including the downloadable debug
+# file) formats a record.
+from services.log_redaction import install_telegram_log_redaction  # noqa: E402
+
+install_telegram_log_redaction()
+
 # Rate limiter: uses client IP, default 60 requests/minute
 limiter = Limiter(key_func=get_remote_address, default_limits=["60/minute"])
 

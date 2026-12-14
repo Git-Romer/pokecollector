@@ -12,41 +12,34 @@ logger = logging.getLogger(__name__)
 
 
 def _get_telegram_credentials(db=None, user_id=None):
-    """Read Telegram credentials from user settings first, fallback to env vars."""
-    token = ""
-    chat_id = ""
+    """Read the effective credentials for a user, or the system-level fallback."""
     if db is not None and user_id is not None:
         try:
-            from models import UserSetting
-            token_row = db.query(UserSetting).filter(
-                UserSetting.user_id == user_id, UserSetting.key == "telegram_bot_token"
-            ).first()
-            chat_row = db.query(UserSetting).filter(
-                UserSetting.user_id == user_id, UserSetting.key == "telegram_chat_id"
-            ).first()
+            from services.telegram_credentials import resolve_telegram_credentials
+
+            credentials = resolve_telegram_credentials(db, user_id)
+        except Exception:
+            return "", ""
+        return credentials.token, credentials.chat_id
+
+    token = ""
+    chat_id = ""
+    # System-level notification (no user): global settings, then the environment.
+    if db is not None:
+        try:
+            from models import Setting
+            token_row = db.query(Setting).filter(Setting.key == "telegram_bot_token").first()
+            chat_row = db.query(Setting).filter(Setting.key == "telegram_chat_id").first()
             if token_row and token_row.value:
                 token = token_row.value
             if chat_row and chat_row.value:
                 chat_id = chat_row.value
         except Exception:
             pass
-    # If no user_id provided (system-level notification), try global settings + env
-    if not token and user_id is None:
-        if db is not None:
-            try:
-                from models import Setting
-                token_row = db.query(Setting).filter(Setting.key == "telegram_bot_token").first()
-                chat_row = db.query(Setting).filter(Setting.key == "telegram_chat_id").first()
-                if token_row and token_row.value:
-                    token = token_row.value
-                if chat_row and chat_row.value:
-                    chat_id = chat_row.value
-            except Exception:
-                pass
-        if not token:
-            token = os.getenv("TELEGRAM_BOT_TOKEN", "")
-        if not chat_id:
-            chat_id = os.getenv("TELEGRAM_CHAT_ID", "")
+    if not token:
+        token = os.getenv("TELEGRAM_BOT_TOKEN", "")
+    if not chat_id:
+        chat_id = os.getenv("TELEGRAM_CHAT_ID", "")
     return token, chat_id
 
 
@@ -69,8 +62,10 @@ def send_message(text: str, db=None, user_id=None) -> bool:
             response = client.post(url, json=payload)
             response.raise_for_status()
             return True
-    except Exception as e:
-        logger.error(f"Failed to send Telegram message: {e}")
+    except Exception as exc:
+        # The request URL contains the bot token; log only the failure class so
+        # the credential never reaches stdout or the downloadable debug log.
+        logger.error("Failed to send Telegram message (%s)", type(exc).__name__)
         return False
 
 

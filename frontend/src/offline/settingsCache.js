@@ -8,6 +8,24 @@ export const SETTINGS_CACHE_KEY = 'pc.settings.cache'
 // Single-user mode (or auth not resolved yet) has no usable user id.
 const NO_USER = 'default'
 
+// Telegram credentials are not needed for offline display and must not be
+// persisted in localStorage. Older caches may still contain them from before
+// the API stopped returning environment-provided values.
+const NON_PERSISTED_SETTING_KEYS = ['telegram_bot_token', 'telegram_chat_id']
+
+function withoutNonPersistedSettings(settings) {
+  if (!settings || typeof settings !== 'object') return settings
+  let changed = false
+  const sanitized = { ...settings }
+  for (const key of NON_PERSISTED_SETTING_KEYS) {
+    if (Object.hasOwn(sanitized, key)) {
+      delete sanitized[key]
+      changed = true
+    }
+  }
+  return changed ? sanitized : settings
+}
+
 function getStorage() {
   try {
     return globalThis.localStorage ?? null
@@ -26,6 +44,22 @@ function readAll(storage) {
     if (!raw) return { v: 1, users: {} }
     const parsed = JSON.parse(raw)
     if (!parsed || parsed.v !== 1 || typeof parsed.users !== 'object' || !parsed.users) return { v: 1, users: {} }
+    let rewritten = false
+    for (const entry of Object.values(parsed.users)) {
+      if (!entry || typeof entry !== 'object' || !entry.settings) continue
+      const sanitized = withoutNonPersistedSettings(entry.settings)
+      if (sanitized !== entry.settings) {
+        entry.settings = sanitized
+        rewritten = true
+      }
+    }
+    if (rewritten) {
+      try {
+        storage.setItem(SETTINGS_CACHE_KEY, JSON.stringify(parsed))
+      } catch {
+        // storage unavailable; the caller still gets the sanitized copy
+      }
+    }
     return parsed
   } catch {
     return { v: 1, users: {} }
@@ -77,9 +111,10 @@ export function acknowledgeOfflineCollectionPreference(userId, revision, { stora
 export function writeCachedSettings(userId, settings, { storage = getStorage(), now = Date.now } = {}) {
   if (!settings || typeof settings !== 'object') return false
   return update(userId, storage, entry => {
+    const sanitized = withoutNonPersistedSettings(settings)
     entry.settings = entry.offlineCollectionPreference
-      ? { ...settings, offline_collection_enabled: entry.offlineCollectionPreference.value }
-      : settings
+      ? { ...sanitized, offline_collection_enabled: entry.offlineCollectionPreference.value }
+      : sanitized
     entry.settingsAt = now()
   })
 }
