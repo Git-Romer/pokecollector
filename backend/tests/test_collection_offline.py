@@ -47,15 +47,15 @@ class CollectionOfflineTests(unittest.TestCase):
         self.db.close()
         self.engine.dispose()
 
-    def test_private_custom_artwork_uses_an_explicit_placeholder(self):
+    def test_private_custom_artwork_is_included_for_authenticated_owner_download(self):
         custom = Card(id='private-art_en', name='Private custom art', set_id='base1_en', lang='en', is_custom=True, custom_owner_id=self.owner.id, images_large='https://example.test/private.webp')
         self.db.add(custom)
         self.db.flush()
         self.db.add(CollectionItem(user_id=self.owner.id, card_id=custom.id, quantity=1))
         self.db.commit()
         result = self.client.get('/api/collection/offline-manifest').json()
-        self.assertIn(custom.id, result['missing_artwork_card_ids'])
-        self.assertFalse(any(custom.id in path for path in result['image_urls']))
+        self.assertNotIn(custom.id, result['missing_artwork_card_ids'])
+        self.assertTrue(any(custom.id in path for path in result['image_urls']))
         self.assertEqual(len(result['items']), 4)
 
     def test_artwork_revision_changes_without_exposing_upstream_urls(self):

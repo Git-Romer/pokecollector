@@ -2,6 +2,22 @@
 
 FastAPI app entry point: `backend/main.py`.
 
+## API request limits
+
+The default limit is 60 requests per minute for each client address and exact
+URL path, including routes registered through `include_router()`. Requests over
+that budget return HTTP `429` (Too Many Requests). Query parameters do not create
+separate budgets. Different card-image paths have independent budgets, so a page
+with more than 60 different thumbnails does not exhaust one shared image budget.
+
+With the bundled Compose proxy configuration, the backend sees Nginx's address,
+so browsers share each path's budget. For example, an active scan list polls every
+three seconds: three devices can use the entire 60-request budget in a minute,
+even before initial fetches or retries. If requests receive `429`, reduce repeated
+requests and wait for the budget to renew. This fix restores enforcement; it does
+not change polling intervals, authentication or proxy trust. Do not broadly trust
+forwarded client-address headers while the backend is directly reachable.
+
 ## API Routes
 
 ### Auth
@@ -32,6 +48,15 @@ limit applies to both URL-encoded and multipart forms, including streamed
 requests. Oversized requests return HTTP `413` with a JSON `detail` and
 `Cache-Control: no-store`; ordinary login forms and other upload endpoints are
 unchanged.
+
+Password-login attempts are throttled in a 60-second fixed window by the
+resolved client address and by the normalised username: at most 5 attempts for
+one client and username, and at most 20 attempts from one client across all
+usernames. Throttled requests return HTTP `429` with `Retry-After` and
+`Cache-Control: no-store`. The client address is the address the server
+attributed to the connection; a forwarded address is used only when the
+immediate peer is a trusted proxy. The limiter is per process and complements
+the global default limit.
 
 OIDC behavior, configuration, rollout and host-only identity recovery are
 documented in [OpenID Connect Authentication](OIDC_AUTHENTICATION.md). OIDC
@@ -195,10 +220,11 @@ so time-zone conversion cannot move a release into the preceding month.
 |--------|------|-------|
 | GET | `/api/collection/` | User-scoped collection |
 | GET | `/api/collection/by-species` | Owner-scoped groups with collection rows, copies and canonical value; accepts `price_field`, `rule_text`, and species-name `language` (`en` or `de`). Every visible row occurs once, under its first valid species, or in `other` for Trainer, Energy, custom and unclassified cards. `groups` use National Dex order; each group includes `dex_id`, `name`, `printing_count`, `copies`, `total_value`, `items`. `other` contains `copies`, `total_value`, `items`; `summary` covers `entries`, `copies`, `total_value`. The existing collection endpoint remains unchanged. |
-| GET | `/api/collection/user/{user_id}` | View another user's collection (read-only, auth required) |
+| GET | `/api/collection/user/{user_id}` | View another user's collection (read-only, auth required). Purchase prices and product sources are omitted unless the caller is the owner. |
 | POST | `/api/collection/` | Add to collection |
 | POST | `/api/collection/bulk-add` | Bulk-add selected cards; commits each item independently and reports added/updated/failed counts |
 | POST | `/api/collection/import-csv` | Strict CSV collection import with all-or-nothing validation |
+| GET | `/api/collection/printing-detail-options` | Compatible effect-mapped tags for the exact `card_id`, `lang`, and canonical `variant` |
 | GET | `/api/collection/printing-detail-tags` | List reusable printing-detail tags for the current user |
 | POST | `/api/collection/printing-detail-tags` | Create or reuse a normalized tag |
 | PUT | `/api/collection/printing-detail-tags/{tag_id}` | Rename an owned reusable tag |
@@ -241,6 +267,64 @@ so time-zone conversion cannot move a release into the preceding month.
 | DELETE | `/api/binders/{binder_id}/entries/{binder_card_id}` | Remove binder entry |
 | DELETE | `/api/binders/{binder_id}/cards/{card_id}` | Remove card from binder |
 
+#### Effect-mapped printing details
+
+The authoritative contract is [Published effects and Printing details](HOLO_EFFECT_SELECTION.md).
+The contribution API owns published availability for each exact card, language and
+canonical finish. The app owns global tag meanings and supported renderers. There
+is no per-card compatibility registry or bundled runtime asset-binding catalogue.
+
+`GET /api/collection/printing-detail-options` requires `card_id`, `lang` and
+`variant`. It returns only API-published, supported options with `key`, `value`,
+`name` and `foil_profile`. An empty result means no published options in a valid
+catalogue snapshot. Unknown availability returns HTTP 503. Discovery is cached;
+see the contract for refresh and offline behavior.
+
+Global meanings are `@holo/cosmos` → `cosmos`, `@holo/striped` → `swholo`, and
+`@holo/reverse-standard` → `reverse`, independent of card or language. With no
+selected mapped tag, one published effect is automatic and several leave animation
+off. A selected tag requests only its exact published profile. Advanced Holo only
+controls displaying the animation; canonical pricing variants do not change.
+
+Use stable mapped values in the existing collection `printing_details` array,
+alongside custom tags. Only one mapped value is allowed per entry. Display text
+alone never creates a mapping. Incompatible writes return HTTP 422; unavailable
+catalogue validation returns HTTP 503. Neither case silently changes saved tags.
+Mapped tags cannot be renamed through tag management.
+
+Collection and snapshot responses retain stable values and `effect_key`.
+`printing_effect` is a compatibility selection hint, not an asset catalogue or
+publication guarantee. It no longer carries bundled candidate keys or fingerprints.
+Consumers resolve and verify exact base, manifest, version, role and asset hashes
+from the publisher. CSV round trips preserve values, not decorated labels.
+Existing custom names and quantities are not migrated.
+
+Collection and binder CSV exports prefix formula-like text with an apostrophe,
+including full-width formula prefixes used by some spreadsheet locales. Numeric
+quantities and prices remain numeric. Binder CSV import removes one export guard;
+original apostrophes in app-exported values are escaped so they survive a round
+trip. An externally authored apostrophe before formula-like text is inherently
+ambiguous and is interpreted using this export convention.
+
+Spreadsheet import settings vary. Excel can remove protective escaping when a CSV
+is saved and reopened, so this is not a guarantee against formula execution in
+every spreadsheet workflow. Import untrusted CSV columns explicitly as text and
+keep the original download for app re-import. See [OWASP CSV Injection](https://owasp.org/www-community/attacks/CSV_Injection).
+
+Source and normalization research remains historical evidence under `docs/`.
+`docs/historical/printing_treatment_bindings.json` preserves the old binding file;
+its former generator is retired as a runtime workflow. New cards using existing
+renderer types are published through the contribution workflow without adding app
+card IDs, per-language mappings or bundled fingerprints.
+
+`GET /api/collection/` supports `printing_detail=<value>` for an exact detail,
+`printing_detail_status=custom` for entries containing at least one unmapped
+custom tag, and `printing_detail_status=unselected` for entries with a compatible
+mapped treatment but none selected. These filters and all tag operations are
+independent of the user's Advanced Holo rendering preference. No separate review
+or replacement endpoint is introduced.
+
+
 ### Decks
 
 Decks are backed by the shared Binder/Card List tables; these compatibility
@@ -275,8 +359,8 @@ responses.
 | GET | `/api/analytics/investment-tracker` | Portfolio history |
 | GET | `/api/analytics/species-duplicates` | Owner-scoped species with at least two distinct language-specific printings; accepts `price_field` and returns printing quantities, weighted unit prices, values and owner-photo flags |
 | GET | `/api/analytics/new-sets` | Analytics new sets |
-| GET | `/api/social/leaderboard` | Multi-user leaderboard |
-| GET | `/api/social/compare/{user_id}` | Multi-user comparison |
+| GET | `/api/social/leaderboard` | Multi-user leaderboard; rows carry value, P&L and role, not purchase-cost totals. Retained P&L statistics can still allow spending to be inferred. |
+| GET | `/api/social/compare/{user_id}` | Multi-user comparison; same per-user stats as the leaderboard |
 | GET | `/api/social/achievements/{user_id}` | Achievement progress |
 | GET | `/api/github/contributors` | Public GitHub contributors feed |
 | GET | `/api/community/supporters` | Fresh, strictly validated public supporter registry projection; returns `503` with `Cache-Control: no-store` on any upstream or validation failure |
@@ -345,8 +429,8 @@ included in these species statistics, but remain reachable in Collection.
 | POST | `/api/sync/` | Admin-only full sync |
 | POST | `/api/sync/prices` | Admin-only small price sync |
 | POST | `/api/sync/prices/all` | Admin-only forced price sync for all tracked cards |
-| POST | `/api/sync/reschedule-full` | Reschedule full sync |
-| POST | `/api/sync/reschedule-prices` | Reschedule price sync |
+| POST | `/api/sync/reschedule-full` | Admin-only; reschedule full sync to an allowed day interval (defaults to 5 days) |
+| POST | `/api/sync/reschedule-prices` | Admin-only; requires an explicit allowed minute interval |
 | GET | `/api/sync/status` | Sync status and history |
 | GET | `/api/images/card/{card_id}/{size}` | Card image proxy/cache |
 | GET | `/api/images/set/{set_id}/{image_type}` | Set logo/symbol proxy/cache |
@@ -375,15 +459,54 @@ artwork and set logos/symbols also use the frontend's bounded Nginx disk cache
 (up to 1 GiB, discarded with the frontend container). Repeated requests can be
 served without transferring the image from the backend again.
 
-These routes are mutable, not content-addressed assets. New public responses use
-`public, max-age=0, s-maxage=60, must-revalidate`: browsers revalidate their copy,
-while shared caches may reuse it for at most 60 seconds. Changes to artwork,
-visibility or fallback settings can therefore take up to that interval to reach
-a shared-cache hit. Existing browser entries created by older releases retain
-their original expiry. ETags are SHA-256 hashes of the actual image bytes, so
-clearing/refilling the database image cache cannot incorrectly validate changed
-bytes just because the source URL stayed the same. Set image cache keys include
-the selected source URL, including English fallback URLs.
+These routes are mutable, not content-addressed browser URLs. Public catalogue
+artwork and set logos/symbols keep
+`public, max-age=0, s-maxage=60, must-revalidate`: browsers revalidate their
+copies, while shared caches (the Nginx proxy) may reuse them for 60 seconds.
+The database cache key includes the source URL, but the browser URL does not,
+so changing the database key alone cannot invalidate a fresh browser copy. Existing browser entries
+created by older releases retain their original expiry. ETags are SHA-256 hashes
+of the actual image bytes, so clearing/refilling the database image cache cannot
+incorrectly validate changed bytes just because the source URL stayed the same.
+Set image cache keys include the selected source URL, including English fallback
+URLs.
+
+### Late catalogue artwork
+
+A separate artwork-only job checks up to 40 sets every six hours, beginning
+three minutes after startup. It does not change the full-sync or price-sync
+schedule. Sets containing owned or wanted cards are checked first. Repeated
+checks without new artwork back off for 3, 7, 14, 30 and then 90 days; a manual
+recheck bypasses this waiting period, not the 40-set limit.
+
+The sweep fills missing small/large official image URLs without changing prices
+or other card metadata. Existing native image URLs are preserved. For a partial
+cross-language fallback, newly available native artwork replaces both URLs and
+clears the fallback marker so the pair has consistent provenance. Discovering
+URLs is separate from downloading cached image bytes or saving artwork offline
+on a device.
+
+Administrators can read `GET /api/sync/artwork-status` and queue
+`POST /api/sync/artwork-recheck` with an optional JSON body
+`{"setIds": ["sv1_en"], "limit": 40}`. `setIds` accepts at most 40 nonempty string
+IDs of up to 200 characters; `limit` must be an integer from 1 through 40.
+The response contains a run ID. Settings follows that exact run's result,
+including partial failures, rather than estimating success from global counts.
+Run reservations and the latest run snapshot are process-local and are lost on
+restart; they are not a durable queue or distributed lock. An unknown result is
+reported as uncertain, not successful.
+
+The settings API accepts `artwork_sweep_interval_hours` from 1 through 8760 and
+`artwork_sweep_batch_size` from 1 through 40. Invalid stored values fall back to
+six hours and 40 sets. These settings are independent of existing sync settings.
+
+A first view of uncached artwork waits for the upstream TCGdex transfer, so the
+collection can warm its artwork in the background:
+`services/card_artwork.py` owns the shared key/fetch/store path (used by the
+proxy and the warmer), adding a card to the collection queues a background warm
+of its large artwork, and `python -m scripts.warm_collection_artwork` pre-fills
+every distinct card in the collection (re-runnable, bounded concurrency,
+`--dry-run`).
 
 Manual cards and custom fallback artwork use `private, no-store`. Missing card
 redirects and set placeholders use `no-store`, so a temporary failure does not
@@ -581,13 +704,27 @@ Important behavior:
 
 - Each user only reads and writes their own `UserSetting` rows
 - Admin-only settings are stored globally in `settings`
-- Recurring automatic syncs include a full sync cadence and a separate small price sync cadence
+- Recurring automatic syncs include a full sync cadence and a separate small price sync cadence. The full-sync due time is derived from the last successful run recorded in `sync_log`, not from process start, so a restart or container recreate cannot postpone it.
+- An overdue full sync, or one without successful history, is scheduled one minute after startup. Successful scheduled runs re-arm from their recorded finish time. Failed or blocked attempts, including temporarily unreadable history, retry after one hour; manual full syncs still bypass the cadence check and retain the existing overlap guard.
+- Startup can mark full-sync history rows older than six hours as failed only on PostgreSQL and only after acquiring the existing full-sync advisory lock. Cleanup retains that lock through its commit, so it cannot rewrite an active lock-owning sync or race a new one. If lock ownership cannot be established, including on SQLite, history is left unchanged. This assumes every full-sync worker uses the existing execution-lock protocol; mixed-version workers without that protocol are not supported by this cleanup.
 - `tcgdex_sync_languages` is seeded from `TCGDEX_SYNC_LANGUAGES` only when the row does not exist yet; afterward the DB value is authoritative. Empty or invalid env values safely fall back to `en,de`. The env value `all` expands to every supported TCGdex language during first bootstrap.
 - Supported TCGdex sync language codes are centralized in `services/tcgdex_languages.py`. Optional extra languages are `fr`, `es`, `es-mx`, `it`, `pt`, `pt-br`, `pt-pt`, `nl`, `pl`, `ru`, `ja`, `ko`, `zh-tw`, `id`, `th`, and `zh-cn` in addition to the default `en,de`.
 - English is the preferred cross-language fallback source for missing data, images, and prices by exact TCGdex ID. The backend does not guess English replacements by card name for regional-only cards.
-- Admin users can receive initial fallback values from env vars for Telegram and Gemini
+- Admin users can receive fallback values from env vars for Telegram and Gemini. An environment-provided Telegram bot token or chat ID is never returned by `GET /api/settings`: the response reports `telegram_bot_token_source` / `telegram_chat_id_source` as `environment`.
+- Telegram credential precedence for administrators: any non-empty stored value overrides the environment, including legacy rows without an origin marker. Clearing a field explicitly restores its environment fallback. Each field reports its active source as `user` or `environment`; a stored value identical to the current server credential is also withheld from responses, without changing its source or effective value. Trainer accounts never use the administrator's environment credentials.
 - `recognize.py` intentionally reads Gemini only from the current user's `UserSetting`; there is no cross-user fallback
 - `scan_diagnostics_enabled` is off by default and is effective only when the server configures `SCAN_TRACE_DIR`
+
+
+### Updating an existing Telegram configuration
+
+This update does not rotate credentials, erase existing stored values on upgrade, or change notification schedules. Existing installations retain their effective stored credentials:
+
+- If Telegram is configured only in Settings, the stored token and chat ID continue to work. Trainer accounts continue to use only their own settings.
+- If a field has no stored override and is configured in the server environment, it stays empty and shows **Set by server environment**. The backend still uses those credentials to send notifications. Do not copy them into the browser merely to populate the fields.
+- Existing stored values remain **Personal setting** overrides, even without an origin marker: startup copies and deliberate personal settings cannot reliably be distinguished. For example, stored token A and environment token B continue to select A. Changing `.env` alone does not replace A. Select **Use server configuration** separately for the token and chat ID to clear each override and use the environment. If the matching server variable is absent, that field becomes unconfigured. Check that the selected token and chat ID belong together, particularly when switching only one field. New environment credentials are not copied into the database.
+- After updating, check the selected configuration and configured indicator in Settings, then confirm the next expected Telegram notification reaches the intended chat. If delivery fails, check whether token and chat ID come from the intended sources; save the intended personal values or explicitly select server configuration. Recreating the backend container with `docker compose up -d` applies changed environment configuration; `docker compose restart` does not. Re-entering the previous personal values restores that source selection, without a database reset. Telegram is optional; a delivery failure does not block collection access. No database or volume reset is required.
+- If a token may already have appeared in earlier container or debug logs, rotate it through Telegram's @BotFather and update its authoritative source. This patch cannot remove copies from old logs, backups or disconnected browser profiles. Old local settings caches are scrubbed when that browser runs the updated app. An application rollback does not undo a token rotation; keep the replacement credential in the matching configuration.
 
 ## Sync & Backup Behavior
 
@@ -598,7 +735,10 @@ Important behavior:
 - `/api/sync/prices` runs the small tracked-card price sync
 - `/api/sync/prices/all` force-refreshes prices for all tracked cards
 - Sync status returns current flags plus the last 10 sync log rows
-- Full sync and price sync can be rescheduled through dedicated endpoints
+- Full sync and price sync can be rescheduled through dedicated endpoints; both require admin access
+- New interval writes share validation in `services/sync_intervals.py`: full sync every `1`, `2`, `3`, `5`, `7`, `14` or `30` days, and price sync every `30`, `60`, `120`, `180`, `360`, `720` or `1440` minutes. This covers the Settings dropdown options and preserves the existing `30`-minute price default.
+- `POST /api/sync/reschedule-prices` requires an explicit allowed `interval_minutes`; an omitted value or one outside the set returns `422` and changes nothing. `POST /api/sync/reschedule-full` keeps its documented `5`-day default when `interval_days` is omitted.
+- The scheduler preserves existing custom whole-number cadences, such as `90` minutes or `10` days, provided they are at least `30` minutes or `1` day and fit the supported datetime range. Invalid stored values fall back to `30` minutes or `5` days with a warning, without rewriting the saved setting. This prevents zero becoming a one-second interval without making a valid slower custom schedule run more often.
 
 ### Selective Backup
 

@@ -71,6 +71,38 @@ describe('settings cache', () => {
     expect(readCachedSettings(undefined, { storage })).toEqual(gbp)
   })
 
+  it('does not persist Telegram credentials', () => {
+    const storage = memoryStorage()
+    writeCachedSettings(1, {
+      currency: 'GBP',
+      telegram_bot_token: '123:secret',
+      telegram_chat_id: '-100123456789',
+    }, { storage })
+    expect(readCachedSettings(1, { storage })).toEqual({ currency: 'GBP' })
+    expect(storage.data[SETTINGS_CACHE_KEY]).not.toContain('123:secret')
+    expect(storage.data[SETTINGS_CACHE_KEY]).not.toContain('-100123456789')
+  })
+
+  it('removes Telegram credentials left in an older cache', () => {
+    const storage = memoryStorage()
+    storage.setItem(SETTINGS_CACHE_KEY, JSON.stringify({
+      v: 1,
+      users: {
+        1: {
+          settings: {
+            currency: 'USD',
+            telegram_bot_token: '999:old',
+            telegram_chat_id: '-100old',
+          },
+        },
+      },
+    }))
+
+    expect(readCachedSettings(1, { storage })).toEqual({ currency: 'USD' })
+    expect(storage.data[SETTINGS_CACHE_KEY]).not.toContain('999:old')
+    expect(storage.data[SETTINGS_CACHE_KEY]).not.toContain('-100old')
+  })
+
   it('caches rates per pair with the fetch time', () => {
     const storage = memoryStorage()
     writeCachedRate(1, 'EUR', 'GBP', 0.85, { storage, now: () => 42 })

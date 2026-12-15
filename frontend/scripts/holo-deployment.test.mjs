@@ -28,3 +28,8 @@ test('image build exposes a publisher-origin override and local Compose forwards
   const compose = read('../docker-compose.build.yml')
   assert.ok(compose.includes('VITE_HOLO_EFFECTS_API_BASE_URL: ${VITE_HOLO_EFFECTS_API_BASE_URL-https://pokecollector.romerg.de}'))
 })
+
+test('backend Compose forwards the publisher origin without a second card catalogue', () => {
+  const compose = read('../docker-compose.yml')
+  assert.ok(compose.includes('HOLO_EFFECTS_API_BASE_URL: ${HOLO_EFFECTS_API_BASE_URL:-https://pokecollector.romerg.de}'))
+})
