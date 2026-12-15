@@ -34,6 +34,14 @@ from services.scan_trace import (
     trace_available,
     trace_deletion_available,
 )
+from services.telegram_credentials import (
+    CHAT_ID_KEY,
+    INTERNAL_SETTING_KEYS,
+    TOKEN_KEY,
+    USER_ORIGIN,
+    record_user_origin,
+    resolve_telegram_credentials,
+)
 
 from services.scan_providers import (
     DEFAULT_OPENAI_BASE_URL,
@@ -227,11 +235,6 @@ def _apply_setting_side_effect(db: Session, key: str, value: str) -> None:
         )
 
 
-def _is_admin(db: Session, user_id: int) -> bool:
-    user = db.query(User).filter(User.id == user_id).first()
-    return user is not None and user.role == "admin"
-
-
 def _get_user_settings(db: Session, user_id: int) -> dict:
     """Get all settings for a user: per-user from user_settings, global from settings."""
     result = {}
@@ -241,21 +244,28 @@ def _get_user_settings(db: Session, user_id: int) -> dict:
         if row.key in ADMIN_ONLY_KEYS:
             result[row.key] = row.value
 
-    # Load this user's own settings
+    # Resolve Telegram separately so server credentials never enter the response.
     for row in db.query(UserSetting).filter(UserSetting.user_id == user_id).all():
         if row.key not in MANAGED_SCANNER_KEYS:
             result[row.key] = row.value
 
-    # Env var fallback ONLY for admin — other users get empty defaults
-    if _is_admin(db, user_id):
-        if "telegram_bot_token" not in result:
-            env_token = os.environ.get("TELEGRAM_BOT_TOKEN", "")
-            if env_token:
-                result["telegram_bot_token"] = env_token
-        if "telegram_chat_id" not in result:
-            env_chat_id = os.environ.get("TELEGRAM_CHAT_ID", "")
-            if env_chat_id:
-                result["telegram_chat_id"] = env_chat_id
+    for key in (TOKEN_KEY, CHAT_ID_KEY, *INTERNAL_SETTING_KEYS):
+        result.pop(key, None)
+
+    credentials = resolve_telegram_credentials(db, user_id)
+    user = db.query(User).filter(User.id == user_id).first()
+    for key, value, source, variable in (
+        (TOKEN_KEY, credentials.token, credentials.token_source, "TELEGRAM_BOT_TOKEN"),
+        (CHAT_ID_KEY, credentials.chat_id, credentials.chat_id_source, "TELEGRAM_CHAT_ID"),
+    ):
+        result.pop(f"{key}_source", None)
+        if source:
+            result[f"{key}_source"] = source
+        # Preserve a legacy override's source without reflecting a matching
+        # server secret. Equality does not establish how the row was created.
+        matches_server = user is not None and user.role == "admin" and value == os.environ.get(variable, "")
+        if source == USER_ORIGIN and not matches_server:
+            result[key] = value
 
     for key, value in DEFAULT_SETTINGS.items():
         result.setdefault(key, value)
@@ -725,6 +735,8 @@ def update_settings(data: dict, db: Session = Depends(get_db), current_user: Use
             status_code=409,
             detail="Use the atomic scanner configuration endpoint for scanner settings.",
         )
+    if INTERNAL_SETTING_KEYS.intersection(data):
+        raise HTTPException(status_code=422, detail="Internal setting")
     pending_side_effects = []
     for key, value in data.items():
         _refuse_dedicated_setting(key)
@@ -748,6 +760,7 @@ def update_settings(data: dict, db: Session = Depends(get_db), current_user: Use
                 row.value = coerced_value
             else:
                 db.add(UserSetting(user_id=current_user.id, key=key, value=coerced_value))
+        record_user_origin(db, current_user.id, key, coerced_value)
     for key, value in pending_side_effects:
         _apply_setting_side_effect(db, key, value)
     db.commit()
@@ -800,10 +813,8 @@ def delete_card_photos(
 
 @router.get("/telegram_status")
 def get_telegram_status(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    settings = _get_user_settings(db, current_user.id)
-    token = settings.get("telegram_bot_token", "")
-    chat_id = settings.get("telegram_chat_id", "")
-    return {"configured": bool(token and chat_id)}
+    credentials = resolve_telegram_credentials(db, current_user.id)
+    return {"configured": bool(credentials.token and credentials.chat_id)}
 
 
 @router.get("/exchange-rate")
@@ -845,9 +856,18 @@ def get_setting(key: str, db: Session = Depends(get_db), current_user: User = De
         days = int(settings.get("full_sync_interval_days", "5"))
         return {"key": key, "value": str(days * 24)}
     settings = _get_user_settings(db, current_user.id)
+    source = settings.get(f"{key}_source")
     if key in settings:
-        return {"key": key, "value": settings[key]}
-    raise HTTPException(status_code=404, detail=f"Setting {key} not found")
+        payload = {"key": key, "value": settings[key]}
+    elif source:
+        # The value is deliberately withheld (for example a token coming from
+        # the environment); report where it came from so the UI can explain it.
+        payload = {"key": key, "value": "", "source": source}
+    else:
+        raise HTTPException(status_code=404, detail=f"Setting {key} not found")
+    if source and "source" not in payload:
+        payload["source"] = source
+    return payload
 
 
 @router.post("/{key}")
@@ -857,6 +877,8 @@ def set_setting(key: str, body: dict, db: Session = Depends(get_db), current_use
             status_code=409,
             detail="Use the atomic scanner configuration endpoint for scanner settings.",
         )
+    if key in INTERNAL_SETTING_KEYS:
+        raise HTTPException(status_code=422, detail="Internal setting")
     _refuse_dedicated_setting(key)
     value = _coerce_setting_value(key, body.get("value", ""))
     if key in ADMIN_ONLY_KEYS:
@@ -878,5 +900,6 @@ def set_setting(key: str, body: dict, db: Session = Depends(get_db), current_use
             db.add(UserSetting(user_id=current_user.id, key=key, value=value))
     if key in ADMIN_ONLY_KEYS:
         _apply_setting_side_effect(db, *pending_side_effect)
+    record_user_origin(db, current_user.id, key, value)
     db.commit()
     return {"key": key, "value": value}

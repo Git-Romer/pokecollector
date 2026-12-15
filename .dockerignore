@@ -23,3 +23,7 @@ frontend/node_modules
 frontend/dist
 
 /data
+
+# Generated JWT signing key (never commit; see .gitignore). The build context
+# would otherwise copy it into the backend image through `COPY backend/ .`.
+backend/data/auth

@@ -3,7 +3,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from contextlib import asynccontextmanager
 from slowapi import Limiter, _rate_limit_exceeded_handler
-from slowapi.middleware import SlowAPIMiddleware
 from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
 import logging
@@ -12,6 +11,7 @@ import time
 
 from services.api_info import API_FEATURES, API_LEVEL
 from services.auth_request_limits import PasswordLoginBodyLimitMiddleware
+from services.rate_limit_middleware import RouterAwareSlowAPIMiddleware
 
 logging.basicConfig(
     level=logging.INFO,
@@ -25,6 +25,13 @@ from services.access_log import install_oidc_access_log_redaction  # noqa: E402
 
 install_oidc_access_log_redaction()
 
+# Bot API tokens live in request URLs that httpx logs at INFO; redact them at
+# the logging boundary before any handler (including the downloadable debug
+# file) formats a record.
+from services.log_redaction import install_telegram_log_redaction  # noqa: E402
+
+install_telegram_log_redaction()
+
 # Rate limiter: uses client IP, default 60 requests/minute
 limiter = Limiter(key_func=get_remote_address, default_limits=["60/minute"])
 
@@ -37,16 +44,15 @@ async def lifespan(app: FastAPI):
     # Startup
     logger.info("Starting Pokemon TCG Collection API...")
     from api.auth import env_user_mode
-    from services.auth_policy import AuthConfigError, validate_startup_auth_config
+    from database import DATABASE_URL, SessionLocal, engine, init_db
+    from services.startup_checks import validate_update_prerequisites
 
     _forced_mode = env_user_mode(warn_invalid=True)
-    # Syntax-only validation: fail closed before any database mutation or upgrade
-    # backup. No provider network access happens here.
-    try:
-        _auth_policy = validate_startup_auth_config(user_mode=_forced_mode)
-    except AuthConfigError as exc:
-        # Messages name configuration variables only, never secret values.
-        raise RuntimeError(f"Invalid authentication configuration: {exc}") from exc
+    current_version = read_app_version()
+    # One cumulative read-only guard, before backup, migration or bootstrap.
+    _auth_policy = validate_update_prerequisites(
+        DATABASE_URL, current_version=current_version, runtime=True, user_mode=_forced_mode
+    )
     if _auth_policy.authentication_required:
         logger.info(
             "AUTH_MODE=%s: authentication is mandatory; password login %s, OIDC %s.",
@@ -62,8 +68,6 @@ async def lifespan(app: FastAPI):
         )
     elif _forced_mode == "multi":
         logger.info("USER_MODE=multi: multi-user mode is forced; the in-app toggle is disabled.")
-    current_version = read_app_version()
-    from database import DATABASE_URL, SessionLocal, engine, init_db
     from services.auth_admin import initialize_admin_accounts
     from services.pre_upgrade_backup import maybe_create_pre_upgrade_backup, record_successful_app_version
     maybe_create_pre_upgrade_backup(engine, DATABASE_URL, current_version)
@@ -117,7 +121,7 @@ app = FastAPI(
 
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
-app.add_middleware(SlowAPIMiddleware)
+app.add_middleware(RouterAwareSlowAPIMiddleware)
 app.add_middleware(PasswordLoginBodyLimitMiddleware)
 
 
@@ -129,12 +133,38 @@ async def prevent_failed_public_response_caching(request: Request, call_next):
     return response
 
 
+_CORS_METHODS = ["GET", "POST", "PUT", "DELETE", "OPTIONS"]
+_CORS_HEADERS = [
+    "Authorization",
+    "Content-Type",
+    "Idempotency-Key",
+    "X-Expected-User-Id",
+]
+
+
+def cors_middleware_options(environ=None):
+    """Build CORSMiddleware options from ``CORS_ORIGINS``.
+
+    A blank, unset or wildcard ``CORS_ORIGINS`` allows every origin. Credentials
+    are only enabled for an explicit allowlist: browsers reject a wildcard
+    ``Access-Control-Allow-Origin`` on requests that carry credentials, so the
+    wildcard mode must not advertise credentials it cannot honour.
+    """
+    source = os.environ if environ is None else environ
+    configured = source.get("CORS_ORIGINS") or ""
+    origins = [origin.strip() for origin in configured.split(",") if origin.strip()]
+    if not origins or "*" in origins:
+        return {"allow_origins": ["*"], "allow_credentials": False}
+    return {"allow_origins": origins, "allow_credentials": True}
+
+
+_cors_options = cors_middleware_options()
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=os.environ.get("CORS_ORIGINS", "").split(",") if os.environ.get("CORS_ORIGINS") else ["*"],
-    allow_credentials=True,
-    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    allow_headers=["Authorization", "Content-Type", "Idempotency-Key", "X-Expected-User-Id"],
+    allow_origins=_cors_options["allow_origins"],
+    allow_credentials=_cors_options["allow_credentials"],
+    allow_methods=_CORS_METHODS,
+    allow_headers=_CORS_HEADERS,
 )
 
 
@@ -260,32 +290,6 @@ from api.github import router as github_router
 from api.recognize import router as recognize_router
 
 app.include_router(auth.router, prefix="/api/auth", tags=["auth"])
-
-# Strict rate limit on login: 5 attempts per minute per IP
-@app.middleware("http")
-async def login_rate_limit(request: Request, call_next):
-    if request.url.path == "/api/auth/login" and request.method == "POST":
-        client_ip = get_remote_address(request)
-        # Use in-memory counter
-        import time
-        now = time.time()
-        if not hasattr(app.state, "_login_attempts"):
-            app.state._login_attempts = {}
-        attempts = app.state._login_attempts
-        # Clean old entries
-        attempts = {k: v for k, v in attempts.items() if now - v[-1] < 60}
-        app.state._login_attempts = attempts
-        # Check this IP
-        ip_attempts = attempts.get(client_ip, [])
-        ip_attempts = [t for t in ip_attempts if now - t < 60]
-        if len(ip_attempts) >= 5:
-            return JSONResponse(
-                status_code=429,
-                content={"detail": "Too many login attempts. Try again in 1 minute."},
-            )
-        ip_attempts.append(now)
-        attempts[client_ip] = ip_attempts
-    return await call_next(request)
 app.include_router(cards.router, prefix="/api/cards", tags=["cards"])
 app.include_router(recognize_router, prefix="/api/cards", tags=["recognize"])
 app.include_router(scan_jobs.router, prefix="/api/cards", tags=["scan-jobs"])

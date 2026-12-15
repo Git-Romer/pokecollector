@@ -51,6 +51,11 @@ def configure_debug_logging(enabled: bool) -> None:
             handler.setFormatter(logging.Formatter(
                 "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
             ))
+            # Records from loggers without their own filter (or emitted before
+            # install_telegram_log_redaction ran) must not persist a bot token.
+            from services.log_redaction import ensure_filter
+
+            ensure_filter(handler)
             root.addHandler(handler)
         for handler in root.handlers:
             if getattr(handler, "name", None) != _HANDLER_NAME and handler.level < logging.INFO:

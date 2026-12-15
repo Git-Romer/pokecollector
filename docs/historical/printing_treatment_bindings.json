@@ -1,0 +1,4370 @@
+[
+  {
+    "card_id": "sv10.5b-001",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-001_reverse_reverse_9d146bdbd71f",
+    "base_image_sha256": "84e8e8d55522a149cdd07c844a1027a442dfbf11ede940723a64d76846b5d8ad",
+    "asset_sha256": {
+      "mask": "63f32f3b841730d1cda9d7d59294057e5e469e7e71276265688194fd9ad7558c",
+      "foilMap": "c1543ab1ce5518e2d7632d777d6b4bc50f834c9de5f141588a77b4a97b1627df"
+    }
+  },
+  {
+    "card_id": "sv10.5b-001",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-001_reverse_reverse_3b738ec81360",
+    "base_image_sha256": "2d441d8c3397bdd233ceac323670332648c3942176d3e502d8a52ebd1953fc2b",
+    "asset_sha256": {
+      "mask": "8e67279fa8145de7e01f58c8b15fdcc2bb58f7104511f5a3466b853535657cb9",
+      "foilMap": "cabea58dc494b2555b055ae6f938658af3e2734420d1e8744aeecdb498663bd6"
+    }
+  },
+  {
+    "card_id": "sv10.5b-002",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-002_reverse_reverse_3fa0bc62ee6c",
+    "base_image_sha256": "9fd1e4d4e1a9530b171bf8a5c63bbe3f3a213d613cf030103da037dba4beb3aa",
+    "asset_sha256": {
+      "mask": "1c7991ee02cdccd93c30bb7e4d8bfc6b40a89dab47b6c59857ddb7236fed6a5a",
+      "foilMap": "857ff38fafe3344d50a3294d649faf6dcfc8856f8d1c5e836b4ed25fd593ad7a"
+    }
+  },
+  {
+    "card_id": "sv10.5b-002",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-002_reverse_reverse_e976073b5905",
+    "base_image_sha256": "296ce638ba8a9e86c2cd79bdf4bbe423ea3fe73285b730b4029bdc99e1b380c2",
+    "asset_sha256": {
+      "mask": "3a6f9390e084d9ca1f4abd2ea77407411c733567073c725a7f041e97c20d723f",
+      "foilMap": "6ab636ee284723126286403671b393757d91be2f443545fa51fbd90e06a01ed2"
+    }
+  },
+  {
+    "card_id": "sv10.5b-004",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-004_reverse_reverse_cbf93382c0e8",
+    "base_image_sha256": "922d8fbda8bca1b94707f330069f2899bdd93855867ca9ad2a609cc6e5589ea2",
+    "asset_sha256": {
+      "mask": "bf05b9dba04b873e57d3dbf05e460bde593af1258fe49ee6972f0c451a79d74d",
+      "foilMap": "0ab508fdb78b6ed1282a2b758c4539d7b3f705a01a2fbe1dd72a030f3d056d82"
+    }
+  },
+  {
+    "card_id": "sv10.5b-004",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-004_reverse_reverse_605970f0e3fe",
+    "base_image_sha256": "17246c900369f221b644eeae709627ea2bce2fb640691f5ca09fda2f5a19796a",
+    "asset_sha256": {
+      "mask": "4627e70f3cfac74801f185f2fa8169131c23ceca2d04fc07cc446ad601f50987",
+      "foilMap": "1cbab796633387001704a8cb1309bcfb3a6b2689277a207f6d50e072a83b209c"
+    }
+  },
+  {
+    "card_id": "sv10.5b-005",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-005_reverse_reverse_feb8c55d9e58",
+    "base_image_sha256": "1d63ee057105464201fa44fcc2f575717a8d1af946aa1a102301204a0fe55aca",
+    "asset_sha256": {
+      "mask": "f105b0e9b99d19bdd900142335b13f8e606e9074f0ea306c3afec79a8fa11f45",
+      "foilMap": "09a3d68fd2e249fe42255d65d4fb3de70b9d32445209da77e3978a92022d6186"
+    }
+  },
+  {
+    "card_id": "sv10.5b-005",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-005_reverse_reverse_e1ed5181d43e",
+    "base_image_sha256": "091536dd3f11153daa08184590175737259bf19c2af32d2e6f4e1035216360aa",
+    "asset_sha256": {
+      "mask": "e4d8406c17e23e97d42606a4d3afbcd6d34f26a055304851765c89ace6cd25f4",
+      "foilMap": "3ef5e2a389aa7af20a44fa8f159166d2b2612c13f8abdf59904c56dbc8f61e84"
+    }
+  },
+  {
+    "card_id": "sv10.5b-006",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-006_reverse_reverse_58756d274092",
+    "base_image_sha256": "c2c6388f2845255c09d39f8d0bfd373a70efb792fd0e3e2faa3f44c074462a93",
+    "asset_sha256": {
+      "mask": "532cc84975bc09cc79999e21e9312e7b6d37c827a7f71172e5e338e51b0ff23d",
+      "foilMap": "0ceab634dea458b6a4b92afdd38b980fad86e8e4e9ff0cc77e66438d82c339bc"
+    }
+  },
+  {
+    "card_id": "sv10.5b-006",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-006_reverse_reverse_8545e5de1579",
+    "base_image_sha256": "c9d26caaf1f603030f5ce3a8c38af9ffbe23b79a05232dc4339bee3fc899e4fb",
+    "asset_sha256": {
+      "mask": "264843c94a7b65c6bc24a821c5c59249eeacb1e084c3eb771574a395e71be907",
+      "foilMap": "c4f3472d4004914e53086fa0f1988abd6b41b68599c34c63ed51cbff613a1ea7"
+    }
+  },
+  {
+    "card_id": "sv10.5b-007",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-007_reverse_reverse_ecb290516d12",
+    "base_image_sha256": "ccb340c04f879f6d3cd34200e83d49b240a9e78a623a1447f8e9bbf8ee2e32f4",
+    "asset_sha256": {
+      "mask": "e470d62d6fd2eff8296605352079ed295fa5943ace9b22aa48e86b1353640292",
+      "foilMap": "10d4e5f49503d0f858b59fd53c455649aaccc2d5fba7aa2948719c9cf780654c"
+    }
+  },
+  {
+    "card_id": "sv10.5b-007",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-007_reverse_reverse_91d0faa61189",
+    "base_image_sha256": "8ac9f2b8642e43823f00980c25fad08c08d837b63ced740846f7d6d093855a0d",
+    "asset_sha256": {
+      "mask": "404161dc1a3b0c2fb62db03dd2049ee154371aacd4a483778cf4481eb6ba2a00",
+      "foilMap": "76a926d2cd9dabd9008de54b12637c3c0200472614b825e9e0b250c1740d16b6"
+    }
+  },
+  {
+    "card_id": "sv10.5b-008",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-008_reverse_reverse_463f82e58f99",
+    "base_image_sha256": "dd2eaaed1e6efeb49fa57810a2d08c4da97a39f0c0e6920ccf99c9fe0287cd29",
+    "asset_sha256": {
+      "mask": "305a33be7368911704faa10523f75956771619579874b22fab5ef36e6984c005",
+      "foilMap": "2fd62125e00e2cb310a56263f8943896b08e4003b8a89d0e78b9d5fd9ee1eee4"
+    }
+  },
+  {
+    "card_id": "sv10.5b-008",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-008_reverse_reverse_a1a314c80114",
+    "base_image_sha256": "39b12c5694a18594776128f9397db0654ef47a86bf6e42687459317ac533af67",
+    "asset_sha256": {
+      "mask": "33ba1a8fe51ffcecb62171ec2e6554898d1144ef74da90a7c6d7568b08bc2c17",
+      "foilMap": "f7f5aeb4ce0c4f83e2b9391226158f38ad09bffd0b4f2a6f7b9785e55fdb059a"
+    }
+  },
+  {
+    "card_id": "sv10.5b-009",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-009_reverse_reverse_957aefde5f8e",
+    "base_image_sha256": "4c9cc5c198c0c1e05fa8af3ccdedf020abd7d15b7a00f3d85e61baac88fff6f9",
+    "asset_sha256": {
+      "mask": "3cc57821d4af4fac88a49c15027cac5e749195bd6e18696c25042357d0555c7a",
+      "foilMap": "fa9869e7d81399cebbf499d568d4fac10b57fe20f5db96273e75ee005d5655b7"
+    }
+  },
+  {
+    "card_id": "sv10.5b-009",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-009_reverse_reverse_6696a5e84a1f",
+    "base_image_sha256": "19b453976aabd046ad4cf298ed2abc1ea3826e7abf5d5562bdd0cb4de106aa9c",
+    "asset_sha256": {
+      "mask": "6754286903548a8a719a966345edab78451fb1f1724de9b093c7d2b47fed9112",
+      "foilMap": "c22f4c64a6ab448ef284b03819d147cd016531c54c7b7e2eb5f4c732f358b616"
+    }
+  },
+  {
+    "card_id": "sv10.5b-010",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-010_reverse_reverse_cfe93b7ae270",
+    "base_image_sha256": "b4037590f50421fadaf7ad163fcc22ebd6e3b274f34be921ea994a483c4fda68",
+    "asset_sha256": {
+      "mask": "ae68d30b7933d5e8c674278dd027883c6e90f7847115d32506efc9fdb918cc9d",
+      "foilMap": "fb7f06b8d7e5b4fbdbc9ffb5f2bc4715d22ff0d5f135c983e0529ccd005af04f"
+    }
+  },
+  {
+    "card_id": "sv10.5b-010",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-010_reverse_reverse_73e3ee4d652c",
+    "base_image_sha256": "ffc531bcd727209b6f9de19f6c5bd84d316e3773564d61f43f00744c0fed9269",
+    "asset_sha256": {
+      "mask": "ee3dad8917c78d57bea107ac6c2c3180b21020ab01aea21163e08a3f7b1cf92c",
+      "foilMap": "966619841ee1642af9cf91a3d49410335e361df78ef2d981ebdb06c336ebd170"
+    }
+  },
+  {
+    "card_id": "sv10.5b-011",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-011_reverse_reverse_3e9be21b5b35",
+    "base_image_sha256": "559a822826445879c16e00116b419423d5916f3cf8dedc595f28829afca52250",
+    "asset_sha256": {
+      "mask": "601fd0c6b930c8509214d3d199d031b7f6e1c4b586cc51aad8b8f8f69fedf1fa",
+      "foilMap": "c2d5aeded37294dfc85bd673f893a89305f87003d015f0ac213ca14a91f452c8"
+    }
+  },
+  {
+    "card_id": "sv10.5b-011",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-011_reverse_reverse_229d6cd79351",
+    "base_image_sha256": "4b3fbe7bc3a839214271fb135125c5369fe05fdc2dc039e9086ef7a8080cce55",
+    "asset_sha256": {
+      "mask": "1a7b6b417c8324cd771882c75c27e384785c100444c7aa0b762d51e514437f0d",
+      "foilMap": "8e029ea2d4f8d5110303c9922951bbbe14f7563038b34eb706f973e461db5879"
+    }
+  },
+  {
+    "card_id": "sv10.5b-012",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-012_reverse_reverse_c79707802b81",
+    "base_image_sha256": "a4088ef41111c266a013f131847db335f2a98df29aec5d8eed281c14b818d315",
+    "asset_sha256": {
+      "mask": "d0b3ca6587cdcac83ed5753dc45d01eb605e9723a8508262237a004150e22530",
+      "foilMap": "d5ea75d74b801f10e8aa58c937b8891c1d259d0220735df8e3e713b23d773197"
+    }
+  },
+  {
+    "card_id": "sv10.5b-012",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-012_reverse_reverse_6b3498d9d8a7",
+    "base_image_sha256": "bd4d58ecc6f89c06b68939127762066cefdc24e01c22d120c4b26af76d417177",
+    "asset_sha256": {
+      "mask": "a7942043e9a7b687f839fc544569828187eeb4e0d8e204e4f15e47f0a221f966",
+      "foilMap": "cc25d9a145e898edeee2da098a6f23127671013d7cac2fcc821d978b63a627f2"
+    }
+  },
+  {
+    "card_id": "sv10.5b-013",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-013_reverse_reverse_6c98fae85b4d",
+    "base_image_sha256": "afbffacac0d504279b475dd53113742132461721ee562b5837183e2e3e47ed88",
+    "asset_sha256": {
+      "mask": "9ac6cc72d6c14277a31ca52d5f03bd40f4a3f97872bb846ad02e0b38f758a35b",
+      "foilMap": "4ac164e7a8ed6d6acad49008a41488d2c7cc617c58152e5cd981d7f104b31b99"
+    }
+  },
+  {
+    "card_id": "sv10.5b-013",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-013_reverse_reverse_00c058f5282c",
+    "base_image_sha256": "a735d7b8b147a125619bfb8e75bf017b47533e200eaa43cd0d1399742abaa59c",
+    "asset_sha256": {
+      "mask": "da057de1d4cca8bc50f15ef25084c200761a20f27d6ddee1db94001f70a57447",
+      "foilMap": "d624377ec7e4eb6a3d4b8924a1273a92dc700d065240b66c9505cf795ec18312"
+    }
+  },
+  {
+    "card_id": "sv10.5b-014",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-014_reverse_reverse_7ca2c08f99ae",
+    "base_image_sha256": "8b2e338e5acda8e749428e4f2be28652868bcecdbb3a2ee8b9226a717256d90a",
+    "asset_sha256": {
+      "mask": "b5cbf6b6c4389b4bcee0a424f2bd0b7665c45173defa5733b85fe8aa3f084901",
+      "foilMap": "4939df50cd8883927e7dbcd1ab4224d54b409fec7d18bdb013a8b64df8b16fa0"
+    }
+  },
+  {
+    "card_id": "sv10.5b-014",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-014_reverse_reverse_6c8039e9bd94",
+    "base_image_sha256": "68f47a12826f6ab5dedce9ced3280d9a12cb97c26bd5af76a771f9c583b00298",
+    "asset_sha256": {
+      "mask": "2f178ea728874f02df5feae5cfefa70acefd78dd7a78288cc9d8773ecc926263",
+      "foilMap": "ef7a930972ef52e8559b69c0927683f6fc0fc7e2cfe0ec38dbfb0b4600e3c8ad"
+    }
+  },
+  {
+    "card_id": "sv10.5b-015",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-015_reverse_reverse_938c85354249",
+    "base_image_sha256": "7431ceb12235cf4aa45361f7b512f5d1191aebb9774f5e8ddb78a5f374f67822",
+    "asset_sha256": {
+      "mask": "d036ed45f544fabdf44f2dbf8dd63a5dd1d796a9499ab9782362e871b2269633",
+      "foilMap": "b99f2882cfd11b166e7c0bd79d9b2a16faf75d5aa139b4fcb0c008da51ae6ba6"
+    }
+  },
+  {
+    "card_id": "sv10.5b-015",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-015_reverse_reverse_99b668d684fd",
+    "base_image_sha256": "ae54a82f8dce935e6968fe48a0eaecb8f0b2c9637589a5df7b2e0dab2b820463",
+    "asset_sha256": {
+      "mask": "552ef0d75f6b83126d81d8f14ca2d11aa38cb7a79869c53d5eaa6227feff9494",
+      "foilMap": "1403b6068c23ebaeea6676de1cb4ac837bde92a4a959bbdaee5f77aa8b6ed4b9"
+    }
+  },
+  {
+    "card_id": "sv10.5b-016",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-016_reverse_reverse_74100e2878f1",
+    "base_image_sha256": "63823ff6929d2153bf7ab59ba1d8b93519aa0bb711ddce93fcb012043b420757",
+    "asset_sha256": {
+      "mask": "5bfaed665cb8beb9e52a3bcc02d0e7be9604aab19fc53808a0d3954c8f7fb2da",
+      "foilMap": "f417363c95a8a0141a6a5e9d5cefa5a232a44d98c07bd52b2d06900fed043bd1"
+    }
+  },
+  {
+    "card_id": "sv10.5b-016",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-016_reverse_reverse_3b3f0cdc066e",
+    "base_image_sha256": "86533e0770a57ad73a1d99776deede39910180ac6a4cc0d988fa49922041a6bf",
+    "asset_sha256": {
+      "mask": "7633e61195d509f62b634dcaf53d3a7fc56bea0405a3ea0b754e03b9d13623f4",
+      "foilMap": "e7f4eebf546fa8232fb9351bc3c9a1bbeccc639ce6a52fed00a2205c213beaac"
+    }
+  },
+  {
+    "card_id": "sv10.5b-017",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-017_reverse_reverse_bea8516273a2",
+    "base_image_sha256": "2e4c07fd39b661d1ed34cbd9da2b6bb03314fcf930b84a71a38be8f74ee6cf3a",
+    "asset_sha256": {
+      "mask": "835eea86f48ed4d73a14e7e67fb2e88f5c7b1338a0d7a91978017fad1b722746",
+      "foilMap": "a0cdf828b457f49d2f62eda2522ce33182b6bb958485c2fa222fd1ce340fa896"
+    }
+  },
+  {
+    "card_id": "sv10.5b-017",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-017_reverse_reverse_398b61ffcc2b",
+    "base_image_sha256": "54506936a0548fbed22f1c6b12c45be726f5ac93e0b16a95191bf726a8da562d",
+    "asset_sha256": {
+      "mask": "feb5d2873f8955a2bdf92e2c9ca4b4e8e04380392a0ac536068d308197eb336c",
+      "foilMap": "aea13ff640842b6b0fdb86b8effad49ddb0c6cdee64f42270d9698256f624edc"
+    }
+  },
+  {
+    "card_id": "sv10.5b-018",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-018_reverse_reverse_d792e3439a72",
+    "base_image_sha256": "ab5765db2c35d848e865da6586bb2ec1a99290a88116a78a3fa954142f8865e7",
+    "asset_sha256": {
+      "mask": "16a2491d0893db75e176f499a6ecc2e5115339676a4d78b5314b8ad4dc67908a",
+      "foilMap": "8f9e4ccbde33047bd742bbf3d1d5f01cd607850608e7c0d329540f9dc4221bf2"
+    }
+  },
+  {
+    "card_id": "sv10.5b-018",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-018_reverse_reverse_acaf7941438b",
+    "base_image_sha256": "aa7a4fd25a3f8d74570c6dc0cc64385b8dfcb5ce1f083f65a229c920c36e911e",
+    "asset_sha256": {
+      "mask": "fa43862845f35ccab531aba158aaf6280361c6c1c185724e462a138963a7fda2",
+      "foilMap": "45aaf4a127467bc35e589998973b19307a8613db06ff7e67a61491ed41ce97f8"
+    }
+  },
+  {
+    "card_id": "sv10.5b-019",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-019_reverse_reverse_bab752f6a084",
+    "base_image_sha256": "5df1af5c835cdb52b0120202c6440abcc5cefe3c59c7226ebf44dcfc249104e7",
+    "asset_sha256": {
+      "mask": "dd0ecc9139db451826c6e46b55d6fce09edb684a8826723cdde56a1b679368fa",
+      "foilMap": "1177401df4c8660a62c138f3261fc21d3849d389458f8d6503c3e9fe45ca29db"
+    }
+  },
+  {
+    "card_id": "sv10.5b-019",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-019_reverse_reverse_92c8f2bd6de8",
+    "base_image_sha256": "a9df80a97eb078306ad02811f9fae9da43f7ac4170788c9ab9dd269ed662f55c",
+    "asset_sha256": {
+      "mask": "c2e0d37a7455731eb228213e70ebafdcc3504e3a660ea7c2e7281c93850e4e2c",
+      "foilMap": "66b0350774719b89436287cd20e7c0ba50abdd7140de08401dff3d5c280a44e9"
+    }
+  },
+  {
+    "card_id": "sv10.5b-020",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-020_reverse_reverse_0bd23ed78884",
+    "base_image_sha256": "5eea06a5877825cb499f97cd4e9feb9112f6976454a6d8146ece959013c7c4a3",
+    "asset_sha256": {
+      "mask": "68d539f942db88f43aa665c530c6ddd4b9877c2cc894daa6eef1c690bcb7cf3c",
+      "foilMap": "3a0f9f31ae1f592a6d6e4c0cf50cc17abac0e9e6ee2fdd03b221e2e23c9039ad"
+    }
+  },
+  {
+    "card_id": "sv10.5b-020",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-020_reverse_reverse_1600c3f35dea",
+    "base_image_sha256": "d951cbe4c9d424347691b74209a2a480ef29d15616c9d51f5a0bd2b22d78e58d",
+    "asset_sha256": {
+      "mask": "728b4b61b8b9ec731ee203eb25d89903027c9d65f8ce7742d31e55fc7c0a771a",
+      "foilMap": "09da8b9f2eb530016f47385dd286c9c69151113b7248b32ff4ffc66badddecde"
+    }
+  },
+  {
+    "card_id": "sv10.5b-021",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-021_reverse_reverse_42ea7835dee5",
+    "base_image_sha256": "0edd5a74082a6058e908a8ad251ed43c8b629388143f84a9314fc32b597319a4",
+    "asset_sha256": {
+      "mask": "65083cb59d298abf20b3aad4433799e419e48bc0cf1e0ef2ec1294af59761323",
+      "foilMap": "b0fa92f867d67381e1c95e2336968c855e070b4d69911756aceaa7dbcba8b722"
+    }
+  },
+  {
+    "card_id": "sv10.5b-021",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-021_reverse_reverse_7347126827de",
+    "base_image_sha256": "8dba02d504a13c4fa56776d5cd310f8e2e3ef4f9bc3297f8456a13e40c1b2a04",
+    "asset_sha256": {
+      "mask": "b663996bae9d1c52f9447b83812f34a40243f82869dc6470f1439dd2b0081546",
+      "foilMap": "1245d167226933e89ffd6c1595f4eefe30a1fd4c46be72098948ba54e71f4905"
+    }
+  },
+  {
+    "card_id": "sv10.5b-022",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-022_reverse_reverse_cd8b52800c8a",
+    "base_image_sha256": "31be1ed39af86e2fd015dacd7e8368f5569b5fbdf72d5742ab4e40b6fdac95d4",
+    "asset_sha256": {
+      "mask": "e8ce3f1445f423c32c814f079bda2cfbed0175720614847d47002a1250dea925",
+      "foilMap": "f89672fe18e7ebaae17faeebf517c2407fde0766caa6173e47207541edf04ad7"
+    }
+  },
+  {
+    "card_id": "sv10.5b-022",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-022_reverse_reverse_6e84731deb02",
+    "base_image_sha256": "4eb6adcd9fa976fae5ed9f3c85cb220827ba0b3dcbb122d8b4cb5d0403bcd37b",
+    "asset_sha256": {
+      "mask": "16de2fcec38170679c318aab19260f5eb2617574a1f584e24b0af6e687f29f90",
+      "foilMap": "f76c48434afab831ffad34d66984b15fe602c87ce4d2d79d6428b52a25e3121f"
+    }
+  },
+  {
+    "card_id": "sv10.5b-023",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-023_reverse_reverse_96df3d379de8",
+    "base_image_sha256": "a16cc9d4bea5d929316aea6d6ee786a3bdab6e1d0dd5468306e0707a73b0e88b",
+    "asset_sha256": {
+      "mask": "4ff0c51ce0a5e2a8830fd40225adb03dcdfa8ceb84dde1a9ef680f30dce8f635",
+      "foilMap": "db03006ac178ad38575eac99348cb52baf328ff3f4e6e583930146721c2e3915"
+    }
+  },
+  {
+    "card_id": "sv10.5b-023",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-023_reverse_reverse_f9527464c777",
+    "base_image_sha256": "6b1adcd17ac344400c77363184d57757dd2ce6881e9e3ae3ba0732257a9219ed",
+    "asset_sha256": {
+      "mask": "b0780134f2477f7251d29dc8d421d014985a8b7a01e3177f5e28edd86a323392",
+      "foilMap": "8f2d7ae21ff4c94dbf3c5a1087af324d10c17ea11da366498a52ea57e8c0b0f7"
+    }
+  },
+  {
+    "card_id": "sv10.5b-024",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-024_reverse_reverse_351045696c93",
+    "base_image_sha256": "04a52f84e31cb8103a99472167c711625619b3e5fdbf020b22b35cd912140a42",
+    "asset_sha256": {
+      "mask": "c593779da3668951a56180b8228e5159ee41ef003851e385d085b596b660af5d",
+      "foilMap": "3576d0e9ba5a31db1fc89cd49398070f0b087d82a13b92cbbfc552beb083ef23"
+    }
+  },
+  {
+    "card_id": "sv10.5b-024",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-024_reverse_reverse_ef3ac8aa20e7",
+    "base_image_sha256": "185d0e7d7aeb64dc5b08cbc3c4eef9e2fadd59ba59ff611f127dbad0bb5da3c2",
+    "asset_sha256": {
+      "mask": "b494c76626cb30c8ae235815e055f40ab412c3de71f561e6039930617c39025f",
+      "foilMap": "712a450087f7f4da648ba8706ca5fb94e9bfbba5afb08740b2024aa7d70bbed9"
+    }
+  },
+  {
+    "card_id": "sv10.5b-025",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-025_reverse_reverse_1d4461d06f9d",
+    "base_image_sha256": "0b96ee46abb2609a1a79c70c774ac29ec94c7af983a6db0eb271cf1904649c83",
+    "asset_sha256": {
+      "mask": "f7c861b291a1953c57db929ea17e6e46181fea7bb65851565742ae52e6f33dfe",
+      "foilMap": "be4fe4dce968261dcfc4346b379d6412b83860a379beed0c1097b3de12314296"
+    }
+  },
+  {
+    "card_id": "sv10.5b-025",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-025_reverse_reverse_ee846daf7128",
+    "base_image_sha256": "e7783a7615ce227531872b098318880a312c42fe4c771d8582dc34db38e67dfa",
+    "asset_sha256": {
+      "mask": "70bb4437d82210d4f19f166b6548f56866b993915a7ffdaf6b12d4313cde73fd",
+      "foilMap": "f21c8c7b3c30a77373435d57ee17910ad472515e8695a19243982d18299b97cc"
+    }
+  },
+  {
+    "card_id": "sv10.5b-026",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-026_reverse_reverse_867b229c8aa4",
+    "base_image_sha256": "73c193773804d844ca45390a0113bf9109142cd2386806de80898ca8dc0b6dbc",
+    "asset_sha256": {
+      "mask": "329b7a3f03ca3e295bc70dd97d8bc1ef57ed5e9ca69f88671e84294821825058",
+      "foilMap": "004444823f757532f7e246edc1eb2fcede328b96a3c3ad52b74472bcbbd7d251"
+    }
+  },
+  {
+    "card_id": "sv10.5b-026",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-026_reverse_reverse_acfcfb53e7ac",
+    "base_image_sha256": "ba97e094e07bcce6cf86ac90074eb8af62d26a29be2e7207d8377f563a3d48c4",
+    "asset_sha256": {
+      "mask": "c0fe063e36c01a8c5b9c1d552df698db0e6b00e4cccd86d14c2e0883b40efb0c",
+      "foilMap": "d76b5c7e9e0b638d9b9df35c9248c3b6254a5e8aed4b05c6f23c930a8dd8389c"
+    }
+  },
+  {
+    "card_id": "sv10.5b-027",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-027_reverse_reverse_b100f5fef39e",
+    "base_image_sha256": "1f5741a17829994963cb9dbd7ec13d36df0025638166a90fa0e58dd6bcd84928",
+    "asset_sha256": {
+      "mask": "6d529ed3395e828bf03f147efb70c84dd1b82e7159dc329607b69f375f6be85a",
+      "foilMap": "b27d7a62567c9a2b8851ee948d1dfcfb270ae61d88f716bc327c946d25eb6cd6"
+    }
+  },
+  {
+    "card_id": "sv10.5b-027",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-027_reverse_reverse_696869fdd193",
+    "base_image_sha256": "c0d730c796cd1ed976252a2509130409f2df857f6e1bdb445fc4ae0995eaf523",
+    "asset_sha256": {
+      "mask": "60c260d59b4e5af5e06b03c85dd9026e21d810a464f8ba0ea260843dac96c1ce",
+      "foilMap": "dba52de2175cc11ba39b2b70d80fc4e7503ab4156aa077df899948d43a52ad35"
+    }
+  },
+  {
+    "card_id": "sv10.5b-029",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-029_reverse_reverse_c02f8e8a7458",
+    "base_image_sha256": "d5dc85d34bf38cce5cfe1ef4315f1070e7b18d8e474862c0d36afece7106387e",
+    "asset_sha256": {
+      "mask": "5e6c0c66714edda844844bc0fdadd08d003b864a3e567392ef0aa21d83e0e406",
+      "foilMap": "061deaf192956162ecf8ef514f8369d6bbe34d5df4d4154664a564ae34c68a2d"
+    }
+  },
+  {
+    "card_id": "sv10.5b-029",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-029_reverse_reverse_64e02d497970",
+    "base_image_sha256": "0df7611cde829f4dbfc450f7e72c0ce697b724998c78bc999e1a8ab3a6a1ea2e",
+    "asset_sha256": {
+      "mask": "11b7ebf790e181b9badf645992328847885a93fb94437085470da3ebf716991b",
+      "foilMap": "7fa6c4a5de30392a156f04dea1f76aed50f6da1139b6cfef39de307487c60045"
+    }
+  },
+  {
+    "card_id": "sv10.5b-030",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-030_reverse_reverse_1314f9c7fac4",
+    "base_image_sha256": "1a4647224a262064aa88cdee16839bdabf69e79a116a8591a0a75e5cd97465ae",
+    "asset_sha256": {
+      "mask": "b0ec759f7a7cd3c7d10c140b662e099a3a1fe8aa68555e36b8fe75331cc32138",
+      "foilMap": "c7401c60e00891abc14421fb5461eb539ca31ac1b2db15c9dab11978401ea197"
+    }
+  },
+  {
+    "card_id": "sv10.5b-030",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-030_reverse_reverse_1782e5e2947a",
+    "base_image_sha256": "5000b469f86e1b8fdd48095635d9aa7147c179eb81c0d829f8409965e49d07e5",
+    "asset_sha256": {
+      "mask": "d64462431ffcc7bbccef230f53cae7aa463ff44219454b40643d1253d559eb07",
+      "foilMap": "9016ad31ea15dbe274e539ce834ed88adf4389f7acf9cbf06c26563a632b0628"
+    }
+  },
+  {
+    "card_id": "sv10.5b-031",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-031_reverse_reverse_d79556d24d2b",
+    "base_image_sha256": "4395f882aa8888deb76d059f3b017f422200f55ecb4b4c08608680aa196e729d",
+    "asset_sha256": {
+      "mask": "9070413d826e7e15c6d17eca7f54ac20ca5cff99940da58892fb44d0c7830c42",
+      "foilMap": "068f9c14836433a34b21010ed05ec2c9bb990efcee4d34ce24d27f33f5b9fd55"
+    }
+  },
+  {
+    "card_id": "sv10.5b-031",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-031_reverse_reverse_f23d5979e67a",
+    "base_image_sha256": "657bf78f1b3a98f1ca77fc42afdc8eb4030865d7bd52b394f21a503821f1bce3",
+    "asset_sha256": {
+      "mask": "7d6314351c942022ebd32384c8dc6e5d3e7cbb0e866780a3686e48da7ae3d2b0",
+      "foilMap": "9972a79b848b7f8a2479e3f994fb13c8cf06586ea912b88c049abcbe814528ff"
+    }
+  },
+  {
+    "card_id": "sv10.5b-032",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-032_reverse_reverse_7e45f5005be7",
+    "base_image_sha256": "c552ae397e8dc03a13e43f0a3d8dc1baa962e90b73a080de3db2634ff7df833e",
+    "asset_sha256": {
+      "mask": "3ed169cda104112f16625eb957a0537f056e9688c8a9981b99d7d6ee7ece2d36",
+      "foilMap": "7e923a68488c28c03464fc69cda84ef1ad8afa932853b92e7f7494f13f17dc5e"
+    }
+  },
+  {
+    "card_id": "sv10.5b-032",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-032_reverse_reverse_f960f78f63f1",
+    "base_image_sha256": "7fa2f78165b8a8156f0349825edc502def20eae888d39cc2a62a7e38276c9155",
+    "asset_sha256": {
+      "mask": "ea7ed31eb083a21e9272bc61171306455168fa95ba28b21ace1cb748117a10fa",
+      "foilMap": "e24fd7c32a5852b132f18171cd1fa66813eb18ab76486a4aae3210793a5c628f"
+    }
+  },
+  {
+    "card_id": "sv10.5b-033",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-033_reverse_reverse_1aecfe248f05",
+    "base_image_sha256": "fc41cabc5eaf5f710bd9e3e4ce6a07e89c43985f0f42b4785b76b123373b4ebb",
+    "asset_sha256": {
+      "mask": "0e130a9625a4df76e524f315c3aea5f3fa5c6b260340e14af17e3183996193a7",
+      "foilMap": "28992f00e42700dcdad9e1506731310954de1e40ed470a9f2e0f70c577dff63e"
+    }
+  },
+  {
+    "card_id": "sv10.5b-033",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-033_reverse_reverse_8d815e31bde5",
+    "base_image_sha256": "9e1b3c536b4a22709ae1f23e90c5344b558f271799f025ae12e5e62faaba77c8",
+    "asset_sha256": {
+      "mask": "9172948d3674a02afa7927dd46e138be5b078acf378e71a8b32ab99fbdc47ead",
+      "foilMap": "6cf2f61ed6cb7124082beeda6fc7741c8284095efd354294c0c7ca1ccf3a1dc7"
+    }
+  },
+  {
+    "card_id": "sv10.5b-035",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-035_reverse_reverse_2124ac754ae6",
+    "base_image_sha256": "7420510c02afc03e5ac51fcda99983362547ea40d15ebc0e4baad75fd09f9e77",
+    "asset_sha256": {
+      "mask": "aef19a9acf44c53ad79d9a9d6532453d670229e59e442d41a0f32064678434c9",
+      "foilMap": "851b07b800480cff4ea271c5235f991c4be1e465c44e0dfaeb87eb64a7a56702"
+    }
+  },
+  {
+    "card_id": "sv10.5b-035",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-035_reverse_reverse_d8048a11ff38",
+    "base_image_sha256": "d6e1addbe1c73efd19e9543292d605d9c7411787ec9154d705b0b67eaf0e9e7c",
+    "asset_sha256": {
+      "mask": "8efecb2e827fc319f0deccfec78a6e977d7e9c68b21cfb06b16f138789a77970",
+      "foilMap": "d876f02c4a2e8b58634cfec455af0b989bb7a0f24c171b8dfd47180d7c459de3"
+    }
+  },
+  {
+    "card_id": "sv10.5b-036",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-036_reverse_reverse_ec7660505395",
+    "base_image_sha256": "aa43031eb04a13cbc4e3cf1aa9a1287575231da2015822cb8e4bc313ce926445",
+    "asset_sha256": {
+      "mask": "0b0caa64f4deac494129482d0a096696ac7c2905e826943961f72b8bb0425efe",
+      "foilMap": "0ca34c02e2671b23897845c07d79f7f67d980e787465fc7963a134594de62411"
+    }
+  },
+  {
+    "card_id": "sv10.5b-036",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-036_reverse_reverse_c755e1379a7c",
+    "base_image_sha256": "92c65438fcc2b66391893a67dc6d58c910b81874c54a4d29e76f4d93e30ee639",
+    "asset_sha256": {
+      "mask": "6e6aba3eadf541b6279fdbf278d2172cd8eea99658dd481adeebfb844201671c",
+      "foilMap": "62c7cacf97e9bbc3e40d77e515783ab8bcfca2f869ab7856e0e94a13910b3e22"
+    }
+  },
+  {
+    "card_id": "sv10.5b-037",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-037_reverse_reverse_22928695ee61",
+    "base_image_sha256": "0e18dc1b5b916f7bf657a48f89015f65142262ffab2693f955f3aa2481e1638d",
+    "asset_sha256": {
+      "mask": "a1cba8149cbae76725e6f112d702ee6d1746959cb8eccefbe4f05f21d4b3b04f",
+      "foilMap": "86205280df3ac8f82f980a9f611376925b617d84361dfbbcd74a60b171b0e43e"
+    }
+  },
+  {
+    "card_id": "sv10.5b-037",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-037_reverse_reverse_b368ba63b75c",
+    "base_image_sha256": "fc0d2b24236ad1d79184d0c8c8ec8ae20969a837e2d60cdc256645377047db48",
+    "asset_sha256": {
+      "mask": "88005a505ae29b3b9c8acd2a34b2b08ea37aad755043c992150f29260143d6cd",
+      "foilMap": "2f583c3afbdf1cff6bb99486ea9525957ab59a2427af0cd75b3a4adb90b18506"
+    }
+  },
+  {
+    "card_id": "sv10.5b-038",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-038_reverse_reverse_23a21aaecc3b",
+    "base_image_sha256": "a9987d104cb7e66ed45632f7a85733787bdd22db353d454ccea54c6845a445f7",
+    "asset_sha256": {
+      "mask": "31d63c453d16208769626347d221d62cefebdf423a23e513f3c02512cf905b66",
+      "foilMap": "8eaa06356ed42a514bb586c6ba56a20828c59b03dd4b605815dd75268047c5f5"
+    }
+  },
+  {
+    "card_id": "sv10.5b-038",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-038_reverse_reverse_71d9905b792e",
+    "base_image_sha256": "4bca39d5cdc7a50a1d19ff0a19351573cfc4f18b7826cf0f48d5718b4afc4919",
+    "asset_sha256": {
+      "mask": "6e46a8131ccec103d560d678f73daaffc9e9caf5c6de9790c5f9e371982b179d",
+      "foilMap": "1e0fef17f825ee8f015fd3bea4b76b9f79327107b1d334b901087dea203e1bed"
+    }
+  },
+  {
+    "card_id": "sv10.5b-039",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-039_reverse_reverse_78a70d06867f",
+    "base_image_sha256": "4f8030cbd6401f52df95e298cc897bad6bba9513c70619a587a2ed69b1d68985",
+    "asset_sha256": {
+      "mask": "90a73b692862a405678fbb61626a6a9b5d6ebfb3c31a75633fe6259cd55e8a09",
+      "foilMap": "9c750abf81dfd43ac4a716b221a03b20ea9aaa6349534faa9f4045cde75b6f4f"
+    }
+  },
+  {
+    "card_id": "sv10.5b-039",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-039_reverse_reverse_7632ada7d046",
+    "base_image_sha256": "bf73ce3b565072087db3931a604ddd5fbeb02d2b849752ad6cd4c356950371b3",
+    "asset_sha256": {
+      "mask": "e2f88c44f6bc549c1f318baad232448ab6f4b4170f8b8d5585f66b4df8e96bf6",
+      "foilMap": "614cd6f923c5586ca1f6d56c4d812c7737cf8ade6ee92e92d1a124a585e72836"
+    }
+  },
+  {
+    "card_id": "sv10.5b-040",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-040_reverse_reverse_abaad03adffc",
+    "base_image_sha256": "42e537c53a98393cef630e0fa1aaa00c9baa883a6443bf77fdff813e76610ee4",
+    "asset_sha256": {
+      "mask": "f94dad563232eac3c31c45de6eb1f6729f7333e13b005db190b2451c4fad006a",
+      "foilMap": "2f02e1dd72ae3f5ac1496fec959f661adbed94048b740ff05ca3a7f8d9049ccb"
+    }
+  },
+  {
+    "card_id": "sv10.5b-040",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-040_reverse_reverse_da71d9fe5171",
+    "base_image_sha256": "0858fb761920508505af052db956aa780edefe50c88f927cd8c6703c5769e377",
+    "asset_sha256": {
+      "mask": "0298f4df68abd074cac849cf1a138ddd81e124178bc55addd48f8ab60453abfa",
+      "foilMap": "ffa9908bc11d897f034857e271c007f3c4e1bda639b34ea5f5e65a50cf5d0c36"
+    }
+  },
+  {
+    "card_id": "sv10.5b-041",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-041_reverse_reverse_b99cac36841e",
+    "base_image_sha256": "57c12d4af4e32008a639bd8187cd72da2cfec1b47e3f97700e455e4236d9d69c",
+    "asset_sha256": {
+      "mask": "4ff1ca271da7303cd9c37d043353cbbd09211e685b2cf62616da10610da89911",
+      "foilMap": "22c529773bd502f30df821abbd3d379be50f4bba14f097ae1dccc23e7c6332c0"
+    }
+  },
+  {
+    "card_id": "sv10.5b-041",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-041_reverse_reverse_12f560b2c5fa",
+    "base_image_sha256": "347234d3e158482855a3ff5b7a8ac9d056cb76e3999a2d3b83d118d12af001f3",
+    "asset_sha256": {
+      "mask": "9e56ce468c9c21a1dc1312e261ceba0bb227f8c142940c01ac0001ab4dfbdd6f",
+      "foilMap": "c014a9656c7bad85a04cc80c71d29e9033b8e34046e9b86b551998ee3d0e39be"
+    }
+  },
+  {
+    "card_id": "sv10.5b-042",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-042_reverse_reverse_6e5ff6cbde0d",
+    "base_image_sha256": "1664d54f14b345f9354dcaf322a8c41ca5b3769270201364dcea1864d4149ad6",
+    "asset_sha256": {
+      "mask": "d7b5bc29804dc804be06d42c08c4a1099052a81d7a893bf79c1667ae9ba7056f",
+      "foilMap": "6af697a6b95815e0587a8d3248b3e6b23fe3064bf2a06e06659f0cca4171533e"
+    }
+  },
+  {
+    "card_id": "sv10.5b-042",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-042_reverse_reverse_635b740ef949",
+    "base_image_sha256": "64e029a6281113f4ca737f42b912db1429ab44745bceec7a33c845957ef52475",
+    "asset_sha256": {
+      "mask": "1ca69290bf4ca908c1e793204dcefb587a85d62a018d4ff32f9ec2e036c8a9a6",
+      "foilMap": "7b78c2be29538d1efcc05a92a0e479ee5e0939f66b050a448973366504581c9a"
+    }
+  },
+  {
+    "card_id": "sv10.5b-043",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-043_reverse_reverse_af2be443d725",
+    "base_image_sha256": "a7a1657bbab3c1484306d7d4c26eb97eed6ce5cee833a05396c2bb23798b5ba4",
+    "asset_sha256": {
+      "mask": "5e69fb0739607a58e5c37a71c9f7b02540f45e29dbd1a0e54593da5155c1accc",
+      "foilMap": "3a6501cd327484c08ca175177b9a2dbe9a5f5d3b810b025dcfb6a6dd2a4e220c"
+    }
+  },
+  {
+    "card_id": "sv10.5b-043",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-043_reverse_reverse_2658395d933c",
+    "base_image_sha256": "af6fd31d2d3b757a40211eec5fd2f6b78913b1834876291e6802817d5298fda2",
+    "asset_sha256": {
+      "mask": "56b4e4cebc21ea6aefab3536b2923f3f17d1e04b24ad669bb72695510d3fc44a",
+      "foilMap": "f5d9d3f810738f8c41b0051242ca0abf0acd4a61a5bc5572cfed598dec7e1ee4"
+    }
+  },
+  {
+    "card_id": "sv10.5b-045",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-045_reverse_reverse_ed7c09ef118e",
+    "base_image_sha256": "b5a56b5d8e7b5aade340b242055d814a06e63ccd0d4c1617c34e66ec6a19f5f8",
+    "asset_sha256": {
+      "mask": "d0975c7b4abe8c4ba716be9bff0d6577dd5997664b2adafb8a3eb44b5aa88ad1",
+      "foilMap": "4f4b94b975f1061a98c858f683676c459b26dba9bd1c637e3df8fe1b8144a812"
+    }
+  },
+  {
+    "card_id": "sv10.5b-045",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-045_reverse_reverse_b8e74c9a739e",
+    "base_image_sha256": "1349372af72210cab7192c6bdeb984b38dc39f8509e6f03ca8bbb44e5e9d73ae",
+    "asset_sha256": {
+      "mask": "7fb383df8235ed9f75be7d4988437afd73112fe9983ed39a9537a0a86f497a59",
+      "foilMap": "dc0351e5365a9ed0835027e2bf430f336b6df5bbd4c38296ec25d83ae6380e65"
+    }
+  },
+  {
+    "card_id": "sv10.5b-047",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-047_reverse_reverse_fe9ec708e1b6",
+    "base_image_sha256": "20016d7f03dd688c49904186ac5f11bd0b940d1d5899d341791a7df465a38967",
+    "asset_sha256": {
+      "mask": "3a6f711a2ddc93df2317ab8b472104d71cdf33a7075bcc2ab26f35f78687a01f",
+      "foilMap": "0fc4e05d758eb00360165a56d5e098337aa5209f0a10e4296a864e82cf31f302"
+    }
+  },
+  {
+    "card_id": "sv10.5b-047",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-047_reverse_reverse_e9c2c8729c1f",
+    "base_image_sha256": "a6610caa7bbcc4d3e4b5590911f1ba64e43e02dd351e0c49f224e16a78fa108e",
+    "asset_sha256": {
+      "mask": "1789cd47eb0d82cb82afbc398d933df89226a5b1bb1cb3615fc5e6ca3057ebdd",
+      "foilMap": "e6b7e7970f0c9a455e05e211fc48027ad5f46f979fc2e770c87f3da6f588686a"
+    }
+  },
+  {
+    "card_id": "sv10.5b-048",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-048_reverse_reverse_f1fbd2549a5f",
+    "base_image_sha256": "29333707d0a26119371241cf0c5e291ac4cdfbf07bd816731410c2315836968a",
+    "asset_sha256": {
+      "mask": "4df2d17288cbf5e73b18c40986eef5b2d3c8d80d352520b706d9fbd7b6152fce",
+      "foilMap": "a1a97ac57374d9885e92f3c4821bba56741f8aa2512dff60c561535f5a02e20f"
+    }
+  },
+  {
+    "card_id": "sv10.5b-048",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-048_reverse_reverse_bf087bd9ba2e",
+    "base_image_sha256": "91360bbcf4c26dedcafb37eb5a5bc0d42254f1400819154da9502edb03ef22fb",
+    "asset_sha256": {
+      "mask": "5df912d72739ac53310e12655251cfcaff90a619e694528c7e0a239d8630f8f9",
+      "foilMap": "95eafad319d31b3f2fbad1e878172e91a4f5c1b9a4f85ae78a0d452e60f51c90"
+    }
+  },
+  {
+    "card_id": "sv10.5b-049",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-049_reverse_reverse_9f5a37a5af93",
+    "base_image_sha256": "a5239f6645bb5fd17491af413d1f018e8de6627db16cfdafa78652eb446ee1b5",
+    "asset_sha256": {
+      "mask": "b5aa95f19a911b644166db3a15aaf661758ee6a46d5845f5f511daa5fbe3ab38",
+      "foilMap": "2fd76ae854a433eb1a961d61bcb99f0648cac13e8f6400fef8f3d464ed6e8167"
+    }
+  },
+  {
+    "card_id": "sv10.5b-049",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-049_reverse_reverse_011f6648a7de",
+    "base_image_sha256": "0596322ca8519c95dc059ee785ad2f4623b17f593cfe8359a3308d72e2bb953e",
+    "asset_sha256": {
+      "mask": "3bd09b44ed0645c9710995cd9833a6c3f7f2cae450bd11df8129d527bcaa8ff4",
+      "foilMap": "07aa8e18a4c4c6daf0c036ab4d66180a085aee20eff946b2c523e9c385fbc4c2"
+    }
+  },
+  {
+    "card_id": "sv10.5b-050",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-050_reverse_reverse_07200961b7cc",
+    "base_image_sha256": "2422aa480435468c35aa3d2e96a22cf7ceb1c15698ed0b00980120caa86fc7e7",
+    "asset_sha256": {
+      "mask": "1f222a8e41968d8320e3bfd229082778c9059d6c324a609dfdbeb9f5457d672d",
+      "foilMap": "287051042349371b2c52e227094fcfc443ab418085ec1f28a557e284829beee7"
+    }
+  },
+  {
+    "card_id": "sv10.5b-050",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-050_reverse_reverse_c21bc045fc08",
+    "base_image_sha256": "f3f35738cea58cc43d41806e174b6ea36f9d40f6174a368f8bbbbac673f17592",
+    "asset_sha256": {
+      "mask": "393fcaa03244a39b52d130614ea3f1382d1eec9ca55843477124375d83c08f3b",
+      "foilMap": "fed0510bbac8031c60daa8d37ef54888675ec1347fb1f340cf30740595b01756"
+    }
+  },
+  {
+    "card_id": "sv10.5b-051",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-051_reverse_reverse_37f40b0738b8",
+    "base_image_sha256": "bc4ff950e4172c230932bcd35867f5977f411b772af0ce2b8cb8b83226319178",
+    "asset_sha256": {
+      "mask": "fb03f7fe3d1219b75904b77c395e8e7f834ada1363dd02b934f826b4d4fadaea",
+      "foilMap": "3c8c3af99de5d7be2d2f4f8bb35a2c921455258fc252898f436948955366f7bb"
+    }
+  },
+  {
+    "card_id": "sv10.5b-051",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-051_reverse_reverse_6c91c76d16cb",
+    "base_image_sha256": "108d3dadb1b7d5efdb98c7ad89698d458381016ecce49556db6a484f1c1f47b7",
+    "asset_sha256": {
+      "mask": "78da6f263bc06c4d97a624eb886144b52e1b6a6de87fc678f82ab291d3f7c199",
+      "foilMap": "bc0b144fa12468cf66505d163f80eeb34fa343fc23bfd71a5f48269d5bf4f92f"
+    }
+  },
+  {
+    "card_id": "sv10.5b-052",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-052_reverse_reverse_eeddcf1db841",
+    "base_image_sha256": "1ae54010db5f1f9d1e0dae1b4cae055b68b7793ea18d32e86326397beef47c2e",
+    "asset_sha256": {
+      "mask": "4d9923c0574c6047c5a26be46675b560ef2709da3433d8ca91fde554075bd44b",
+      "foilMap": "f0eb89532d731b55ef9f465cf7b7f4d810b9831516067dd4cc2f3b5dce969141"
+    }
+  },
+  {
+    "card_id": "sv10.5b-052",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-052_reverse_reverse_8448fa5e8a99",
+    "base_image_sha256": "97918153eb0257a296c91a8df3be986a55f3857e20d1bc8196a97176a7774426",
+    "asset_sha256": {
+      "mask": "1395213ae66d84f61de81f192d72576a05abf70cd168db79a0bc6f7d6d48e589",
+      "foilMap": "cf8797e0e726f1c091234ccd2e3ab976071ab05ae8a6183226dfd2de6ee5a022"
+    }
+  },
+  {
+    "card_id": "sv10.5b-053",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-053_reverse_reverse_9959b510bd64",
+    "base_image_sha256": "7afb72bf045feb16be7c8148ed7d27075fc74dfce81e25f1eb244036b20356bc",
+    "asset_sha256": {
+      "mask": "5d12053230df6ddfda065de50e969f09b633cde03bd4ead39070ed2080f56758",
+      "foilMap": "d5444df985e697a12c71030d2d8ec7c400c9f0b520c3b7a05d263c3cf856f714"
+    }
+  },
+  {
+    "card_id": "sv10.5b-053",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-053_reverse_reverse_c1b91b150123",
+    "base_image_sha256": "1f044e21c99815aa75a492db0b3934ad8159625495a31842469e7f3579ecef1c",
+    "asset_sha256": {
+      "mask": "43663c5e3f3f0406b1284220adb24530100f62c15102b72d17eb309fafe10f33",
+      "foilMap": "e23bed4c0d8309d7c49dd40ee1feb2abbbc56a2506dff550fb9fcef3b285f913"
+    }
+  },
+  {
+    "card_id": "sv10.5b-054",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-054_reverse_reverse_5152078fd396",
+    "base_image_sha256": "8535d195f2f2819e912120fd6bc761e540176f6264a5e5007c1e81a2809cd9d0",
+    "asset_sha256": {
+      "mask": "166367f85d23fee48802ad3167a3bc4a0688eab7a0d2d5135ca44d1ba092738b",
+      "foilMap": "2b1ee8062ca62b8f0ab479128998567c8dd71c74daf19e750f9b2a61feb82901"
+    }
+  },
+  {
+    "card_id": "sv10.5b-054",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-054_reverse_reverse_8d8c105fcb5e",
+    "base_image_sha256": "080726fee3d0abdfb2600348454fd6e01c4c5d79eb4b14186b76b0cf943301f9",
+    "asset_sha256": {
+      "mask": "9be9b5818f5a7244f7e0810cad35274a643c213eeec6127162025cd6730a835b",
+      "foilMap": "d88276ea8cd516cd8369f223f4a3bbc744cab2d039578af5970b57c23d9f9361"
+    }
+  },
+  {
+    "card_id": "sv10.5b-055",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-055_reverse_reverse_55ccb588ad04",
+    "base_image_sha256": "baf6706aed1c5833814131def3f8b605201b9533ca7a2d13067b72c491348788",
+    "asset_sha256": {
+      "mask": "1c39d62f73cb7decf3c90f6a73e19713364da6512d3d1c05186732330b23d259",
+      "foilMap": "0c8166e9adbd1075fb96598c9f2847d9ad55a764d05d208cc0799ae0d881bf2f"
+    }
+  },
+  {
+    "card_id": "sv10.5b-055",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-055_reverse_reverse_e6675065f986",
+    "base_image_sha256": "880129e530e5ac162dfdd2beb552103c953a5900fdc4837fb5f0d07d16ea988a",
+    "asset_sha256": {
+      "mask": "4d83f171dc4f8b4c1954dca2c5d861f12610f0531210648f54f2b1433b2fd57e",
+      "foilMap": "dfff782c5a48d9b4463c276eafd3fea7afb016e6303c7f0b1fc818ec1ce67568"
+    }
+  },
+  {
+    "card_id": "sv10.5b-056",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-056_reverse_reverse_83ee479a131c",
+    "base_image_sha256": "6a5abd2878433a650aafe596942a4afea4fdfead726a8b95bfec39c2db768416",
+    "asset_sha256": {
+      "mask": "6668291919a11f91494caca041fef4dd69a5a58fbc2278214c7b4c268af22b3d",
+      "foilMap": "c1519df1d020113feb414b57eb1825bb65d7342d560db17f1d2f155b430a2693"
+    }
+  },
+  {
+    "card_id": "sv10.5b-056",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-056_reverse_reverse_f8073661eaf3",
+    "base_image_sha256": "51800dbdf62e40e698ca163bebd58c059e41ef538522f5e6ae4acba6c6a0e9b5",
+    "asset_sha256": {
+      "mask": "72fa944388b0017f923a7a6c60fbccce96e08e94d2fcbcd35001d2bf4968b36d",
+      "foilMap": "45e8945d7f16bb4ad7b83e33f843439a04eb2bb5e639ef5d59474652d1a9eb78"
+    }
+  },
+  {
+    "card_id": "sv10.5b-057",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-057_reverse_reverse_28566fc09de1",
+    "base_image_sha256": "58dd1c99957a0703037b96fc64278eba8a04ba9a3aeba8b29606621ba024c3b7",
+    "asset_sha256": {
+      "mask": "f647b112028f3e5e2846185d4af64f244bceb1fa12a80837a94c5d3df284c10a",
+      "foilMap": "564d84f88d291b3ef52b66d6a6a3b60a8a14e1d5417c4c4be52567c355831823"
+    }
+  },
+  {
+    "card_id": "sv10.5b-057",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-057_reverse_reverse_65a1018f8720",
+    "base_image_sha256": "87d4faf10f8f2c4ebcbac8f8240b77a97d6c340be16ac00a8506a6b03326ce2a",
+    "asset_sha256": {
+      "mask": "d1673ae9f55b1289eeb8efb80a63e3e2b5b552eba5583fbbe831914e5920f3ba",
+      "foilMap": "e503a4d9903cdacf5d5a1db3ed63baf01133e550aa305350511f6f5bb76f1f09"
+    }
+  },
+  {
+    "card_id": "sv10.5b-058",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-058_reverse_reverse_7a20bad1726b",
+    "base_image_sha256": "ef80e6453734e2c03f2efa1fdb48601e973ec9a8ca3e38c29e1a5f55037f7b31",
+    "asset_sha256": {
+      "mask": "5f2f363b12ab0f10a6fa798bc4bca99f952d3737a14b387a96cd5c10f0e50fe7",
+      "foilMap": "687f998b0bdd2c937c34d9ce189eac106c39a94a998d4706fcf4222587e61020"
+    }
+  },
+  {
+    "card_id": "sv10.5b-058",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-058_reverse_reverse_d1975b33839e",
+    "base_image_sha256": "586433cab39eb47e2d55f0cdd91b35cfef47263749d07143c0207898695a0a68",
+    "asset_sha256": {
+      "mask": "644148f576836ccbcfa1b6f18276c9e813c67dce1e87a33d0e9fd89e41959539",
+      "foilMap": "9f925f35698a204c7ac8e3fde08f5bb77836612a09a5c40d4ca6d76bc2614630"
+    }
+  },
+  {
+    "card_id": "sv10.5b-059",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-059_reverse_reverse_8850816c261d",
+    "base_image_sha256": "4b9d6f2ecc8a46e559e6da2cae8745eb77e4622e4b9641440fda092493923aaf",
+    "asset_sha256": {
+      "mask": "c8a750770aa203fed796c94c89e445c60259a2a8013fcc9ea02da5af19399047",
+      "foilMap": "a36948a302064a4777b4f566a0f26211d6caee658c76cdf70b46c74160830586"
+    }
+  },
+  {
+    "card_id": "sv10.5b-059",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-059_reverse_reverse_851947123122",
+    "base_image_sha256": "a35d335507268214b3a47872d353474f43930b4dde52231dcc8bed0bb1f5ea8d",
+    "asset_sha256": {
+      "mask": "6dd61b19ebd066a87c1fa87943c99ab48e0edde7c50dd7c4fd80ba166d6a95e3",
+      "foilMap": "1f01ffe71bf62691f850d22be1d81e05b0802292a272ac094618db2ae83a4f2e"
+    }
+  },
+  {
+    "card_id": "sv10.5b-060",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-060_reverse_reverse_870d6d411665",
+    "base_image_sha256": "41c20e1a248f2763015a7856c71d05a59edc253709a7d24dd1470b9448ed741d",
+    "asset_sha256": {
+      "mask": "ccda790e7ea4d1af8d39c220c5ec3e5c2689e3bd41b89de2e198b44f0491cd92",
+      "foilMap": "57ccfcd469288f8d576ba8792e89453142a5b28a35486498ccf154b602e37e0b"
+    }
+  },
+  {
+    "card_id": "sv10.5b-060",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-060_reverse_reverse_384319b45dd1",
+    "base_image_sha256": "cc8cce097371beb7a93e314695ccc3669bbba52d59c2f80840a51c5436ced15b",
+    "asset_sha256": {
+      "mask": "17d5ff3b53f113fa6092b098c1caeb793792c1921dee9e0d82a631f2576a901f",
+      "foilMap": "3a9283502ff41169ca750f520c506dc451896fe1c72cb17013cd45c838485883"
+    }
+  },
+  {
+    "card_id": "sv10.5b-061",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-061_reverse_reverse_232e22cc9600",
+    "base_image_sha256": "599225de78c851eb2fea90529d4efef6d91abecf4e1e131f41bb5b2a33711a4c",
+    "asset_sha256": {
+      "mask": "1700368963190ceb7ace5c32b527635b3469190f0be178f792135293980d7637",
+      "foilMap": "098254be67685d1ab100c4b0876d5d243d7792d631e6f69ce8e293a86e0f6c29"
+    }
+  },
+  {
+    "card_id": "sv10.5b-061",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-061_reverse_reverse_e10d43077522",
+    "base_image_sha256": "a0d4568797a3ef063574c42012912807f4afb6a3548ae89a9f8e9b8aa47f6d4e",
+    "asset_sha256": {
+      "mask": "15439ffdaca24db751409a51b1c2b4c7fd893178458736df99ec32a2988853e0",
+      "foilMap": "63c15c4748ad5d1c40aba5e692ff87696663b4324f24c1b6fa7878e63e3dee8b"
+    }
+  },
+  {
+    "card_id": "sv10.5b-062",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-062_reverse_reverse_daee06c95e29",
+    "base_image_sha256": "1967627a804d2d6849a799b9d8b2a3578d57b63ea8290848c204bccafea4280c",
+    "asset_sha256": {
+      "mask": "c789398df6fc19db2396b2de1c7bfdfb01b6412b77423b226194fb17b9879a56",
+      "foilMap": "180215d02ada5431a084b9a87ba556b55fba70748188a175bc2175b0a54e7ab7"
+    }
+  },
+  {
+    "card_id": "sv10.5b-062",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-062_reverse_reverse_5c546f62a178",
+    "base_image_sha256": "a33328a77db35fe63c5c82edc029f6a7556e60e914000f0dad5420ef9a521d8b",
+    "asset_sha256": {
+      "mask": "104dd0589db9dcbd410288c22c2c378e54d4372043270907c48cb73f46e159fe",
+      "foilMap": "fd586dfe4a4ca8365efc3396c75371ec64babfa3c126efff1d46254fb0c35b6e"
+    }
+  },
+  {
+    "card_id": "sv10.5b-063",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-063_reverse_reverse_5433d7e6b81d",
+    "base_image_sha256": "b26b68d291e915ca189efdb89ba78ad4abaed45bdd9b17adb36036f279fda380",
+    "asset_sha256": {
+      "mask": "93a124bff9662401a7f6b7771471835dc5974c65b1c4c36bab41a72dce90606a",
+      "foilMap": "8d9533e910520290d7ca9864c1507d96c7ddaf3fd7521cb75fe431c716e971c1"
+    }
+  },
+  {
+    "card_id": "sv10.5b-063",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-063_reverse_reverse_ec54b5e8af73",
+    "base_image_sha256": "151a904cfac8ba7a95050f67c5f540ddfaba1306f0570904de28dde6e6d1e69c",
+    "asset_sha256": {
+      "mask": "81d1587eef459f06a95a3eca7fc184abf9e99c2603de3b9af33e78416796e69c",
+      "foilMap": "087c27486e276160828d2775b16970f33f66acffd7df12b176b188d5c51f4168"
+    }
+  },
+  {
+    "card_id": "sv10.5b-064",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-064_reverse_reverse_574d2ec5f2b8",
+    "base_image_sha256": "ecd6622dc7742689ef6c21389632119668b41b134e7d397ff23c9de87d9cdada",
+    "asset_sha256": {
+      "mask": "ef8e7000335cc0976e297be1abb611b8abf89e50b24a4a867eb9f89401bf84e5",
+      "foilMap": "32d95343fcf278e387f472cc10d7b3e449fe85b164f51b31ffcb94c6d7fb06b8"
+    }
+  },
+  {
+    "card_id": "sv10.5b-064",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-064_reverse_reverse_16d1bfd6b94a",
+    "base_image_sha256": "75bc005d8b017fac3a3e9c50203ea0b6a3487495d10f2a1221b7a66d70ed7c11",
+    "asset_sha256": {
+      "mask": "39bfeb269438f2fbba886333cad6fd5ab1ac2217103b67ee3f8abd510f4e9e9e",
+      "foilMap": "236b213ebc467fb413ad5dd4910bd544740d6ffe65f974e1920d70dd44b3a78f"
+    }
+  },
+  {
+    "card_id": "sv10.5b-065",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-065_reverse_reverse_f11e7c987797",
+    "base_image_sha256": "cb0ec8fdaa043acb1bb018ba129e6e54f80e543b98aaaa6ee22292d1e9eec805",
+    "asset_sha256": {
+      "mask": "24e09257126f33dff83001e98585185af5a0af4f347b797ce6374f71d46b0c0e",
+      "foilMap": "dc21efe4404e9c7a732d5d43712400646b2d9fb82c1e2ab57e3d843d71c40204"
+    }
+  },
+  {
+    "card_id": "sv10.5b-065",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-065_reverse_reverse_8c4be98aeaaa",
+    "base_image_sha256": "d71cc924fe32b831967b5cf6867dd29bb5f53274d1372692326cdb37a3da4e89",
+    "asset_sha256": {
+      "mask": "59b9feef73b52c1e6d502aea5f1ba76c6fa1440eed920329142b577335d2884a",
+      "foilMap": "6201aace592178a7dd372adf82aa971e32a2514d0f6910040957e530f01661a8"
+    }
+  },
+  {
+    "card_id": "sv10.5b-066",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-066_reverse_reverse_fbffc1e1cdd0",
+    "base_image_sha256": "23c7b1f4a1495f6939dc4f11e3abcd3d421d3c26a000a8c9a39e7c588d1077f0",
+    "asset_sha256": {
+      "mask": "b091b69057776d6d6afffba59ae89a02e59d06222d45643adf049b8bba35580a",
+      "foilMap": "ed8282dd20c4238c3d19dd01ff47fecf29f9786fcf4138de0d6b5afb945bec6c"
+    }
+  },
+  {
+    "card_id": "sv10.5b-066",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-066_reverse_reverse_8132723607d0",
+    "base_image_sha256": "786ab21f9f51344edefa49034b34a7832b1e9191d57cef041351049d2ba4b0ec",
+    "asset_sha256": {
+      "mask": "4a26e1541f49d4875448d5ec48aef516bf867e4c9644b3a92b19e145ee61defd",
+      "foilMap": "a713336cd5110ec32a618de40f97ee6ab0af2f2b1349c6e0b4b47a52efdf2b04"
+    }
+  },
+  {
+    "card_id": "sv10.5b-068",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-068_reverse_reverse_7f2e8718e8fa",
+    "base_image_sha256": "adf23266c35fe66ab555931c76ce0046f0afbd13594bb9a83e98cfe7cbba1626",
+    "asset_sha256": {
+      "mask": "5e43637c5862764496131e77c0d217443f3a1479c4823b2d5ff3ad64d8ee0418",
+      "foilMap": "b14b9cf7d94f597e4484fb29e9487ce51b5e71e9c49cb722c112c2eb7955544e"
+    }
+  },
+  {
+    "card_id": "sv10.5b-068",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-068_reverse_reverse_09cebc0f89be",
+    "base_image_sha256": "b2a8a9593e0f62d952136dad6af0512982e69e2e11f9528c85457b450d56c254",
+    "asset_sha256": {
+      "mask": "de1269f9b52f19b0e677981cb3dc354f81b2207338b755f249c4d6eed263a169",
+      "foilMap": "6f65b4dba10f78342201179b9c2b700647fc2d7e43e402a5bf2d2295d0853315"
+    }
+  },
+  {
+    "card_id": "sv10.5b-069",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-069_reverse_reverse_90c18fe33cd8",
+    "base_image_sha256": "289d0828e5dd3a450618e2f2b40c1c0dcb23aea26a1c254c56e179d5d30828a9",
+    "asset_sha256": {
+      "mask": "c5f79366bd73b6cd836ffb6dcf116285b9817e6da229fd8956831a395e510ea8",
+      "foilMap": "5594fd927c5a5d7a2794997b19976c6e2aba5e1175ec170a6519b0917399d813"
+    }
+  },
+  {
+    "card_id": "sv10.5b-069",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-069_reverse_reverse_c1da7507822e",
+    "base_image_sha256": "5157d46a8a9d47d11a92cba68bb31faf259c950d6dc9eb99a12f70f4a6b24e56",
+    "asset_sha256": {
+      "mask": "6626dc046b58768b8c4751fe5e8ab79e098cf53dd49c56d907e7f354cd3dcc5a",
+      "foilMap": "998ae39868983dae0095739f602c4ad63428a6c31037fab2b031b42956e57bd1"
+    }
+  },
+  {
+    "card_id": "sv10.5b-070",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-070_reverse_reverse_11d6786e3490",
+    "base_image_sha256": "0584baab07373775f363352b2ac913222c0a22c91117584fa74640240f7953b2",
+    "asset_sha256": {
+      "mask": "5ce393b157e9e0c327a8437e351dff11f7db2d2979b9c154068835707e0a05be",
+      "foilMap": "4d51b4cb67939deac9637206a4cc2bcb438cfebf1af6bee05867fde2ea6f4bb4"
+    }
+  },
+  {
+    "card_id": "sv10.5b-070",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-070_reverse_reverse_35d3c799e88d",
+    "base_image_sha256": "f04e0f767625f81bc9809274e9fded6c55aa8bbeae1accb632825cd915ce306a",
+    "asset_sha256": {
+      "mask": "c09e389f10b9035143ade0868df87711bd22210c6c22e6a8055f5583a0cd5932",
+      "foilMap": "8353603041418df306512352833839598982b80e83da1b6c915b7159686aa0a7"
+    }
+  },
+  {
+    "card_id": "sv10.5b-071",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-071_reverse_reverse_0731e31bfe9c",
+    "base_image_sha256": "121a1b36990ae150155cd60d8b37c2c2f0bd480e1482996b9b57d4f5cc464931",
+    "asset_sha256": {
+      "mask": "740743874c4502893b5bf694ca48c4f8cb2662b35430820542af3094aa5866e0",
+      "foilMap": "bb4be54495fed9da231991aefc70470a54e4544198dc1430f45ffb96e6dc72e7"
+    }
+  },
+  {
+    "card_id": "sv10.5b-071",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-071_reverse_reverse_a09477bc383e",
+    "base_image_sha256": "65929c3ad11554252a91825f92b42d54d80ec8919d6cffbc693f0c20aff7cafb",
+    "asset_sha256": {
+      "mask": "71607ee91dbf879f7f235767c2bb10a85e372d0d070414ce8b5e0073c71cdedd",
+      "foilMap": "b555ce020c2ebf7ab3072fecf81ffc92283d769944a1ffd86f633a97ea3fee73"
+    }
+  },
+  {
+    "card_id": "sv10.5b-072",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-072_reverse_reverse_4d6991849cac",
+    "base_image_sha256": "b71c5cde5244135d5db423e90a79a26d8c7594be2998a1da65c5c26081013891",
+    "asset_sha256": {
+      "mask": "a9f0fabc6085f11ec596650c217a47e371d0bb4f78cd35868a4e42aad5dc36fb",
+      "foilMap": "787dcfec263750c54e9c3ac6daaa90887fb95e41d7f2cc02e65001a2db788286"
+    }
+  },
+  {
+    "card_id": "sv10.5b-072",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-072_reverse_reverse_5437e5ce9463",
+    "base_image_sha256": "5ca640a10166bf15d5a0a9239813535844fcd34bbcb53d2b6a7dab9e4f5c8256",
+    "asset_sha256": {
+      "mask": "87639f92b748fba04afd2a0c19a4c79e500f766e4a6646b23804a121ec4a455c",
+      "foilMap": "bab09a2ae12720d4a188f71ff4b12ddd25896a9a9a9aabc1fe9ca5e70c0eb8f5"
+    }
+  },
+  {
+    "card_id": "sv10.5b-073",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-073_reverse_reverse_fccfae6fce8b",
+    "base_image_sha256": "45b194c201c0b3f027d0311f34e3b1a4d13e1a1d7b9ac69ff8ef26db5a295a6d",
+    "asset_sha256": {
+      "mask": "dcef5cc1b55ba7f97e0e6ff001ef7df9758eb86c272d0b85e92b4da26dfcccb9",
+      "foilMap": "4ecb2b0979ccbd9079236480ffe5aa7a1e14cd6f9c07d67af2627241935140f4"
+    }
+  },
+  {
+    "card_id": "sv10.5b-073",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-073_reverse_reverse_39175080ec48",
+    "base_image_sha256": "d4bc8346b5559576c4af2c37998c5a8c6ba14b4776016bc7533895397bfd3b09",
+    "asset_sha256": {
+      "mask": "cfd4f2d382cddc1aaa6420e6b1b1cb9a86de7c3363d148eab328d93e689efa8c",
+      "foilMap": "ac1fdc023cdb93a2d5c105e20890b910deedf94fbabff9563acb9702ce32a4f7"
+    }
+  },
+  {
+    "card_id": "sv10.5b-074",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-074_reverse_reverse_187e02ecb764",
+    "base_image_sha256": "080525b79b70490054ad9170300bc71ee20af7d6692ad71fa25233f456393a7b",
+    "asset_sha256": {
+      "mask": "063b136582b5ef9fa19dd75995a1f55dd3812dbe95b216676c5a4fa131e37920",
+      "foilMap": "152b1f68c50375cc9b883c22f96d73fc9dfc73d6ab0cdccdbad16160e0b8d201"
+    }
+  },
+  {
+    "card_id": "sv10.5b-074",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-074_reverse_reverse_d1e60663872b",
+    "base_image_sha256": "82573e9a945a583541a1bc82063d8b4c1db320ae0a9ae04f9e795ddec323b8d6",
+    "asset_sha256": {
+      "mask": "f1b0ceea25d9b30075c3fa52564184d713a1393fcd7c514ae782bb6963222910",
+      "foilMap": "2975a5ce873308e7ece5d3e54be3f721391652fa6d6688eaeb9754c4b2251b13"
+    }
+  },
+  {
+    "card_id": "sv10.5b-075",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-075_reverse_reverse_7ead35166f17",
+    "base_image_sha256": "1752ba16d458b9474c5b47744bb25a41ed6ca44a96267c4a60bbc60ff2c30362",
+    "asset_sha256": {
+      "mask": "9167892e358249c5bbe42a51c21f6f9beaa508b7e52813ab4a250996126e62ab",
+      "foilMap": "fd7a5feeda1c175fa5be39723c132916c5a37a9bec6e996d1587069ec4e2b15a"
+    }
+  },
+  {
+    "card_id": "sv10.5b-075",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-075_reverse_reverse_310fbc044542",
+    "base_image_sha256": "e450027481851057944f82a93160949cade468fd7b2c15522b7fedf0312a02b2",
+    "asset_sha256": {
+      "mask": "6406bb53dd53a4c0b2f82739fd0a77e30950ad3bb8e59d20b3af9d8b8ac5c2a0",
+      "foilMap": "720a530ec5745931c85bafc0adf5093097b8e0609852be19773c89effe3c6794"
+    }
+  },
+  {
+    "card_id": "sv10.5b-076",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-076_reverse_reverse_94f5766f403b",
+    "base_image_sha256": "e5ae9c2ef29fe482eb40dda89e25ee7da538159d2adaefc8fa2954226a4d7ba7",
+    "asset_sha256": {
+      "mask": "97aeae4e6a41f9feeb585e0368de9ff13928df27a5dbb4952b2ce8c35fe2fb54",
+      "foilMap": "a0c3f08efe222aab4c55e241fe110ec9183d73814e6a9e01d53ce3b8b9c41b91"
+    }
+  },
+  {
+    "card_id": "sv10.5b-076",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-076_reverse_reverse_dd76dd551676",
+    "base_image_sha256": "920241fdfb0b3acd4b37e29d167dde9eb0b211f4d9c0490313ad7ba3ea10bff5",
+    "asset_sha256": {
+      "mask": "9886c9f7a7ee0e72f2e58076b556d5ef40dd53d10eb289e6cfa796df9d5148ed",
+      "foilMap": "2c647f18332857ef054c482421195915f88f7d4b586ecb7cf02ee4e18f70a2a3"
+    }
+  },
+  {
+    "card_id": "sv10.5b-077",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-077_reverse_reverse_d7ac652290f2",
+    "base_image_sha256": "eb2880666facf608e18814590137488984d35a3e2d05987d0c2e02af0eeb00a6",
+    "asset_sha256": {
+      "mask": "dd58f50fbbccdf678e186721a73eb701ed249f94ff9167cf3b8e98bea5f9aa2b",
+      "foilMap": "d19cb04dac74556d48573349c00f5c753db2a4877af56e2a2defc680cfcc2fa3"
+    }
+  },
+  {
+    "card_id": "sv10.5b-077",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-077_reverse_reverse_98c59e627e18",
+    "base_image_sha256": "a51c24943e397a0336ec7099a516d64afc99b144d093cf8ab23c6a9af03407b6",
+    "asset_sha256": {
+      "mask": "56ef7d62fd612b071f511ed15bddb3d820b321c89406279dd28f1f1c3e31eeaa",
+      "foilMap": "910305be12ddc6622db295b6806caf46e09ae37a6a20cb5e9017ae545df7fc53"
+    }
+  },
+  {
+    "card_id": "sv10.5b-078",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-078_reverse_reverse_a4aa5c7f3595",
+    "base_image_sha256": "db79b4d73068372cf2599797d486818b5781da783f34c9a70fdd586e99387fe4",
+    "asset_sha256": {
+      "mask": "9f05f8376330e20ea1bc3ec7033eeca3b7bd8789076ff892a34660c8aa2989f7",
+      "foilMap": "f677a08fb61d016e82f2fae98be1a9ac250924396af343a08d08815ed647634a"
+    }
+  },
+  {
+    "card_id": "sv10.5b-078",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-078_reverse_reverse_0e5a826b669f",
+    "base_image_sha256": "82ae0a6cb3f7d49d49026d3d78fc750cedfa732e8efa6d7aa9001d8c87960869",
+    "asset_sha256": {
+      "mask": "01742e996961c95e60a85b853bbd6c7a6e99614a9c5337ab47e558aaeb7c564a",
+      "foilMap": "ca0f336e1e0193b525c027290682c6af0981d99a99d46d64f4e31682daa465e6"
+    }
+  },
+  {
+    "card_id": "sv10.5b-079",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-079_reverse_reverse_42cd2f40e5ad",
+    "base_image_sha256": "452546f026544ddbca7223c7ef9d1fafdecd549b77328aae015bfc9c2f038601",
+    "asset_sha256": {
+      "mask": "23190b2a493fe8acf8f606542f018d99988bcc52d80923772987d92b6eb74b23",
+      "foilMap": "978586e0c383ab79356e8ee90a66d1c05e0ecafa8c546371514e77550f0865bc"
+    }
+  },
+  {
+    "card_id": "sv10.5b-079",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-079_reverse_reverse_15ca61e7e533",
+    "base_image_sha256": "fc8011c500dd68281ea060ee749e6ca01d7b4a9319b6073fa2026b9cfef02bde",
+    "asset_sha256": {
+      "mask": "3452d26e8ce90e14c03c92f4126a2330020fb8c719ee2d886df04b2e2caa21b5",
+      "foilMap": "e0e5e9d04aaf5ec30f5a31210bd5a0df87a73398a84812260dc72cc4978641b0"
+    }
+  },
+  {
+    "card_id": "sv10.5b-080",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-080_reverse_reverse_ea3767536185",
+    "base_image_sha256": "806e0bf7de179fad858acf25a935cb3a23523e60b9d9ef52e573008eebaa0c50",
+    "asset_sha256": {
+      "mask": "cb58bfbb1c1e141d14aa395c3d7b933a18d25514493a70ae7453db1cca934948",
+      "foilMap": "4eb27f8038a07a98936a09885ba522f74705d31c6c7a1580c5c1ee3d49258285"
+    }
+  },
+  {
+    "card_id": "sv10.5b-080",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-080_reverse_reverse_5e8a214a25e7",
+    "base_image_sha256": "efa7999959867f998429959dd4299836cdad181fbfb6658d31f0f8ded77429c1",
+    "asset_sha256": {
+      "mask": "4ed93af12a5b07967c285b91d4218d8cf8c34e57ea7628ee82964c51a921e81a",
+      "foilMap": "6a4d48a9ecda0b2d6f1b9b3bbe75e72721206ae6e5e01b9b44d3276bf94fa612"
+    }
+  },
+  {
+    "card_id": "sv10.5b-081",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-081_reverse_reverse_989e54efa863",
+    "base_image_sha256": "fdca39e7f4c928e61ce500142478b073435c54bf5b678c7ffbd84daeaa20ec7a",
+    "asset_sha256": {
+      "mask": "a2e62735befe2e7f1e0f6681d5b527a26ba606d83d12b339253a92ef9ef39d5c",
+      "foilMap": "442afb15732ddf549df9b9cee13f585b39240c5fa1d3dc91d9f2aad022e26333"
+    }
+  },
+  {
+    "card_id": "sv10.5b-081",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-081_reverse_reverse_a926e7d45df8",
+    "base_image_sha256": "c01798d0acdb82e0b516cb68d7e953cc2c979955bbd6f3edb3cd046ac2552ef1",
+    "asset_sha256": {
+      "mask": "6297d52ee52dc488c3a55afd0d1f0ad40576a8ef0dba7bd824f4ff0f29851814",
+      "foilMap": "913b47678439e6adf22c6187dea4e0f0028d99f6f6bc3f46f20dc6d6d95284f8"
+    }
+  },
+  {
+    "card_id": "sv10.5b-082",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-082_reverse_reverse_77e4d1ccfc1d",
+    "base_image_sha256": "ed512666eb11ca66fe12b5752d92a6af25a92356b79705cbc5c5a58814e02955",
+    "asset_sha256": {
+      "mask": "d5513cb229c41713f587a8c2bfdb154abe05f639c19bd4968d7c8f1a7d1770a6",
+      "foilMap": "2867bc8519a0c836fedf2623f94b3d08dce906c65ca3adf2866e806aa93ca45b"
+    }
+  },
+  {
+    "card_id": "sv10.5b-082",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-082_reverse_reverse_3eebc8c109b5",
+    "base_image_sha256": "a45054d328de94ca5a97e0654152b8a80dd276727b831a523bc2c5e4dbc53b0d",
+    "asset_sha256": {
+      "mask": "6d58c752173cffbdc0cac19768cc73e1c3429d90c9a5dde63506f23b168d06bc",
+      "foilMap": "e0887014875e7648d3db917c5cbf80926634e0cab8d682d2ef93786c4c9613a9"
+    }
+  },
+  {
+    "card_id": "sv10.5b-083",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-083_reverse_reverse_7564b6885969",
+    "base_image_sha256": "525b493dd8c203d8c3e99addd192bf73559b909d29d3637a83b5f03b09779c8e",
+    "asset_sha256": {
+      "mask": "1da894a05e0a0f30a895fa2bd7b0b173edccf7e20ad60d8612791272eaf72c71",
+      "foilMap": "c53280172b28a7c0b1227e98bdd6dddb4f140aafa902129874a33104e2ffe79c"
+    }
+  },
+  {
+    "card_id": "sv10.5b-083",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-083_reverse_reverse_746c2d0c3016",
+    "base_image_sha256": "ee011ea170971a80579fe12fd520f51346ab08b86dd73f483f9892d782313c4c",
+    "asset_sha256": {
+      "mask": "1efe9c9000028b16cbaea23e6cb6bf36e3ec80df8377e97c8b191d363c1b5f97",
+      "foilMap": "bb60886209dbfe480a38af93aec07de363edcb9a070a480abafa200473c00377"
+    }
+  },
+  {
+    "card_id": "sv10.5b-084",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-084_reverse_reverse_e83e3086b8e2",
+    "base_image_sha256": "a40c23e149d076b01196df8149adb21cc797943cf50b8d2854b1f7d809c2d91e",
+    "asset_sha256": {
+      "mask": "196bf56bfbb020111d227f4b8be1300e5a75471825d37d00ab5090cf59a3588f",
+      "foilMap": "bb7ac3d7559f72a098c057b235c4935305bbd516e62389a4abfdc03e58a59da6"
+    }
+  },
+  {
+    "card_id": "sv10.5b-084",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-084_reverse_reverse_b5a0d0a409c2",
+    "base_image_sha256": "83da28bc39de2ec2d472b7e63672fec97e9b8d5e86c5bfefaf60f07d894f1dc1",
+    "asset_sha256": {
+      "mask": "f29344442c0ec609302a792a6497816c83dd09101bbf71393e1091b8362e2cb5",
+      "foilMap": "5b7c59cbe128056e8b31165fe0b2dcda1df116183086e8911a9dcb2441efaac4"
+    }
+  },
+  {
+    "card_id": "sv10.5b-085",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-085_reverse_reverse_72d55c12cbf2",
+    "base_image_sha256": "dfb2907cefe038d8d91d503da378a6820497223d621ff8a04d4be036308317ed",
+    "asset_sha256": {
+      "mask": "95ac5079b7b17a20e0d4f9391730b7975cb4fda7706d3453707dd3a4c67c583e",
+      "foilMap": "18e1b2bf2c3434ddbbf01118541c86d23fad4cec8cced42887ee4df1987788d3"
+    }
+  },
+  {
+    "card_id": "sv10.5b-085",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-085_reverse_reverse_ff57baa8b335",
+    "base_image_sha256": "315102ce0b5de5bc20c264b38c4994babd90ebc5d4b4df89e4ffa49daa204284",
+    "asset_sha256": {
+      "mask": "59ae532ec3df776b005ce76c9671f17edcff092e83070887a4a181718b4e1a88",
+      "foilMap": "35eb7c6548c2342cf35f26c5acaf7631fb3408e5184a02a6344657bfaa7edd72"
+    }
+  },
+  {
+    "card_id": "sv10.5b-086",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5b-086_reverse_reverse_cba0a213cb0e",
+    "base_image_sha256": "e7046d4c54bee6539ce9e014fff466f7fe64ebe164a2b7dd943a886ff0a4b237",
+    "asset_sha256": {
+      "mask": "bbe3351168d289f0c97ea205c2e7d1f2109aaf1bbc45b76b51cf9d147ec331ee",
+      "foilMap": "c4369eff7cc0f81fe80cbeb47d9b499551ea84b30b8ac7578f335aeccbbf2200"
+    }
+  },
+  {
+    "card_id": "sv10.5b-086",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5b-086_reverse_reverse_608ee0362cfa",
+    "base_image_sha256": "44aa508075bfd26311b0e7138b2f2f1b7f6247fd291735e4c5fb37967ec57ebb",
+    "asset_sha256": {
+      "mask": "3faa8e571acf4fe7189f342f4ddb1737298edb05e3d22988d4df470a9fbf39c6",
+      "foilMap": "aea06c732ccf15a059ecc0ad60125e96e938199ad61885c3925603cb97ea6531"
+    }
+  },
+  {
+    "card_id": "sv10.5w-001",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-001_reverse_reverse_3983046573b3",
+    "base_image_sha256": "647e01a8ad908feeb505eafed27e0a0a4338162429832ac700386068a8644885",
+    "asset_sha256": {
+      "mask": "ab4d9d18dd05fa12394ab9691261c9f9fbd17c6d913b8bdf4b2cbbd2f7895b4d",
+      "foilMap": "048aaf68b0a3bde45cb8331cc908ddb425b72a0f2d87cc23e424b4cc2de11dbc"
+    }
+  },
+  {
+    "card_id": "sv10.5w-001",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-001_reverse_reverse_c2999438495d",
+    "base_image_sha256": "3a49dc2e5974f58aff0599cbb93a09ecfedc59453f9e17e94efc1aaa4e2f8a07",
+    "asset_sha256": {
+      "mask": "1a3e8ff2c4868f10a27e32bc0e41d54acc42681b7a104e04402330a52df889d4",
+      "foilMap": "76d80412c73504afd1b125afbba4f13922d2f70a9969994ec019689923be00e3"
+    }
+  },
+  {
+    "card_id": "sv10.5w-002",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-002_reverse_reverse_4b34c890a786",
+    "base_image_sha256": "1b802f332cb89e8ca8e0412db0c12b0fd175bbc24cddbef488cabb5ca1a1715c",
+    "asset_sha256": {
+      "mask": "395b6df24426407738b57c51f178fd19e22d2f5520706959c8f5e0fda1e1574b",
+      "foilMap": "82321e45ff7f618913b63392d3ac9c9799088979be9858e9125bcc1fc99e1d5e"
+    }
+  },
+  {
+    "card_id": "sv10.5w-002",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-002_reverse_reverse_de10ead106e4",
+    "base_image_sha256": "a6c6d9131c13210ca530659e27ea18471c8b2c882f46caebab7fddf1e9d0a78c",
+    "asset_sha256": {
+      "mask": "5ee6811b78897990a8cb31668e61d62b0370ac61aff39db321870acf23c50b3b",
+      "foilMap": "b36bdab3402aedd68e6def9211d69a9cf9317a4e1579acb7bb9c12636c106815"
+    }
+  },
+  {
+    "card_id": "sv10.5w-003",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-003_reverse_reverse_75b87438da81",
+    "base_image_sha256": "0423d4d4edd24abd35b08a94c92865692b3887fd9ca36cdd9f29faf7da4582be",
+    "asset_sha256": {
+      "mask": "e1d1bb4fad88824868e5f8d995725f973a8198494ed8e576a680ba7af1aaabd6",
+      "foilMap": "b7f380d31d621ef33899db4755db06ae6928a5bf61aeab02e8c1e11ca422a026"
+    }
+  },
+  {
+    "card_id": "sv10.5w-003",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-003_reverse_reverse_c11da525f701",
+    "base_image_sha256": "77b02da977575fd612df8c1735efb83d846f48068e9db0733d337b8408e06097",
+    "asset_sha256": {
+      "mask": "7e5abc8680e8421dd4be35db11946364a415c3acd8802aaec796666493d4260c",
+      "foilMap": "01744522d6fe795c6d2d7d7a4518f20b309d9aed02db5a1748c51c3c9a01d9ae"
+    }
+  },
+  {
+    "card_id": "sv10.5w-004",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-004_reverse_reverse_c7c16361e0bd",
+    "base_image_sha256": "53c41c12b03b789cb65ace8d90effde74fe4bbe46d2a1db2784fe5d52fbc515e",
+    "asset_sha256": {
+      "mask": "8f04daae66975b0db21c44e7d315a26c80df2d9677779cf64caed9b74472510c",
+      "foilMap": "81fde0f5612e121004544c34195a73e83f04757a731d8a5daa3fa05b17d7b38d"
+    }
+  },
+  {
+    "card_id": "sv10.5w-004",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-004_reverse_reverse_d4fec8b5e398",
+    "base_image_sha256": "375758566d7e4f7522d5f85a3fd8e109ab421c798048b602a2c9f31c9ed49fd9",
+    "asset_sha256": {
+      "mask": "f037062f38c6d996b27f741488d3f11314389d09796098ea59201d4938daf7d1",
+      "foilMap": "166e8720adf02b2fd02e75aea388e16200ad5e06f9a0aece4c61228d3d2521f7"
+    }
+  },
+  {
+    "card_id": "sv10.5w-006",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-006_reverse_reverse_04731b399dc6",
+    "base_image_sha256": "e26c836c91d2663cf6124a2d120291750787d7f24d1ff521b9d078a717ce345b",
+    "asset_sha256": {
+      "mask": "226a30b893a7dc2ff307509dda54cece757e47fc70b38892dcc8228fa8bf9211",
+      "foilMap": "98922c1103027b9079559008e9718b8b292413486b14be0a0a52da9a652307a4"
+    }
+  },
+  {
+    "card_id": "sv10.5w-006",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-006_reverse_reverse_81ad1bce9695",
+    "base_image_sha256": "edb32dc770c4170132e2487f3898bff06d5e34b7b0117d83646534527819664f",
+    "asset_sha256": {
+      "mask": "f893e70c345e9a91d94d9fd3a8af8ac143faa57f05d4ecc01f3cfaa6dad233d0",
+      "foilMap": "7f825f8aa47441476cb67bbc409cdd1c20a87f30f400ecc4c4f89a273bfd7cae"
+    }
+  },
+  {
+    "card_id": "sv10.5w-007",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-007_reverse_reverse_5d9399b26e2f",
+    "base_image_sha256": "30ba250c2e96693a331f6b6bb42bbd7b2eee8ef9fbeed5c067684bd2abfe42e2",
+    "asset_sha256": {
+      "mask": "7bf4d64c822e42a501bfee8674d8a88f0e0813348f14392c94105570d9bb16ac",
+      "foilMap": "c8d421400508249971124ab4bd69039c603b2917b9d8f3aff45bcec716514771"
+    }
+  },
+  {
+    "card_id": "sv10.5w-007",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-007_reverse_reverse_d751ba4bfdbc",
+    "base_image_sha256": "71f0b6da6e2acd8a7f8fac0a1bd21c7883bd236c2d12bbfa517e47b5aeb0222a",
+    "asset_sha256": {
+      "mask": "39a96931664607a734a4427faa3bb8373c393a74479875a16b9716e36f51586d",
+      "foilMap": "bf51922d4bc3940987f56c68a850b14eaf234ce9cddf363d5dfdfe0d4bd1f076"
+    }
+  },
+  {
+    "card_id": "sv10.5w-008",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-008_reverse_reverse_ee90fdc74d3f",
+    "base_image_sha256": "14e45cdd6cc9b541d22da23623554337805e2e8a51946ef01e19b812d5bd0783",
+    "asset_sha256": {
+      "mask": "838196f009204653dee83174f0c288402cb49cda12eb92f78d6b3eba1658e30b",
+      "foilMap": "4375ecd5a206165846c597e127802ee460d624b0f42e5443ceaee549964f9903"
+    }
+  },
+  {
+    "card_id": "sv10.5w-008",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-008_reverse_reverse_a44bf4627b00",
+    "base_image_sha256": "10d0d0a23a9ffd6538db2d87554a8352f9d15b2dbfdca89d249c6c19452787c9",
+    "asset_sha256": {
+      "mask": "58104425b37725c6e15159daeac0e3bdd586ed82e7d1d7e07a9712fa89c9d85b",
+      "foilMap": "2a305e4bfcb0399810797d88729a3d5f10660bf7fea95fe7d496f19df315a75a"
+    }
+  },
+  {
+    "card_id": "sv10.5w-009",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-009_reverse_reverse_756421481a43",
+    "base_image_sha256": "46fabe04b2b2d9d01e99013f1f8fa8ce51c4076cbe088b4a4831b90fb117957d",
+    "asset_sha256": {
+      "mask": "a1bae8c5b44e19748354585ac8b2c583ecfa428fca263ba4635a559268476ddb",
+      "foilMap": "0422548e781acf788a1202530bb22968e58f084f0d59930692a349c12bf7c445"
+    }
+  },
+  {
+    "card_id": "sv10.5w-009",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-009_reverse_reverse_38b23ab933ce",
+    "base_image_sha256": "e6f2ad77ceddcc3ff58714143d88c6e3b6dca763ab28ec584a031309d72ccc65",
+    "asset_sha256": {
+      "mask": "d62bd1740ecd4599ff0421d6399953f93328d2901d37d82ce971a0f0188d3f27",
+      "foilMap": "75da7e6b97373c13375421a8395094c019ff08e8ce5f42bd9d32626d57951cc6"
+    }
+  },
+  {
+    "card_id": "sv10.5w-010",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-010_reverse_reverse_e57d6ac5de5e",
+    "base_image_sha256": "d2a3364098a898a477a19448ec585684aaa54106c5d9b2d7f495fae6ae311c98",
+    "asset_sha256": {
+      "mask": "12b82571283790c3d19b89f274a7d1301896829a70cf0d6a58e30f1630d5050a",
+      "foilMap": "c34605290029df283935a3763d5a4ea4ba85437a157611ef08de01b5a8aff8d3"
+    }
+  },
+  {
+    "card_id": "sv10.5w-010",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-010_reverse_reverse_01bc91b06bec",
+    "base_image_sha256": "e7ce828d1e2d7c44e7cfd35815808b9e21b6a765b1d50008e0a760be3ddabe80",
+    "asset_sha256": {
+      "mask": "0fbce9664f70666ad945aab4176bbe61a2318b9fb075d41256f3dbfbb0566a12",
+      "foilMap": "b11a9412870e93fc85c7d996fb52e264e6b27c5fe0e4dcfaa20b2b9bb08ba904"
+    }
+  },
+  {
+    "card_id": "sv10.5w-011",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-011_reverse_reverse_c2b61ca32c6c",
+    "base_image_sha256": "ca6b4106a578810fb794dd8fb1c216e0fa617af2b483e6fbde24c4940f668ba1",
+    "asset_sha256": {
+      "mask": "10aabf0b20a2012109cf07459328abe5f438fb028ffafa9e334c854388765067",
+      "foilMap": "19875218265a2c4b005acc06917c9c3b5c75fb63ae3144d5e2460a700b532508"
+    }
+  },
+  {
+    "card_id": "sv10.5w-011",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-011_reverse_reverse_aa6bb2572f47",
+    "base_image_sha256": "d5de16fe372a59bceeede251ac565653e5022acd05a7dd461af22b97c69a4a87",
+    "asset_sha256": {
+      "mask": "5468896bb0a697cffe4809ccdf8c5fe3274b7455918a078b01859ac66e73a35f",
+      "foilMap": "f806edf3cdb79b0447e4308832f0771b80fc78031313cc6546217fd5637ce04e"
+    }
+  },
+  {
+    "card_id": "sv10.5w-012",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-012_reverse_reverse_818b43014d67",
+    "base_image_sha256": "c2dc5569382f2f2afde86998dafdf767f83c8d4af8f1d50ae9760e334cd00b22",
+    "asset_sha256": {
+      "mask": "19898c1b52296efa463e11af0ea850ced2064973d097a1ac10b15e64776076d1",
+      "foilMap": "94d13b6528f6c1dde88c6e72aab8eb3bb33bd64b2bd2499e4343aecaa479ef8a"
+    }
+  },
+  {
+    "card_id": "sv10.5w-012",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-012_reverse_reverse_8e24c0893b83",
+    "base_image_sha256": "ec979e37090605f9ae0d1bc38189d8d287123bfeabc254448f01e166b567af75",
+    "asset_sha256": {
+      "mask": "48d579aec97db6bb6370119859806243fc365c9fb332c1ec322503f25268f6c5",
+      "foilMap": "49cc9b75fe820971f1e00dd818184dfed3c2ee5e55560a3a848b2e17456f720a"
+    }
+  },
+  {
+    "card_id": "sv10.5w-013",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-013_reverse_reverse_ae27ae1806f9",
+    "base_image_sha256": "972ea664e24a8be6a86b1210d7d8ae0a05656ec9f391650009b7649a598866f1",
+    "asset_sha256": {
+      "mask": "c81bb32b2fa53175187b435ddce99fcb246a2a6e78b98188bcda8d43126efdea",
+      "foilMap": "a47682a67a6270606411113c5a3d13aa8c3b55a222af3807e1c0bb3ae802a1ba"
+    }
+  },
+  {
+    "card_id": "sv10.5w-013",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-013_reverse_reverse_dce63316b322",
+    "base_image_sha256": "44f345a2c86eea638e79b90c8fc1172216e793cce8cf2f2973aad43d319fdb20",
+    "asset_sha256": {
+      "mask": "f014a898e04b8f99d5829f10415fa192cab34554e9b950ef01c609d06645d8ec",
+      "foilMap": "0b86269abb4021204a142facc90513f38f062a0a03dcb240b88b81ad6c33901e"
+    }
+  },
+  {
+    "card_id": "sv10.5w-014",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-014_reverse_reverse_35971546b16e",
+    "base_image_sha256": "37e99a269378a3869cb5d30779257ac3bd18c0decbd2b94619c0df356f654cc2",
+    "asset_sha256": {
+      "mask": "effcf6913483e00a9a100fe8b0ae335b4319f767d96ffb76f8415e3bc2d4c5be",
+      "foilMap": "e3dab5e097b0cce968845632fe7b321db5d6743cd29e263f3895a583eabc7ccf"
+    }
+  },
+  {
+    "card_id": "sv10.5w-014",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-014_reverse_reverse_b34b88b37bb9",
+    "base_image_sha256": "39044385b2efcb88d00ba4ac28c693fd6621ea5059c30a5d525328e778c3aca7",
+    "asset_sha256": {
+      "mask": "4c6ca056f4e0edf763e340afc5900f44503eead925c2a18a557e5981b9fdb0d5",
+      "foilMap": "6b5801eabd9dd55d6e4fd3877db158e4d74bf66dac6b57ecc87dbaedb7d5575a"
+    }
+  },
+  {
+    "card_id": "sv10.5w-015",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-015_reverse_reverse_65bcc43dd5ed",
+    "base_image_sha256": "b8536b8efb0582a35f37317752d9bc03ac1eda16669e72693fc4c325672ee5de",
+    "asset_sha256": {
+      "mask": "b2fd8f6b0999263969aa0190b580812be3ee2961432672113cc5f3c6c25c80de",
+      "foilMap": "ee39129da7fe3724a419c974d9b927f1fc8897aeb263d78c407b404fcededa0c"
+    }
+  },
+  {
+    "card_id": "sv10.5w-015",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-015_reverse_reverse_9bbc0e89b045",
+    "base_image_sha256": "cbe10ca7daecec5f357c58a14ab8d9c23d6eb58a736a8aba4ed00d7f041c4974",
+    "asset_sha256": {
+      "mask": "3f4bba169a1071a39c7880eb4bf8aeb66544a966b9a8289f13fcdfa53a9f5390",
+      "foilMap": "4b3464e104151b086ecd8654b2684ffc9969eccabea09b5a3a57840e489136d7"
+    }
+  },
+  {
+    "card_id": "sv10.5w-016",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-016_reverse_reverse_e75c51554359",
+    "base_image_sha256": "eeeea8b4f9d3f05030a5c8e1c1831e3acd93b7a442502f3777c9c0488ec4f07e",
+    "asset_sha256": {
+      "mask": "7e96905acc8400ef348117ae4ec39f54855ea278689885e62a755c1e79f58f91",
+      "foilMap": "c3935f041d7689a9d1d1959144acfbb7f21806da013129cb2e9c5f1be117bdd5"
+    }
+  },
+  {
+    "card_id": "sv10.5w-016",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-016_reverse_reverse_a7df4beec04c",
+    "base_image_sha256": "8a87cabf3dae89b7220266de4ea62341e500037c7e7fa285195235982c8338f0",
+    "asset_sha256": {
+      "mask": "6b1602826b4aab2fc15c2a46b345cc8c1c42f5673da8b12a952cdd507b82f975",
+      "foilMap": "d1db530043587c3b0288db0096bd5ce72bb51632331f222bc6405bdef6497733"
+    }
+  },
+  {
+    "card_id": "sv10.5w-017",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-017_reverse_reverse_08ae0ecbfb4c",
+    "base_image_sha256": "a46df51dee17f35041973511568d9d769de162c007a7184a2cc02a31f7959682",
+    "asset_sha256": {
+      "mask": "741136bf0c158697ba17bb635018f205b42de0243378c897b5c87691bf23c19c",
+      "foilMap": "3d8237cd9538d432e6790023c4ed2a20c417c80d980694ace115b13a3f4b92d9"
+    }
+  },
+  {
+    "card_id": "sv10.5w-017",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-017_reverse_reverse_09c4280564d2",
+    "base_image_sha256": "4b30f14c5af432fad66cadee3e6b8655682bf3a0c41617fdf7de77842f18c6cd",
+    "asset_sha256": {
+      "mask": "29a32020bfba8728bb4cee3bc1d28670cc686690c1189be3485aef1bf967c96d",
+      "foilMap": "d858a10f308bb9a748660077c63a14dfe3d4c3ebfcfe3b51b50d368120f11ff3"
+    }
+  },
+  {
+    "card_id": "sv10.5w-018",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-018_reverse_reverse_fd91b74cac7c",
+    "base_image_sha256": "40f9f8be5334a9b66066b9f320e62d47abe2873361065f999b53e60d87152113",
+    "asset_sha256": {
+      "mask": "ffb9ed602a52a0e9acacda18e250beb5682b773b098182c57f4711f6ffd6f600",
+      "foilMap": "8e4d38ae1d9fec63d2f290f0b0cd08635f25787756e1e83a1af57b20cdf581c9"
+    }
+  },
+  {
+    "card_id": "sv10.5w-018",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-018_reverse_reverse_51549b3f0e17",
+    "base_image_sha256": "388f03bdecb6868ab9736e13c4b5f10b5896b174947d532a60f52402c7a40e97",
+    "asset_sha256": {
+      "mask": "cb67745bc7651ff2970938807e396770176d1cc5868acaca3204879e8a241a59",
+      "foilMap": "4e8ec544ec842a27a2ea243bcdc82082f137599a2d76234061b2588addb6780a"
+    }
+  },
+  {
+    "card_id": "sv10.5w-019",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-019_reverse_reverse_a8444d18b2c0",
+    "base_image_sha256": "159c68fcb4e2257819daa7377d5fab965c656f8973e6bd33c42e74e839d61363",
+    "asset_sha256": {
+      "mask": "be646a4456fb3101293d298829b819d45469edb373bf89af11b99fb6a7731752",
+      "foilMap": "ee5551e0b595e8017c614c36f0f5a4a4ef2ff6f76d1f1f0e3f4bfa276d2d4a47"
+    }
+  },
+  {
+    "card_id": "sv10.5w-019",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-019_reverse_reverse_c05862ad8c2e",
+    "base_image_sha256": "cd36a54b3562fac3d735f4afb69daa2f154020f37fdac7f28b28be11a3675d65",
+    "asset_sha256": {
+      "mask": "214d4b2c9ac885c1f8b29a67c1be0c3b8dbd6c5b52f34993c1f1acecde9587ef",
+      "foilMap": "c00ac11b619cc89f504e5662a0ae8cadc35ce23f80039a3d9c41eaaab2b70475"
+    }
+  },
+  {
+    "card_id": "sv10.5w-021",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-021_reverse_reverse_34f962779698",
+    "base_image_sha256": "7b879dd803d2353c6811975241b0b4f66706809ec03f996869d5ebea198894ee",
+    "asset_sha256": {
+      "mask": "2a8b81ec84757fa0e1d15d663cdd47e6c506afd73a1b3802c3361b64fc946f53",
+      "foilMap": "2f29e779e47e9c7d07243e503c6f133fd3c0282807afeeeea94e42fcbdb27a3d"
+    }
+  },
+  {
+    "card_id": "sv10.5w-021",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-021_reverse_reverse_3fe7f9f8bec5",
+    "base_image_sha256": "5ce57fcd2f382ae5858f009fcf0acc938d11c5ca8e61223256eb3024b28a2c51",
+    "asset_sha256": {
+      "mask": "5bcc829a69c7843f8d91baf1175fd89ce57079ea758be2b224f46c89b32b2970",
+      "foilMap": "7926d531b5e0a8019f09fb9cd2b8b5ff7a7ffd00ffb93bf96c9a2879af3d7502"
+    }
+  },
+  {
+    "card_id": "sv10.5w-022",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-022_reverse_reverse_5fde58bd47e2",
+    "base_image_sha256": "8b620751179ce073eca719e352166a22b049b10c89bceb9131bcfe9d4b5c2ea0",
+    "asset_sha256": {
+      "mask": "ebf44f1e85a5fd98518db94f1a10e7b4ca286eb7d2a55f924ad2686da11fd918",
+      "foilMap": "96abb9d81d7d63c0cf86245b1946427c4d8b0cfebd65169311cad6368bbfb99b"
+    }
+  },
+  {
+    "card_id": "sv10.5w-022",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-022_reverse_reverse_04fd3fdd81ab",
+    "base_image_sha256": "8507ea0b1f742b5839f3c3d043ffaafc7389ee618d050af45a3c8ff4507cad16",
+    "asset_sha256": {
+      "mask": "d4630c8240a3c62f4777b8dec22da804ddbb9222f3f5eee967803cc37e561073",
+      "foilMap": "ea3d7332d7276a21738266369ff1864a83f5c5e7bf42259d69c5860bfe8ff2b1"
+    }
+  },
+  {
+    "card_id": "sv10.5w-023",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-023_reverse_reverse_c900403e5ac5",
+    "base_image_sha256": "e7a999a6737b286f95b87724eeee385c44487054bbd2b990eb104e35de2ecb30",
+    "asset_sha256": {
+      "mask": "47104aef0b9afd10e07358ebcacee4df98a435763965828280c8d7620fb14438",
+      "foilMap": "bd22ff7bfe7f32938047570e49f1fe6c38966bd384a41cea4255f22d7f20f247"
+    }
+  },
+  {
+    "card_id": "sv10.5w-023",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-023_reverse_reverse_71faa80f38a9",
+    "base_image_sha256": "c035700a341f55ee0f1ed452fd3979bea6b1a49ee77a1a8ce3e07fddb1d4d01a",
+    "asset_sha256": {
+      "mask": "c4f3018bcb9faa46e01f9673e1e435c2e55d7c572162dcf46ba999a1c13cc0de",
+      "foilMap": "7e94167883207486754fe8d060a460ab72f27a6bea318b509062f01bd9b2cf21"
+    }
+  },
+  {
+    "card_id": "sv10.5w-024",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-024_reverse_reverse_fdf2d5341030",
+    "base_image_sha256": "28b372fe6eaacb56939860398ca215f1b2d214e0f32c7faf0eb9d20db14160c2",
+    "asset_sha256": {
+      "mask": "f06c989b5fcf30872098afb86cb41ed2deb17864190f2d3afdb1b6e9a09e00ba",
+      "foilMap": "c447a656dad5681bc3750710ecfb22b11f2146ccf8085fce038eba7b7f725a19"
+    }
+  },
+  {
+    "card_id": "sv10.5w-024",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-024_reverse_reverse_9eb8336888da",
+    "base_image_sha256": "9bca0fd205b8b48b3cf152ddcab38e4eda1e31613e380b0b17b1447732885f0b",
+    "asset_sha256": {
+      "mask": "646017e449550a9aeb92e0b8380e7eb1680307d1576d0a99c11b290bae273cae",
+      "foilMap": "e8a52567fa6fee1afd67df48c269a00ebd31e4c6169a9f50ac6251ba5049472a"
+    }
+  },
+  {
+    "card_id": "sv10.5w-025",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-025_reverse_reverse_c0e8eb654655",
+    "base_image_sha256": "e4722d6630f6e2901b23b4ac93a816e788b0606be36c5a723a1de86e43d2912c",
+    "asset_sha256": {
+      "mask": "b3da7b3bb31cdd42ec38604a22f3a897f8c9fc688c82f24b8fe3aa4d3fd02b92",
+      "foilMap": "fbd8cb6f20f1e47203054fc705311ca20bbb9232faffe7b0a27094ddab3109ba"
+    }
+  },
+  {
+    "card_id": "sv10.5w-025",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-025_reverse_reverse_89d60007e51b",
+    "base_image_sha256": "ab9fd0d9e61b463bd2a47dfcf4cb19d42042e3134250a91e15df2974f0a3831c",
+    "asset_sha256": {
+      "mask": "18550854d674a89252ef96f886ad028a45969c5b00373cfd49486a0cbe935e80",
+      "foilMap": "5def4a9df12343a9f8eab6a9f9e5f0e1e16f7b94d1558e1cac1435275fd61fbd"
+    }
+  },
+  {
+    "card_id": "sv10.5w-026",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-026_reverse_reverse_9b22ddacbc3f",
+    "base_image_sha256": "d9edca83bdcec6af1c8ee6ff7f41104438f59bcf9ff6ce285d8b57dbc7fb8818",
+    "asset_sha256": {
+      "mask": "55b97ab65cdd3caae17fd673e42807a47283d6aa1d90af868518aeab8d301344",
+      "foilMap": "ea72e6bc6125c5750eab9ec5414d3013df79c3032d7b7e81580345b70fb994e1"
+    }
+  },
+  {
+    "card_id": "sv10.5w-026",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-026_reverse_reverse_d78c2ada9ba4",
+    "base_image_sha256": "5e0668a44d7bf067de6e70fe09aa16f220553549a666e1d67ce77ee3facc3b15",
+    "asset_sha256": {
+      "mask": "ad68784d7ea368af2cd380dae04507d07a5cfd79bbb3bc1f608d447087737f4c",
+      "foilMap": "4b2216276e3e4ee67416b8f2af401e3e6e3d639209a26c1ace10cfe6401c57d7"
+    }
+  },
+  {
+    "card_id": "sv10.5w-027",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-027_reverse_reverse_48cd14dac3ed",
+    "base_image_sha256": "2aefc220bfff7ddfa3a7da05d85f1f0e7750353c7d3f53738fea8e2b46ed7ad4",
+    "asset_sha256": {
+      "mask": "0b4af17d7414b9f0960cbe6a53eb83be1bd673cb9f07001098ba96431649a1a8",
+      "foilMap": "87b9d49169471ea45f7d4db1bd32bc35b4cba887a0ee92789f3d83dbb478d21f"
+    }
+  },
+  {
+    "card_id": "sv10.5w-027",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-027_reverse_reverse_84fc4c408df7",
+    "base_image_sha256": "fd7a17b63fe4d230ecce517acb59ad4dfa9bd1792e012830954baee80fb8b26c",
+    "asset_sha256": {
+      "mask": "63d15415400a599538155bb84a9552e3e632cd70dcd89614560454a456c9c041",
+      "foilMap": "df9b0954f4edc439527630ba32c17c95ab1557b5bb6e74dc82f268b2cafee27e"
+    }
+  },
+  {
+    "card_id": "sv10.5w-028",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-028_reverse_reverse_23a6ec512e1e",
+    "base_image_sha256": "68ad4a901b44b2cced0e75c56111fa8d8784110d99ae46f9c0596330c758ea81",
+    "asset_sha256": {
+      "mask": "678eb30cd091b77861328f122a170628ad5e719ab24e76f43d661e8e96f4fc4b",
+      "foilMap": "6cb70a9276f0370915e9492f92887dd8dbff6fd3844b68b21c0dd43a7a8bace5"
+    }
+  },
+  {
+    "card_id": "sv10.5w-028",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-028_reverse_reverse_0aa0ab9ceb98",
+    "base_image_sha256": "98bca591de7f4bbc519521cbd606353b3a5d8d6c2976074cadb66708c208140c",
+    "asset_sha256": {
+      "mask": "a0e727c150c1faf1d097292f86b35535a547248b1885ccec6c3fbc76ee085482",
+      "foilMap": "e70e1f082798809bd8a9c0e7f637e00aafad41732e934d675706763b298e2bb7"
+    }
+  },
+  {
+    "card_id": "sv10.5w-029",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-029_reverse_reverse_e29f546b4e88",
+    "base_image_sha256": "4293833ae78eb5a7a032740cf3478bdfd12fb412fdb40130b41cb11dad47aa36",
+    "asset_sha256": {
+      "mask": "f5b82927dfabfc7cd4d961be368669ba016d9f5f78e39ad517d6c11fda209a89",
+      "foilMap": "ad561c0a467951bef5a30b0f81ab8b739418e857bb9ab03721a843e6bdadaecb"
+    }
+  },
+  {
+    "card_id": "sv10.5w-029",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-029_reverse_reverse_6542e0970220",
+    "base_image_sha256": "9bd17bc883c45f385a64a704fe7e01e6bad8ebce577b65e117fb17cce5627a50",
+    "asset_sha256": {
+      "mask": "cb77c95e86a7762f1fae0fde4841020901a89ede957c032824a34bdb4de75599",
+      "foilMap": "a2449510c016147b6c2b54f09c6eb1c8ecb5e527b1a8eedf0cd32f47b10a49ca"
+    }
+  },
+  {
+    "card_id": "sv10.5w-031",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-031_reverse_reverse_9d6d792a0806",
+    "base_image_sha256": "e46637a6cdd5bc39df0693309918d6ea9c3557c12f335b7ad0378da95c89637f",
+    "asset_sha256": {
+      "mask": "1b90c5db2923ec35b97c67280d7bbecbb6c726ac5fe28c1f190e8c0baa6f4a00",
+      "foilMap": "b6e1034f273f68fee59892e22c21b4a05512f80c0dec98c480d2bcb9352c4365"
+    }
+  },
+  {
+    "card_id": "sv10.5w-031",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-031_reverse_reverse_8d9f52d92e69",
+    "base_image_sha256": "d39204162c9b5ed8d368e3d09d190e6607637de672dd8cc7ebe25db6ced90e5d",
+    "asset_sha256": {
+      "mask": "8d41351dc9c0aecc66f7a7e81667f3db6b4f13387276d1f50d6451a23ef6c450",
+      "foilMap": "b70b3dbc7c52b2a6a01c7b359efc354dad21cf0405c3bc137a67350ec93e7728"
+    }
+  },
+  {
+    "card_id": "sv10.5w-032",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-032_reverse_reverse_e2c2a84e8a41",
+    "base_image_sha256": "6be9508be2c8ae51f40684a3344e5ce175a4440a1a1eb8a55c4f5bd7807a6965",
+    "asset_sha256": {
+      "mask": "5932d2d1f2b99fb12d8727a48060fe50e84d073fb20c1747ae5df3024d589852",
+      "foilMap": "7d878c0aa54c5dde4fc222b9483ac2442550b350df5ce884135df3b5319fc0ae"
+    }
+  },
+  {
+    "card_id": "sv10.5w-032",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-032_reverse_reverse_0c18fc75443e",
+    "base_image_sha256": "d3f388042cf455475feb657a8b398e942648c1bf4cfbebdb26071346a6e95537",
+    "asset_sha256": {
+      "mask": "8e41a0ccbb9e72d75068960bf14e96868f8b21bd64a33aa8088c30eae1838776",
+      "foilMap": "4a5d1f21fcb4e711dd6ea3f0f6ac90d1828b03f7931382180541ecd236d51390"
+    }
+  },
+  {
+    "card_id": "sv10.5w-033",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-033_reverse_reverse_78699a681e29",
+    "base_image_sha256": "46d6f1107266c249f3e20f8f81a2f22e6bf06c90d8c87140c429d0fe594e0d47",
+    "asset_sha256": {
+      "mask": "be2d8c98f6a8db0be53567244ff134e1f420a688fa6cc12e0ee1659906562752",
+      "foilMap": "c64f95d126fbc588576f7325d83ccea67664fb5523bab501c2cac5cd14fb66e6"
+    }
+  },
+  {
+    "card_id": "sv10.5w-033",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-033_reverse_reverse_241346a413f7",
+    "base_image_sha256": "c21b3378e981cac561bfe1f04359ecd017dff1850e71114c11bda063979ffb5d",
+    "asset_sha256": {
+      "mask": "1f744767f5ad5714465a2a2add22b3d82438129930ffe355adc170f453cdacfe",
+      "foilMap": "a87dd5fa6b70966099a15f1083a9cf184782be99643a5978aae3277328f06173"
+    }
+  },
+  {
+    "card_id": "sv10.5w-034",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-034_reverse_reverse_97899e16f691",
+    "base_image_sha256": "de71ac3654d6db4342f25dacc2a91bc878b93ade61bedf6f6fdc0a7eba60deff",
+    "asset_sha256": {
+      "mask": "28b362e5c3b66aacddd01198fa1ab630cd53127ea3f51a3e3442a388879ac1b7",
+      "foilMap": "f17d2b8c77c2070eb1dd604d0db8e0b1ef14ce04063a8219790c2566f3234952"
+    }
+  },
+  {
+    "card_id": "sv10.5w-034",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-034_reverse_reverse_1d546d07eaa1",
+    "base_image_sha256": "75e875781cf620a20aded1eb73a61d41e38138e7fedfd228bb61d4de00dfc0a8",
+    "asset_sha256": {
+      "mask": "262b83c62cb753c879b478280933a334bc86d33fd5b880166e3f80dd3f26163e",
+      "foilMap": "c7e38d7415a56bbf73f2b1deb1db36081eeabf8d077e0d95746795af0db43d4b"
+    }
+  },
+  {
+    "card_id": "sv10.5w-035",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-035_reverse_reverse_d8e0cc9554fd",
+    "base_image_sha256": "c4db34d7a5a8d1271e70647d91efb376dd25ca79fe45bf900fb71b3cc8db54ca",
+    "asset_sha256": {
+      "mask": "5d3dd26d4fc4b588a9ba25bc8ec24ac0e25abff52d78ca1c0d79ceb3daec9985",
+      "foilMap": "daea44570dc5abe029158db663f6ddf7e034062b12c2e484ee5deff79b6c0f1e"
+    }
+  },
+  {
+    "card_id": "sv10.5w-035",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-035_reverse_reverse_5f879e66f21d",
+    "base_image_sha256": "14bb907f93adfbde936ee5708b2d09c4813bd89ae277c21e10a2185969733036",
+    "asset_sha256": {
+      "mask": "32817820572104dd284d54631201bd45f22ed152fb0a48b361282339cc9018d0",
+      "foilMap": "5a77cb726bd302de2b0da406b3f8fba76bdcbe6f7ae648416fffdf671c593373"
+    }
+  },
+  {
+    "card_id": "sv10.5w-036",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-036_reverse_reverse_63d1583bafbe",
+    "base_image_sha256": "8bc9e21f27e65486b128734d5f645072d21ada142c84bad779ab73ad7485802d",
+    "asset_sha256": {
+      "mask": "336bdf91f6a358b7c4ee58d973b211c531a4a60277c7a565cff56a4cec81e2f8",
+      "foilMap": "ba302e8e4845c54d1bc492a94b710458feafc0811a4c6d78efe324b3827022ce"
+    }
+  },
+  {
+    "card_id": "sv10.5w-036",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-036_reverse_reverse_e3cdcb6b82a4",
+    "base_image_sha256": "bee4b45ebf4cef0083514de41ef1592672c26f72c1e32b17ce64bbf1efd948da",
+    "asset_sha256": {
+      "mask": "f3432536d9b20eef6c2e9822a6de447cc16036dd21e6a8851223cf3b8db268db",
+      "foilMap": "79d7ba9733534332bdbbdd68dd054fe53b46867fddd1eca07bfb0417f6d06411"
+    }
+  },
+  {
+    "card_id": "sv10.5w-037",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-037_reverse_reverse_883e590cb994",
+    "base_image_sha256": "7b9932de9bf222f8ff01b7d5e9cc639b04d53322750c95b2c758cb69af57c7ce",
+    "asset_sha256": {
+      "mask": "9e72451bead229a59064190956c7c2bd847a89ba0bd2ffb74a057f082198e031",
+      "foilMap": "438353916b4425b598399e8442865d3562dacb31dfb07ce76489f0842f2a6fda"
+    }
+  },
+  {
+    "card_id": "sv10.5w-037",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-037_reverse_reverse_b3a4dca5e3b5",
+    "base_image_sha256": "0eb6704668cbae436088b9495c245a9e774884989649402fe45b9ecc2ed92603",
+    "asset_sha256": {
+      "mask": "6cf876b0aa094b10eea3846e27a167b74e6698c71f98d6b35f5e91074004871c",
+      "foilMap": "21ede31abb54e5098c869dc35124bc6f06d194239f41035e507cefd23104e835"
+    }
+  },
+  {
+    "card_id": "sv10.5w-038",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-038_reverse_reverse_bd26ddd14475",
+    "base_image_sha256": "823da86e3ae2e102dbdd36926249b43a898439e06b1db718575a28c36ee247ea",
+    "asset_sha256": {
+      "mask": "8eac0bd38af263dcf1bf85d7b5429de0e60c6622361c44c71280c78371e53a0b",
+      "foilMap": "c956ba1fa4f08f32c5465cada4d8e203eaf4a284983489506e44cc02f770cd43"
+    }
+  },
+  {
+    "card_id": "sv10.5w-038",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-038_reverse_reverse_a387fa47a833",
+    "base_image_sha256": "b653a330c5926e95eb386c2e2ebc03da9248e4cfa2e335f4cd970c1bb9558783",
+    "asset_sha256": {
+      "mask": "e47da85445a2d3bc06af3a5fb288cc4d9b0910c566c8d5f2be859b2c4bfbc588",
+      "foilMap": "eaa5d65b3f4b6e55190d345dd1b325b88cdbadd8b772fa9025eb4ad059fab668"
+    }
+  },
+  {
+    "card_id": "sv10.5w-039",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-039_reverse_reverse_87086a142f6a",
+    "base_image_sha256": "ae7be7c3e6bec093d888882672935bdab5bac67cb3c624bbb5e40f6eac6239a9",
+    "asset_sha256": {
+      "mask": "981b0ebb5156d16bd399585379199dc4a1318d7b6a6b540f64cb1746c24740cf",
+      "foilMap": "d2bfd566630d7fac93d0ce3969a00e3e484219a3d6dbaf0885676f5fbe815049"
+    }
+  },
+  {
+    "card_id": "sv10.5w-039",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-039_reverse_reverse_f0b75e6497d1",
+    "base_image_sha256": "a6b528439e724297c37b178f4081b353eb2b9d67525683eb0ff19c1ac1850ee3",
+    "asset_sha256": {
+      "mask": "7aa1ded3c5629e8b1fc4a0e1c8ae2194f7c6900c05d73caa97784993b9a4304d",
+      "foilMap": "8cc6be4b92c5a2a3cb3a438f832554d22758552ee7740d608563f9f435e396c6"
+    }
+  },
+  {
+    "card_id": "sv10.5w-040",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-040_reverse_reverse_d281a14cb7b2",
+    "base_image_sha256": "270354a09f364dc211faa6ce7b9a8dbefe8b7918cc7f0258f05b8a1569f612bc",
+    "asset_sha256": {
+      "mask": "e11b486cadcc729b111c9f579bb489becb65600eb94694e3eec569f41891beed",
+      "foilMap": "945b85613cbd85fee42b0b208b107dfb2d08bc6b28b4b76012dda7ddae985f80"
+    }
+  },
+  {
+    "card_id": "sv10.5w-040",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-040_reverse_reverse_fe2e9069f461",
+    "base_image_sha256": "6e2a0de5657b33b8a779cb47d55ee8f9f161ce7cabee2e6bbe08e26d4c1b5085",
+    "asset_sha256": {
+      "mask": "4150ead910b065637a25463207bee20e043a786c9934e7a258fa8c05288b41ab",
+      "foilMap": "1ca84a54211dd08f11cdf53652d9517bd2ac96abda019ec05fb13923603d9699"
+    }
+  },
+  {
+    "card_id": "sv10.5w-041",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-041_reverse_reverse_08d5974992d4",
+    "base_image_sha256": "d5e2661bab75a2f669c1ded32732077fa2ea2eb63fe1d2ca9862f9145460e725",
+    "asset_sha256": {
+      "mask": "66421cac6d822e689061a4eefb95782453b13dd50150a250d5976f055b5efc72",
+      "foilMap": "3ffa5b74a653d0535cd33056d0315fc6f7c02731d7ad5c71d4de93f7ada81fab"
+    }
+  },
+  {
+    "card_id": "sv10.5w-041",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-041_reverse_reverse_2a471da348ef",
+    "base_image_sha256": "ad2a1db7553d66cf4be9a0ed009ec12fbd1f0b9fe9af928859b30321211cfadc",
+    "asset_sha256": {
+      "mask": "04d9a7cbe528ae1687e4c88ea0bd5bb237909618296eabc53ac1542cc18d69fd",
+      "foilMap": "5f015592b24141ff281d122fef31f5ac3c9bfe6220565c6e6cdb52c1a94f725f"
+    }
+  },
+  {
+    "card_id": "sv10.5w-042",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-042_reverse_reverse_eec6588b0fa0",
+    "base_image_sha256": "32d7e56b5b5163296ed83f7d5950faa3a56229cc70f74804e70ef6bbc903be06",
+    "asset_sha256": {
+      "mask": "55ecc27b7ef14b4f6eaa9cde1a3392775ca647591b246c163da8725e9567faec",
+      "foilMap": "0bf8d9a4dc835a3f57c20761dc4ef2e2a83327bb14f7eefcb959ced3a7d050be"
+    }
+  },
+  {
+    "card_id": "sv10.5w-042",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-042_reverse_reverse_b54ab1438390",
+    "base_image_sha256": "79639bdf5fd28dc674f8c3e5b0a8e4c23d5a206474e3a83c09389d254fe25421",
+    "asset_sha256": {
+      "mask": "8eca0c5bae8bad4dc1f9ec1d2440edd7e9d2643b13de2323619e104e2cbdc2b3",
+      "foilMap": "99e7624efab77cf29961b9a76f3d20e122c76b01d0424d5e34228e12051a5e9f"
+    }
+  },
+  {
+    "card_id": "sv10.5w-043",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-043_reverse_reverse_c762a9af975b",
+    "base_image_sha256": "88fd7a587f5d8235b70ab556fff2fb2a7dc745be8972c9468fd7ce0f6811e44b",
+    "asset_sha256": {
+      "mask": "a2575d2c58b320a6c1636abcaf897abca62de7dfe05a2874f55a8845485acf67",
+      "foilMap": "b42af9592c6547f0b2ee35d5976705fee0a40f010c0241ecd89a8abf1bfa6652"
+    }
+  },
+  {
+    "card_id": "sv10.5w-043",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-043_reverse_reverse_e96a93aea9d3",
+    "base_image_sha256": "b5bf0e53422cf444ee112dc507b4a9f044ea75a51a69a6c6b5c419d9d2bd83b2",
+    "asset_sha256": {
+      "mask": "d6b2c640a3e75345a46a00d7fe4a2cd3f4ed83aee869f53b1d3714a2c76f7386",
+      "foilMap": "68596512380525a6c0d5af4daca6b0d53eacd1edea80486e7275c3ffd328686b"
+    }
+  },
+  {
+    "card_id": "sv10.5w-044",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-044_reverse_reverse_d10168a55e53",
+    "base_image_sha256": "41c101fa739183147faada3c0332ed7a8ab547f66bfa416d42ad870a10c710f9",
+    "asset_sha256": {
+      "mask": "cfbe0713d3ea71f16ec4f52dd4f165ee99d221c0269d7e113578fcd6e1d17079",
+      "foilMap": "f614364c9663df99e9ec61036e3d48ded6d28f8277baa52099b26dae2e511ac8"
+    }
+  },
+  {
+    "card_id": "sv10.5w-044",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-044_reverse_reverse_9e57a8ff49df",
+    "base_image_sha256": "b617e2fefb166f539acda2dc98ee0c5ca8eae7b48fa05a918fc31500cfdbaf62",
+    "asset_sha256": {
+      "mask": "74532b6114020a34c9ac7d2e4f363688cd1c2065818fac4fe9fd755f2e4ed3a9",
+      "foilMap": "9bde39eecf648a80aa548d21beea51a4d21e04f27e7e65f8d0447231639e6618"
+    }
+  },
+  {
+    "card_id": "sv10.5w-046",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-046_reverse_reverse_31ebc7e8d3c3",
+    "base_image_sha256": "a415db9de5ca8546f15136185f3cf91d28d947482caa60681b5078f55c65735d",
+    "asset_sha256": {
+      "mask": "8a693923680d164f9cd6d0fac264f978d147c4a60e8eee3850d1e668ae80c3c8",
+      "foilMap": "0fde21107c9438069c14f57646e5ed5276f4698fe5c4867cdb52620cc183a198"
+    }
+  },
+  {
+    "card_id": "sv10.5w-046",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-046_reverse_reverse_3fbac3211aad",
+    "base_image_sha256": "d032c38e640b0295e8e833fad9e7ede64a9dc5a6988d86524e01601e52371e13",
+    "asset_sha256": {
+      "mask": "682bfbfbd6b08aa47119edef6d4838cdf694c841b9796c6d31cafd7877739f02",
+      "foilMap": "fc7f28889eb46e3233522422a28835b684014169a28aff56ad2409de9ddad9b4"
+    }
+  },
+  {
+    "card_id": "sv10.5w-047",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-047_reverse_reverse_3a441d877bc1",
+    "base_image_sha256": "42cde201c5d8f94a76773605c0f6d6665d1bc9f5753ba79d4cd2aabadd309b91",
+    "asset_sha256": {
+      "mask": "f6eb77ae89501810a6226893de2e8dcfda8e96ce4eb13054d006b86d21f223bf",
+      "foilMap": "a34cba7f7aa5c7c2a058b4bb1b054cac05a1e9c4c004f16d3448d50d247fb36e"
+    }
+  },
+  {
+    "card_id": "sv10.5w-047",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-047_reverse_reverse_729654546dfb",
+    "base_image_sha256": "cd1ba38346a0fb7dfe885c117d99f2b9e040549cad528ab064a0b3fda904993a",
+    "asset_sha256": {
+      "mask": "1787fbfe2bd66767464e7e6a58537cb3fd4443fd90ffb2912f81bacdcdf80431",
+      "foilMap": "120b5c0448a953690eb77f92943bdc0d046919c5a28377c7ef0563a44571d875"
+    }
+  },
+  {
+    "card_id": "sv10.5w-048",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-048_reverse_reverse_137d3d9b3fff",
+    "base_image_sha256": "79bc954aba3ec2eb366400e96b7ece7718238583423d36976123fad8528a124a",
+    "asset_sha256": {
+      "mask": "67dccc21f283e1d05be43629ec380d1ddd34f100254cc48926f7b7f97f1fdda5",
+      "foilMap": "e2cad9cf8f3d4d39a7cd5f1872b7ee5fa578ad3104027604457f43e9ce9cf591"
+    }
+  },
+  {
+    "card_id": "sv10.5w-048",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-048_reverse_reverse_b202254c8fa8",
+    "base_image_sha256": "1f29b4774262ea49bf448fef8fb8020972f0dfcba625eb8f9ac2575a35d1e0fb",
+    "asset_sha256": {
+      "mask": "461b1c15879f862018476bf9e2086a1c11081ac4c4dc314d7e851c4f6e60f762",
+      "foilMap": "03ef06e33d1c5364e1306c00ad1b3462c1cdeedc89320ede04190e1311877856"
+    }
+  },
+  {
+    "card_id": "sv10.5w-049",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-049_reverse_reverse_75ad639a7a56",
+    "base_image_sha256": "9baa9e57b1cb7c57d3038b3d1e5f9f488e98e75afeebf35679ab73feafc860c6",
+    "asset_sha256": {
+      "mask": "7a78fab096f1db54dd75fc2ce5eae16c0737921c635435a58909e28278269754",
+      "foilMap": "d3fe3578b2484a317e64a646f0600d99f2ddf3f5d6b78818b121b0a3262ae666"
+    }
+  },
+  {
+    "card_id": "sv10.5w-049",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-049_reverse_reverse_598703a2e0b4",
+    "base_image_sha256": "0b376f89e1befd4f8e95f880522c24c81e44bad1f221554003f350c071dd369e",
+    "asset_sha256": {
+      "mask": "17715a5348a1be4d46d4dfdbd774d27cdaec2ee9aabf38c4d315e11df4d20a35",
+      "foilMap": "4fd18e1ad2f737efbc602837cfd52668fe4bf2003b7fbdb1ea56efdf28b9bc85"
+    }
+  },
+  {
+    "card_id": "sv10.5w-050",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-050_reverse_reverse_75b6f85f30fb",
+    "base_image_sha256": "22e7e2ea35f8c73a8b67e76c27c3f490197299e1449d98b6595f2d2c8d5534a6",
+    "asset_sha256": {
+      "mask": "407c0b07996fc700f0e151cb1c454b47e3ae6dcc3163620eb4a9f440591b0b16",
+      "foilMap": "7eb888e28d0568dfe04667cb67053c7cb6cfce954175f1bbe0192f2453cde4e2"
+    }
+  },
+  {
+    "card_id": "sv10.5w-050",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-050_reverse_reverse_7d91aac00a46",
+    "base_image_sha256": "8ae6824eca9a8d699389991c795ba17a74d195a694f986dd37aa651eb0b85d34",
+    "asset_sha256": {
+      "mask": "ef85b4ba60a31de02ba16fb6855f7ca9163d2f988933475327481756591530c6",
+      "foilMap": "ee1789e7f169571d1985a17a236d836e4f057f92e5044efc905476ddef144cf7"
+    }
+  },
+  {
+    "card_id": "sv10.5w-051",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-051_reverse_reverse_faac3c18a555",
+    "base_image_sha256": "02a8111a4c806f6c4bc99811ac5eb362ea584eadb919d4e9d8ca8f0946f4ab09",
+    "asset_sha256": {
+      "mask": "565c65b2bdb5b01ca09e46a09a874259e16ade274019ec1e3507fcbaf8f30e1c",
+      "foilMap": "747c70ed729ccac0c8430faf8130c2250b2313eb8f309548192709f3d51a3066"
+    }
+  },
+  {
+    "card_id": "sv10.5w-051",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-051_reverse_reverse_94ef687dbae0",
+    "base_image_sha256": "ed1c57f1fcd7f55ecf6cf946aeb67cd130ee1fda781ba5081b315d68efaba310",
+    "asset_sha256": {
+      "mask": "948bb6ef1ba39ff9976da8a90990d912cb6b5b2dfcedf1cc78023138ed4677cf",
+      "foilMap": "766bc9fce329da5fcabef135c38d64914b197728262af03f91118b21dcab644e"
+    }
+  },
+  {
+    "card_id": "sv10.5w-052",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-052_reverse_reverse_41f42702fb43",
+    "base_image_sha256": "fd8c2ebf922e01dc082333aaa8dcfa2b77e9053237c1e6b8f216fbf887bea6e0",
+    "asset_sha256": {
+      "mask": "d7df2ca79a88991f73dd44beaed3bac5c39effebba8234ee317a1a2002fe853b",
+      "foilMap": "c8c41dbe173aa610fde78d25ef50297c15b0e70f8c6c485d3a46e027706a7e36"
+    }
+  },
+  {
+    "card_id": "sv10.5w-052",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-052_reverse_reverse_c676ee3a5894",
+    "base_image_sha256": "1bb17dd6551908908d1338bdc3207258dd42c1c034af86ce996b92ec3de24a51",
+    "asset_sha256": {
+      "mask": "5d586fa518b4dafd3125837a731ee0dfc5c5a964b152f882e351fbe68abe4779",
+      "foilMap": "440679054c7b93ea8bef25ca755aa12985c7ac069babbe5762db5187bb157462"
+    }
+  },
+  {
+    "card_id": "sv10.5w-053",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-053_reverse_reverse_32c2ff8efd31",
+    "base_image_sha256": "78cd77f42bb77c029a549051ebd244fb143bf9c5354f1dfebee7446e0db171d9",
+    "asset_sha256": {
+      "mask": "b59600f2e81731925793229c8575cc90bc6cc19872441f511415485830fe1c47",
+      "foilMap": "eabe4bb5f422360d9e17649005b5c505f293c8065dd9a7b687b086ad187b8e9b"
+    }
+  },
+  {
+    "card_id": "sv10.5w-053",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-053_reverse_reverse_a8d4d3348c0e",
+    "base_image_sha256": "b90af5511c22322e08f1d019768034fd630d86b66555fb90b21483f537397e14",
+    "asset_sha256": {
+      "mask": "3a4f87e8f9b27b225c79b7a723bb5cbd84b15c84f3ee37f1465da58c08f762ca",
+      "foilMap": "51e11a0a409972738a85613ce406ed0d3aed5e99b611a8f509005c20f42944e5"
+    }
+  },
+  {
+    "card_id": "sv10.5w-054",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-054_reverse_reverse_2fa3c73d1034",
+    "base_image_sha256": "d4f95332c5624fd317944e3d1bc6f4eb323b17795ed79b35b2083776c75d2dd5",
+    "asset_sha256": {
+      "mask": "83d754b8c21aab57767b9239a375fb919a0b16d6ba2b953a155348c38b9fc6fc",
+      "foilMap": "a884a127518b637de3042daabc17ff16bd3490d280ce8312d6ad97e720fffcb6"
+    }
+  },
+  {
+    "card_id": "sv10.5w-054",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-054_reverse_reverse_f2fef5608044",
+    "base_image_sha256": "f505cae2d73020ffefd350e6cc19baebcdbfbdabcc52625cc0d6fc2f19f0fa6d",
+    "asset_sha256": {
+      "mask": "a09af0a8898038ccee49729c81e744a4d9590bf22e951d568e1c33e238b41660",
+      "foilMap": "2579c22fb7a6f72009735a36157cddcca0c1f9267f98b977da74654d590232cc"
+    }
+  },
+  {
+    "card_id": "sv10.5w-055",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-055_reverse_reverse_66617c85095e",
+    "base_image_sha256": "5bd4d0df2159a549311737d4cb6a2f2a92b7e20e7fdda43d37457ab2613afa65",
+    "asset_sha256": {
+      "mask": "88afd542ec6304c8a4aebbdd6c379362713acb6d588f9df605196d19198f5f89",
+      "foilMap": "2727c9bc60e9be9cc68a2b847af13d40138cebdae1e20041cfaa89e470120698"
+    }
+  },
+  {
+    "card_id": "sv10.5w-055",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-055_reverse_reverse_645208434e39",
+    "base_image_sha256": "5ed84d4e265b986c2c65e31cc816660c2c4b6b05372c0d8ea539339f2ebf379d",
+    "asset_sha256": {
+      "mask": "c23548c50a1fc2cde154a5e3121b3ac1525f06b03fb696b67f1fac4a8fe9b787",
+      "foilMap": "bb579b8c887823b48c7c0a98762bdd0a78ccdfaa1a9e54857c42d72560891a4f"
+    }
+  },
+  {
+    "card_id": "sv10.5w-056",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-056_reverse_reverse_3938c0733a79",
+    "base_image_sha256": "7f0ad5c7f76f527d3ac944ca16ef9869bf7b23f768d572125e6e784921e035f3",
+    "asset_sha256": {
+      "mask": "453ba89d93218e66db0e1b3deb3b2d4d6c555e659458977bc655ce542316a30a",
+      "foilMap": "39f67f0ac289155d29172d778f0f3096c93b64615599b0d2fd1a17a8e51364fe"
+    }
+  },
+  {
+    "card_id": "sv10.5w-056",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-056_reverse_reverse_5b6aa4deeb7c",
+    "base_image_sha256": "a308336fdba96a40313d7a247c67d98be97748577597089239fafbc7ff2db1fb",
+    "asset_sha256": {
+      "mask": "49c127bc9810bf6b5a6c9b9f30ead00acd2d01a4c211a217051c283e92657d56",
+      "foilMap": "788a0deaa45ede7419bd90b6c3aec80d03763065141ee049e2b785c34dc43758"
+    }
+  },
+  {
+    "card_id": "sv10.5w-057",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-057_reverse_reverse_a739df028a17",
+    "base_image_sha256": "e84fa55d2edd88297ff29d13a5130894eb15de89946228b82f5f269032a838c0",
+    "asset_sha256": {
+      "mask": "8e871177da6ff2d22d960161b61b87d1db7188e7ee6833b85952becf42abf230",
+      "foilMap": "6b6f4718dd77f00b24aa6c304246e0fb5d126ea6997ee0d24c32b92276e55f45"
+    }
+  },
+  {
+    "card_id": "sv10.5w-057",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-057_reverse_reverse_a1daaf66892e",
+    "base_image_sha256": "dcfff19b5e1079b69399561f4cce072dea56b28a5a142d2ccb12960c3c924d34",
+    "asset_sha256": {
+      "mask": "d0faa540938bf1cc13a1e403ca6fa01c05e2c6c3363d0a2d71762c414847cc84",
+      "foilMap": "69f8ab2bd50bcdb69d65a5ef505b02b8f11c9a36ea34b2899d58bc924e6462a6"
+    }
+  },
+  {
+    "card_id": "sv10.5w-058",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-058_reverse_reverse_8abb00cdcfe2",
+    "base_image_sha256": "1861b615976c45557853ba43e4a73f0f0466711f4e04891208539e5a092d8bbd",
+    "asset_sha256": {
+      "mask": "d47fef518832bc67409304d3c93b61f8839bfbb81d795a1c4e9edb8ca5946ca7",
+      "foilMap": "d7f86e147eb8a59798ed273e2d1342bf5722927992935c8e4e9405aea8230248"
+    }
+  },
+  {
+    "card_id": "sv10.5w-058",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-058_reverse_reverse_d08c8593c8e7",
+    "base_image_sha256": "5fc4d0e73754b5319668547b808a407f9a76313d64af2645712aeaec4db2e735",
+    "asset_sha256": {
+      "mask": "8b6ba667672df530b1c7ca7a5057958b7e9b7b73a9f82ed619444411b0a6157e",
+      "foilMap": "72488eaaeebc20238218fbfd013375bc48b2090ddf6aff316f05b84f5803792b"
+    }
+  },
+  {
+    "card_id": "sv10.5w-059",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-059_reverse_reverse_edc6756de766",
+    "base_image_sha256": "d5f304f3ff1241ce9a853447af33b255b34f5295397a9c5f3e0a216baaac97a5",
+    "asset_sha256": {
+      "mask": "dde6b1171202104ce0c869af65bd7ece77e1431e0d646f326b886798b070d70f",
+      "foilMap": "791d7c77a44e18b27d404c650beb43aac2baa3b600f18cece0243d67423dc0cd"
+    }
+  },
+  {
+    "card_id": "sv10.5w-059",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-059_reverse_reverse_bf084b5b50bf",
+    "base_image_sha256": "6508e69e8b7ddc2ddffa2e5907ba579617b17b430fe6e0bb3cc6a576e78b620c",
+    "asset_sha256": {
+      "mask": "daa9db0b3481ec62f5a6b74a8e794f3cec2693901d4d3560f29740205facd750",
+      "foilMap": "23cb4647065f6b603e3a69d96b777d1fb4a228516337a23147690307e3691845"
+    }
+  },
+  {
+    "card_id": "sv10.5w-060",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-060_reverse_reverse_2a8b85e1c984",
+    "base_image_sha256": "d49388aa331cdb13b62e1218640f6aa7aa4d83c4ce95ae24a3408a3eacf50de3",
+    "asset_sha256": {
+      "mask": "78cf2cec96222bc9de031883fce539e580b2bff019e680ad4a5ae50ced0fd5b8",
+      "foilMap": "d0782ec8529b7a662aed9e6ecc0ef590afa93d306808f58521e7bd079d562ca3"
+    }
+  },
+  {
+    "card_id": "sv10.5w-060",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-060_reverse_reverse_9228f69845c9",
+    "base_image_sha256": "811dc706c8a828b100c0f6f854b11f4a77d02b5cad718fe9f436eec2dcfaab55",
+    "asset_sha256": {
+      "mask": "4a4b04cc20ebdbffe50f5ef633077ac945cc714c7128860fdbb6356f2f18a3f7",
+      "foilMap": "633a136c87e2d91ccba4886e8e350a4474170e8dd0d19c7e566d8ec94fbc93ce"
+    }
+  },
+  {
+    "card_id": "sv10.5w-061",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-061_reverse_reverse_0d03f2678467",
+    "base_image_sha256": "e9320d5ce2e861d2e9cc4c8796ba1f33e08d56a2a357b0fcfb38593bb6a99942",
+    "asset_sha256": {
+      "mask": "6c4d101d64ce83400114d8b045b01cd21bd5820b9fc3c9782d6c0c907d8aaf09",
+      "foilMap": "768dd5ce69e69431d76719fc685ed46897382ce39d8397f1710ed1bf858943bd"
+    }
+  },
+  {
+    "card_id": "sv10.5w-061",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-061_reverse_reverse_fb44f376716a",
+    "base_image_sha256": "50ed05a223cf6abd9a65489dc30a465ab182f864cd83257c14dfa38d3dfd60b4",
+    "asset_sha256": {
+      "mask": "9c1a703b310ed0f23af1c3ae0bfb09eb198ef988e4470c1db3303dae54bffcd2",
+      "foilMap": "55158477854e217c2def97d8fbec3b5a5ef4539c09bae2a40ba5961d9aef6349"
+    }
+  },
+  {
+    "card_id": "sv10.5w-062",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-062_reverse_reverse_4661f9296bcb",
+    "base_image_sha256": "ada5992bfa706e206bf8e7f9885b178c8f4a01195158d5d1885042994d9a5eb4",
+    "asset_sha256": {
+      "mask": "1ec07701aa0e0473aa9248d5f85fd7288567177879b688c1002687794333487b",
+      "foilMap": "af5d1fe02f49c7ca4008d8b58be1048d9009535ada2b39a676e4e8431a0cdbfb"
+    }
+  },
+  {
+    "card_id": "sv10.5w-062",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-062_reverse_reverse_b6529de9fa00",
+    "base_image_sha256": "dcd57fa17e33fe9067e74577d149c9aa9a4ee7b725e5cf554a6ff10d48b7f54e",
+    "asset_sha256": {
+      "mask": "b41bed6a966c65bf547f6328f35941abc116b37c265a1ab81610cd2a16ba6580",
+      "foilMap": "7b51a406cece3b14a28f1c7e6719b17eba3cb67bef0dbda157698b65690a084f"
+    }
+  },
+  {
+    "card_id": "sv10.5w-063",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-063_reverse_reverse_041e854cd67e",
+    "base_image_sha256": "e8c829b904e27a8d36f984214626a45affb96729a4a23de44acd2a9612ec6a0a",
+    "asset_sha256": {
+      "mask": "7ea78df64d5eee16626796d96e0c181c8ce9d494ece68a9ccfb4a9146ea9a186",
+      "foilMap": "41429ed422cb1ca26889c1ee9995f044d09dd313621590da0866640be07f2944"
+    }
+  },
+  {
+    "card_id": "sv10.5w-063",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-063_reverse_reverse_5153548e09b3",
+    "base_image_sha256": "d5b7f31c9f207a228b3d8a8a503e999d58b752603426f912cdef23c0f2d19278",
+    "asset_sha256": {
+      "mask": "31abfeb90e72c9f96eae03cbb564544bed766df6f430464e4f364d7933b8c627",
+      "foilMap": "15c074b72f2617ea0f3e61643e48a68007b55fe0a9771cafa28852782e89f328"
+    }
+  },
+  {
+    "card_id": "sv10.5w-064",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-064_reverse_reverse_7b1420ec5e05",
+    "base_image_sha256": "407481d6579d74eaaa0c624c56023d3f1cfacd12c6ccbad00285e61003b9944c",
+    "asset_sha256": {
+      "mask": "fbcaf74ce8a831e5fb6bb23d5b846c69d26c49ffead8b4530da45fb5ee49e639",
+      "foilMap": "c8c9658153a4abfd770ed7a41a5d8a230ee4c6f8fa77ce764ed349e8046f2eac"
+    }
+  },
+  {
+    "card_id": "sv10.5w-064",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-064_reverse_reverse_a40608891385",
+    "base_image_sha256": "3f352336124eb75c0ace49b880f8becaa7ca5aba37b2f84221bc5d528428ad37",
+    "asset_sha256": {
+      "mask": "d00e6220b076961b227899dd7b11e1de6ededdcb44e5d008bb446d2d62b11422",
+      "foilMap": "e103b690c4e6a7e40ef9660b1015cdb017b465acdaa49c13d4a659b953c3c805"
+    }
+  },
+  {
+    "card_id": "sv10.5w-065",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-065_reverse_reverse_09e5b98d8c24",
+    "base_image_sha256": "748d916ed928f84059a80fb61b68695b551e0831784a9e94bebeee31621f1d9a",
+    "asset_sha256": {
+      "mask": "6007afc3052ff9c758fc4bb9af430f55f5858f342620b29538d8e96465f20708",
+      "foilMap": "5139be16cf03de6fe32d49c5e174dbbf962bcc203ab7cf2ddaad268e844a296b"
+    }
+  },
+  {
+    "card_id": "sv10.5w-065",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-065_reverse_reverse_bcbfe186001f",
+    "base_image_sha256": "3175b6a281a4854aa468c8ed1d5988f014d53d3f1458feafac9e61907e75204b",
+    "asset_sha256": {
+      "mask": "029b0cbe015078067760172b668f6c336f8e024316099db5881ac386700df2c1",
+      "foilMap": "666a046261f5d136d9e9c5080f62391ead1bcbc3fb9665b11a85b531a495a381"
+    }
+  },
+  {
+    "card_id": "sv10.5w-066",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-066_reverse_reverse_e184de58bee3",
+    "base_image_sha256": "7df0daae3831b1a01c4c9d70a926ce6a42edfc0df40b2280a756d18895a11e83",
+    "asset_sha256": {
+      "mask": "e392eb4f5977647bed28867ba54fc5630e483cccfe03d4d4732cfa2c83e20e7c",
+      "foilMap": "d2f019c0dfe5c0596640038ff9e0c9e6999501a22a181ccf712206b24fd73fcc"
+    }
+  },
+  {
+    "card_id": "sv10.5w-066",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-066_reverse_reverse_07cb9753491e",
+    "base_image_sha256": "0f6ad5bd4577cae5057b46537296bd527bfb6f771a849f0226a9fc22688f8f3b",
+    "asset_sha256": {
+      "mask": "1948dd0d07e350e5fa3e0323ba1e0689741a6c748e0f824a32b57cd9e18a7ebd",
+      "foilMap": "e57a95b633046ba221a26670940d3c55015f9f2ab68327ddbeb52854291cef20"
+    }
+  },
+  {
+    "card_id": "sv10.5w-068",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-068_reverse_reverse_ddf2157588af",
+    "base_image_sha256": "8c7ec42433297f21cbc9b8c4b03e011c2cb4b1d05112824de3c73ef819d07f50",
+    "asset_sha256": {
+      "mask": "fd2a9d1741854e797d17831714ae7797630578bae9b1f6c077838a79a35428d8",
+      "foilMap": "35587589d9f8898ed77db80f515eec595e871a91584eed446d8530e02a22934c"
+    }
+  },
+  {
+    "card_id": "sv10.5w-068",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-068_reverse_reverse_fa64dcbb9ddb",
+    "base_image_sha256": "53c96a716d1a4176ba5a04c1d9aa91a76f998bfe129ef70fa54f456f89fb9d12",
+    "asset_sha256": {
+      "mask": "feca9637a5dca89a8ab58821d0cde9dbcfdbbb953c1f8449e2340200cd1c2a94",
+      "foilMap": "d0468ddd0ee0f4007161701e8722a153e108ebf6dae71405f40cd510b6733816"
+    }
+  },
+  {
+    "card_id": "sv10.5w-069",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-069_reverse_reverse_f117f95ab110",
+    "base_image_sha256": "aa3f868ed93bcaddbc71bb165da7fb631620fdc0cfc914e4443d2182779e85a5",
+    "asset_sha256": {
+      "mask": "80be5296273397dd90a5debc058ba35623e24859827c197dc4f771e40d147e43",
+      "foilMap": "9c88a4b1a4b404ded569610e4d9835fdeb74d0a5f0148b43d1e60dec6bb373d3"
+    }
+  },
+  {
+    "card_id": "sv10.5w-069",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-069_reverse_reverse_373bc4619d2f",
+    "base_image_sha256": "a348212be2bd4ddc9325a02e3cba08904fe03272eb6898e52f3d86b3deae6e58",
+    "asset_sha256": {
+      "mask": "54dc04bfe1b1e963853c5ebf20909d951e51891ad5c378c06b647c17947066d2",
+      "foilMap": "710bd85669d29699bd9ed5e507c3a49c7bc03a624c47dd5856d85a5594202328"
+    }
+  },
+  {
+    "card_id": "sv10.5w-070",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-070_reverse_reverse_1da89dad5304",
+    "base_image_sha256": "dc515e12a20f068dac3b55982db73b021cfff352bc57e974480c48669057cdae",
+    "asset_sha256": {
+      "mask": "cd061f0657b870eb6102faf3618d1442aecdf8f5853a0b5da9cbe796e0dafb6e",
+      "foilMap": "b3321cb561d8e90469318b8f51d11124c6ca28e491ed2587dbd9896b51befd5e"
+    }
+  },
+  {
+    "card_id": "sv10.5w-070",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-070_reverse_reverse_395e45ecc12f",
+    "base_image_sha256": "74ed7d0f63d437d1810ce7b51fc445d12322487976eea433ed8d3a8d52b531ad",
+    "asset_sha256": {
+      "mask": "271b0ba3095d543e0a60aed4348a6e38f2b9081f637ca3d23b0ca2f2a3ae7547",
+      "foilMap": "b553bf6a001897ad2a9567fab4b8d93463ed2be655f45fde2e766de4220c277e"
+    }
+  },
+  {
+    "card_id": "sv10.5w-071",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-071_reverse_reverse_e365b9272e35",
+    "base_image_sha256": "ff7f29e99c3ef3d18098ad884f294068454b369937f43ad3329429e886538b80",
+    "asset_sha256": {
+      "mask": "9b4d440e9ebd398cd65b63daef098dfe6951256cf5325e58a8223d9511d53a21",
+      "foilMap": "9f37a1a6120f636eb391fcd87f42f99ef3ccac66136d54cdc155455e19895542"
+    }
+  },
+  {
+    "card_id": "sv10.5w-071",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-071_reverse_reverse_dec72d98f3d7",
+    "base_image_sha256": "fe1448c3d88cb2490c654eca5dc47f75d0bed0c7684f289d4d897b465d41f454",
+    "asset_sha256": {
+      "mask": "e1def1a2b8e870c418e9e82675027f7620fb503f102b1598338e3090f5a807fc",
+      "foilMap": "0c42aa15a15ceea4961bdbdfd634290c817973442ce724ec1331b9dcf3dbeb7a"
+    }
+  },
+  {
+    "card_id": "sv10.5w-072",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-072_reverse_reverse_200d1d713920",
+    "base_image_sha256": "7e4e7fe727876cf39e0e079c023711ffe2031440d0293353ef5441261ce72b59",
+    "asset_sha256": {
+      "mask": "b461503a038168d2b1a9a1676a668879a99202f8cc8c883cb2e5644ccfa3171b",
+      "foilMap": "ada31d6a93cc907bce84a719f147007197732a22ea4146790176e4b15506d424"
+    }
+  },
+  {
+    "card_id": "sv10.5w-072",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-072_reverse_reverse_0c38836571d8",
+    "base_image_sha256": "3ee16395d3aea790e26aeaf0cc008a1f366c3d9bacae7cec1f823164ef8597c1",
+    "asset_sha256": {
+      "mask": "a906f53a67016a6bbf1231c1097705c8d5639c79ed82a403f32f33ec0a1447a8",
+      "foilMap": "0abe4e5ff40e5584e7508214eaa835ee44130e4d17786bb101a8294519820b77"
+    }
+  },
+  {
+    "card_id": "sv10.5w-073",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-073_reverse_reverse_4b29b64bca51",
+    "base_image_sha256": "fd220bc4e062341722b2d7d06fc7c8af42880d82576e3ed5fa9f240dbd0dca6f",
+    "asset_sha256": {
+      "mask": "ac38cd2418d4eeb89cfb1f0b60b6118a69539e7901e5be728e6e66dd64d9d2ea",
+      "foilMap": "2cdee8e24153655c243b2d333ab3e7612569a6bbbc5b8cbcd27e2d0d302424a4"
+    }
+  },
+  {
+    "card_id": "sv10.5w-073",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-073_reverse_reverse_eeb013995c2f",
+    "base_image_sha256": "8099c92f1b0dd468e561e3c6159715c87b57a3e638a2a007a21ce7b9fe158cb9",
+    "asset_sha256": {
+      "mask": "a56621c0c9515739491b424f3d10532a8683b55612d3c25f48b16d94cdd2c3ea",
+      "foilMap": "a34081d3dd2acd8bc8165f0c49907b44438690cecb72299b8426c03251495274"
+    }
+  },
+  {
+    "card_id": "sv10.5w-074",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-074_reverse_reverse_bcb937086a04",
+    "base_image_sha256": "e55ee1380e168617488ac85754ce3e4a48a821e128af2ad2074490df14e75ae3",
+    "asset_sha256": {
+      "mask": "85c4ac69ffce398f23c59d735901a0ad462ea7251257767b835e652977b77149",
+      "foilMap": "6ebd586d7ef23a44173f6f74abd3f4417aa90eca7178ba3221817aad0548f006"
+    }
+  },
+  {
+    "card_id": "sv10.5w-074",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-074_reverse_reverse_94a55ea37c8a",
+    "base_image_sha256": "1419dce506516905f3e8da8f431d7a945ef902abc7b2a8f635a2df74b6adceaa",
+    "asset_sha256": {
+      "mask": "f2ddba9fe812c0c9bac30899bfb91809b83023335950b00cd67bcef66b0a8128",
+      "foilMap": "0fc9e1d725c91bb6841f1139d0685e9b601d70cf953764632eb6c7cf35807a25"
+    }
+  },
+  {
+    "card_id": "sv10.5w-075",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-075_reverse_reverse_986f9d8ba500",
+    "base_image_sha256": "716ef3f530f6ad9688227a602de6fcc00ea5f9fcc013d7563a61a6d4159f70a4",
+    "asset_sha256": {
+      "mask": "15007d14b5ea43cd7b401df1ec7ca72fa639bcaf143dd7f5d95d8da54bc46e42",
+      "foilMap": "f3e1b0d4fc9f10c5436b378b3e05688026b982f8f71bb7d2ef110561234e1616"
+    }
+  },
+  {
+    "card_id": "sv10.5w-075",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-075_reverse_reverse_f25bc9f1f694",
+    "base_image_sha256": "05104dc54d34b40e95fe3527ade123b150b5c33014678c9702c8877a4bea618a",
+    "asset_sha256": {
+      "mask": "3456d44f353af7ad9ff6cc168d4cefc731098bc3e57327ec5fa00de0be6af207",
+      "foilMap": "f91bb9ab65d513a37a2ce2a516c5b5e643dd9bad3d32ba03a1646158be3c59b4"
+    }
+  },
+  {
+    "card_id": "sv10.5w-076",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-076_reverse_reverse_d3aa6698b74a",
+    "base_image_sha256": "02fd22143cf6ec7824960cc1fa97362ba7b0d43422c3c088aed9b17273846d8b",
+    "asset_sha256": {
+      "mask": "df2a1f830f4a1dfb191ea7775bbc146f8f5078b25a9be33e018c021619f4486e",
+      "foilMap": "29722a90c99cf8c1b9f2243132840b46f06fe8abba8c9d22ef642ea679d7f4cd"
+    }
+  },
+  {
+    "card_id": "sv10.5w-076",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-076_reverse_reverse_e3949df383c0",
+    "base_image_sha256": "9ab674d0b610961b06e86dd2a7348f202d53eccdc0f963b47a5edf7cf5796900",
+    "asset_sha256": {
+      "mask": "341398a239248464d15d57ab03b11a69eeb76c70604b5f8cbfc51fe134eb9bf8",
+      "foilMap": "3ec7781c2ed38c1035fd983d96da8ef0bfda6a80f40998981da31a8ff5aa1bd5"
+    }
+  },
+  {
+    "card_id": "sv10.5w-078",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-078_reverse_reverse_2acc64c19cc3",
+    "base_image_sha256": "9dc558541ddcef9b7db8fd0d178a38184b55bca5e4c2c85fb11739cb0092f638",
+    "asset_sha256": {
+      "mask": "21aebe57cf6174a1c7efcbbd52dcc4e0e818f847430032943a0bfc16893de5ff",
+      "foilMap": "00e76411e4b2c474e24cdb1bcae144db172e1071d897f539ed58ce563c16cde0"
+    }
+  },
+  {
+    "card_id": "sv10.5w-078",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-078_reverse_reverse_fa98badcb6e0",
+    "base_image_sha256": "2b5b30a6850628aaa7175bd87d46a702a17e0a723673ed28d05f433d42fbc673",
+    "asset_sha256": {
+      "mask": "489b9ceecee0b05ea39cf0543333f8bff6c2f3cacb64d98be6f5ecc4217f47bd",
+      "foilMap": "4365fcdcb323b0b2aeddb3302cde930de32f45346000756ff7b5de4157e6ba05"
+    }
+  },
+  {
+    "card_id": "sv10.5w-079",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-079_reverse_reverse_9321d51f9c0b",
+    "base_image_sha256": "e9347b60e206f3f06a2e06c6eb317a70c23747afd7035a5c354228dfe06133a9",
+    "asset_sha256": {
+      "mask": "837a8afc9f436d285d80a364770c0bb2c26cbb07e917d56363c891d39bfa7ec1",
+      "foilMap": "0c9e155cc75e594f1b265905f782d3ec34c3af83111c6318c15eb037b1435261"
+    }
+  },
+  {
+    "card_id": "sv10.5w-079",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-079_reverse_reverse_be7b441a07c4",
+    "base_image_sha256": "b69762f4f2ab9e0671535115c02773083f0fcde3f8daf1d41b7e7be072066cbb",
+    "asset_sha256": {
+      "mask": "dfc4767b301b21803c180bc326636a1e380882550c4da7f2eb6a7e5f8706f61a",
+      "foilMap": "2de2e9e8032512a0a152e16322995a2978bd46042578014aa99edc652bbde454"
+    }
+  },
+  {
+    "card_id": "sv10.5w-080",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-080_reverse_reverse_5cd4486495d0",
+    "base_image_sha256": "e83f2b64395ad1dc8277ff2e4e908f601018c62f47f88b00f92884bf60f5987a",
+    "asset_sha256": {
+      "mask": "f6ed0e0503b5617534396468d43ca5b83ac5429d9e1671946c8fa10c5f347ce6",
+      "foilMap": "3e53369da698c9be142167e450ac68e8d383ace39b019ea025983df37f6c338c"
+    }
+  },
+  {
+    "card_id": "sv10.5w-080",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-080_reverse_reverse_92d7b57c8313",
+    "base_image_sha256": "bba8210a12984a04083996453428299fae7d4172ebd8d56a2fbf31ade1b13716",
+    "asset_sha256": {
+      "mask": "cb7a9106734072195dd544bf722503b4070ba466563e70d21fa4716c68de7256",
+      "foilMap": "9bb8ecfa782d5e904a4ec19bf1e463716c81b04526de1e386416a5fabf5b4c89"
+    }
+  },
+  {
+    "card_id": "sv10.5w-081",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-081_reverse_reverse_4106b46a8fe0",
+    "base_image_sha256": "6433d3ac7ce77a4065a5887359df76c250007f68a58a24d0f3dc50f437f5b5b3",
+    "asset_sha256": {
+      "mask": "ca2977cdfc9fed4505a90db414b6abe9787e03e4038354bc4635d26d677958dd",
+      "foilMap": "d7102efc767a43b6369e7cb842a8f298eb3fca63a442cd454b6e6413b5cb4ef1"
+    }
+  },
+  {
+    "card_id": "sv10.5w-081",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-081_reverse_reverse_4c72a1d38f0d",
+    "base_image_sha256": "3772430ab68b7e39daa43dc55b1799de43ef665f41b1ca159f293d78bbdd6264",
+    "asset_sha256": {
+      "mask": "772fbbc74cc07eb192db968e2e37d1a428620f6708a93f39a737b48ce05bfa41",
+      "foilMap": "b1a4b3dacef5b53fa96439b3b30559f07e237eb89b8d01bd79056cd79c1162d9"
+    }
+  },
+  {
+    "card_id": "sv10.5w-082",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-082_reverse_reverse_f8f5c8459b08",
+    "base_image_sha256": "fb0a5313030ba975368b54a4d5856ff2ea4033f25fa7e6ddb1b21a5469c1bdb5",
+    "asset_sha256": {
+      "mask": "60ac1714989cf34cd9d98696b6e158855cf4a82427ea6503c9587d3048e1e1c0",
+      "foilMap": "f327d1bd62c7f457e0902e715ade732f2c8f58786220bb1e7f9c949ab7ddec26"
+    }
+  },
+  {
+    "card_id": "sv10.5w-082",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-082_reverse_reverse_31b2d11a7f07",
+    "base_image_sha256": "03fb581d8eec1fcaacfffe4b430567303f5a030325f0b7652de37e0d223d727d",
+    "asset_sha256": {
+      "mask": "9ef29dc74cfee939bcd249be75705de005ee5d9ea9f17912095d7d9f7e66cc1b",
+      "foilMap": "8c8b34dbd467c8224e6afb61f776b50d7978f9725900fd89fc5255b52f8cf8d3"
+    }
+  },
+  {
+    "card_id": "sv10.5w-083",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-083_reverse_reverse_c745b939aa22",
+    "base_image_sha256": "0a70bad2a395833acebf1a62b68b663d294cfa4ac469636c59bb78a67b02be8d",
+    "asset_sha256": {
+      "mask": "629a5490c23b921bad3ad0ccb66f1712d0ccdf7c0785d211b85331fa4067ca5c",
+      "foilMap": "63b263e9caa03ad1e53521efba2a5901fafeac0203deea1e43a6d4802d932a15"
+    }
+  },
+  {
+    "card_id": "sv10.5w-083",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-083_reverse_reverse_ac8e57b6df27",
+    "base_image_sha256": "60b5f23b840acc2e60ed96fefbc0439e6bf6be5bdb39d863a33346c47b0073cb",
+    "asset_sha256": {
+      "mask": "d98b0894e6f05d60efca2605ed4a61ac296a58403d9e22e8a72529e4d98f760a",
+      "foilMap": "35e5b274a3437ace1f0cdc13b2427b6882adb5ddd2cdc78a6e694d9ba28852d4"
+    }
+  },
+  {
+    "card_id": "sv10.5w-084",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-084_reverse_reverse_ccde2170afef",
+    "base_image_sha256": "526076d3175608581ceb0776c765d1b3a717e35b9b126426f3de123f2a73bb8c",
+    "asset_sha256": {
+      "mask": "becd1e494c794df507745b666f08ed9afc47e44be4407336b03374687b22fe62",
+      "foilMap": "d57ebe7b7c0449e9b16c7bfd0ab2cc505cde68f138d29576d4eb87d6a906c5ab"
+    }
+  },
+  {
+    "card_id": "sv10.5w-084",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-084_reverse_reverse_1edec40fd661",
+    "base_image_sha256": "c0e0c381eaff334cba813dc271444910fb0d493739d338113483d6463212ee28",
+    "asset_sha256": {
+      "mask": "1c06e0da2b8674d1be8d286ceea0a7224008abfd9eb5311172acd0cd9117be86",
+      "foilMap": "565735d69702c65864d848adffbb68fa43298d326f868b06e472724c2c6cf25d"
+    }
+  },
+  {
+    "card_id": "sv10.5w-085",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-085_reverse_reverse_129af28d5542",
+    "base_image_sha256": "b24be865dd6730768b3cf699f9ee9ef5a7673e3f0cc7dad574758f21ce70cc81",
+    "asset_sha256": {
+      "mask": "62b6907e5552cd6b5140590b942eca793c618512a9da6569318127a4d52717dd",
+      "foilMap": "358bcce0506860486b538d0e02f251b989f4dd22d2ea3f06a3a6f02979a0a133"
+    }
+  },
+  {
+    "card_id": "sv10.5w-085",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-085_reverse_reverse_25eae309ee45",
+    "base_image_sha256": "fcb4c13823c44d0a92cabc23e2f6673d4a1af951be6378ac9bbbb77f79ecc89b",
+    "asset_sha256": {
+      "mask": "5acd757538583ee8ea165328a14cfdb79f7f59911b1de69e1bc66957df525b72",
+      "foilMap": "88800e2a5675afd1874144f53476efeca0de5be138589ab5f4d83479c62763f5"
+    }
+  },
+  {
+    "card_id": "sv10.5w-086",
+    "language": "de",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "de_sv10.5w-086_reverse_reverse_cba0a213cb0e",
+    "base_image_sha256": "539bf7577998218996d4dab8bd3bd090b0eb585c0a14d541bb995ec30134d604",
+    "asset_sha256": {
+      "mask": "bbe3351168d289f0c97ea205c2e7d1f2109aaf1bbc45b76b51cf9d147ec331ee",
+      "foilMap": "c4369eff7cc0f81fe80cbeb47d9b499551ea84b30b8ac7578f335aeccbbf2200"
+    }
+  },
+  {
+    "card_id": "sv10.5w-086",
+    "language": "en",
+    "variant": "Reverse Holo",
+    "key": "reverse-standard",
+    "candidate_key": "en_sv10.5w-086_reverse_reverse_608ee0362cfa",
+    "base_image_sha256": "a07281596a51b59eb2cb2b7bcab1ea53fb7708ac7576c055171298996702d22a",
+    "asset_sha256": {
+      "mask": "3faa8e571acf4fe7189f342f4ddb1737298edb05e3d22988d4df470a9fbf39c6",
+      "foilMap": "aea06c732ccf15a059ecc0ad60125e96e938199ad61885c3925603cb97ea6531"
+    }
+  },
+  {
+    "card_id": "swsh1-14",
+    "language": "en",
+    "variant": "Holo",
+    "key": "cosmos",
+    "candidate_key": "en_swsh1-14_holo_cosmos_26cb8186a219",
+    "base_image_sha256": "53b4b531d35c611f601c4e60861aa2a110cc104ed5219733f50fdf03ca6b5e2a",
+    "asset_sha256": {
+      "mask": "04c6d301e780159f4bf8215090553ca49044a2c36ccee446890242587a67b0d6"
+    }
+  },
+  {
+    "card_id": "swsh1-14",
+    "language": "en",
+    "variant": "Holo",
+    "key": "striped",
+    "candidate_key": "en_swsh1-14_holo_swholo_e8d2aa43e7ab",
+    "base_image_sha256": "53b4b531d35c611f601c4e60861aa2a110cc104ed5219733f50fdf03ca6b5e2a",
+    "asset_sha256": {
+      "mask": "13f82a1af3fa0fe311d59b390ba81e1d90461730ca9c08482908fa0ee0111153"
+    }
+  },
+  {
+    "card_id": "swsh1-34",
+    "language": "en",
+    "variant": "Holo",
+    "key": "cosmos",
+    "candidate_key": "en_swsh1-34_holo_cosmos_2f5499134463",
+    "base_image_sha256": "1ca037aede4732b68189e9b966ea15b82981ac5916df0eac2ae33e2fd0011654",
+    "asset_sha256": {
+      "mask": "82e6bf8df5fb828394852b4e44ca6dea35b81a3d13bfc871eda49c699b186527"
+    }
+  },
+  {
+    "card_id": "swsh1-34",
+    "language": "en",
+    "variant": "Holo",
+    "key": "striped",
+    "candidate_key": "en_swsh1-34_holo_swholo_b91990c919d4",
+    "base_image_sha256": "1ca037aede4732b68189e9b966ea15b82981ac5916df0eac2ae33e2fd0011654",
+    "asset_sha256": {
+      "mask": "08d94e42c6433fa794fa023fc8bcad60888ea929fcc24bb551e16d02f577734b"
+    }
+  },
+  {
+    "card_id": "swsh1-76",
+    "language": "en",
+    "variant": "Holo",
+    "key": "cosmos",
+    "candidate_key": "en_swsh1-76_holo_cosmos_e4b21d00e78a",
+    "base_image_sha256": "e638ccea3e5011087970ed04097f352bbb3f8f68a4cef0f0ff2df45ea5e69cce",
+    "asset_sha256": {
+      "mask": "ce217cd411b73067b6b48481df3f02fecf303a9d0b1b65ab450ad4157a86279b"
+    }
+  },
+  {
+    "card_id": "swsh1-76",
+    "language": "en",
+    "variant": "Holo",
+    "key": "striped",
+    "candidate_key": "en_swsh1-76_holo_swholo_77bb7915d5e4",
+    "base_image_sha256": "e638ccea3e5011087970ed04097f352bbb3f8f68a4cef0f0ff2df45ea5e69cce",
+    "asset_sha256": {
+      "mask": "c3f5a0f3b5b4729c23a6c889c29e7f64c29865024dacceb06a88d032a6ceef92"
+    }
+  },
+  {
+    "card_id": "swsh10-045",
+    "language": "en",
+    "variant": "Holo",
+    "key": "cosmos",
+    "candidate_key": "en_swsh10-045_holo_cosmos_5c46da2d8363",
+    "base_image_sha256": "df2334d9f898c1dd5cd77851f3c41a3876436e4ed980112bbf37e5baecc21e69",
+    "asset_sha256": {
+      "mask": "42c27ac2770d9ba78f2afcba0ae40a6b04a533875c4b0b69656bee6ba4bbb7e5"
+    }
+  },
+  {
+    "card_id": "swsh10-045",
+    "language": "en",
+    "variant": "Holo",
+    "key": "striped",
+    "candidate_key": "en_swsh10-045_holo_swholo_51bfcb4c79fb",
+    "base_image_sha256": "df2334d9f898c1dd5cd77851f3c41a3876436e4ed980112bbf37e5baecc21e69",
+    "asset_sha256": {
+      "mask": "4e60b6685561f85d3316b230f538ab220d0fea5c9ada682c329cd3ac9b78be88"
+    }
+  },
+  {
+    "card_id": "swsh10.5-052",
+    "language": "en",
+    "variant": "Holo",
+    "key": "cosmos",
+    "candidate_key": "en_swsh10.5-052_holo_cosmos_07b7f4220d4e",
+    "base_image_sha256": "a35a579fe4822bfa6d2d38d25ffebf63dbe3399f1f07b2aa281358af57fadf59",
+    "asset_sha256": {
+      "mask": "e527edbeb3aae5907b7514784ffa246c74ae805d641b678797c4fe1aabaa3582"
+    }
+  },
+  {
+    "card_id": "swsh10.5-052",
+    "language": "en",
+    "variant": "Holo",
+    "key": "striped",
+    "candidate_key": "en_swsh10.5-052_holo_swholo_518a98e5451c",
+    "base_image_sha256": "a35a579fe4822bfa6d2d38d25ffebf63dbe3399f1f07b2aa281358af57fadf59",
+    "asset_sha256": {
+      "mask": "1d7af5aed74daa7a15a233948c102e848255ecfefdd4a66d17b8e48de2a61615"
+    }
+  },
+  {
+    "card_id": "swsh10.5-055",
+    "language": "en",
+    "variant": "Holo",
+    "key": "cosmos",
+    "candidate_key": "en_swsh10.5-055_holo_cosmos_0faaa9601fc2",
+    "base_image_sha256": "4256a71eee1e25d30ff16cb19038c45a937a873eeca3737d1de0d3145afd0405",
+    "asset_sha256": {
+      "mask": "e8b5519f0fc980759da7c66c5d2771e816470661820e693d9904cbca0d280cd9"
+    }
+  },
+  {
+    "card_id": "swsh10.5-055",
+    "language": "en",
+    "variant": "Holo",
+    "key": "striped",
+    "candidate_key": "en_swsh10.5-055_holo_swholo_bd649fa7caef",
+    "base_image_sha256": "4256a71eee1e25d30ff16cb19038c45a937a873eeca3737d1de0d3145afd0405",
+    "asset_sha256": {
+      "mask": "743667b1cf6d869393fd7b4c63b8712717827ede8a4b814fb9b8bd9f03c26d59"
+    }
+  },
+  {
+    "card_id": "swsh12-036",
+    "language": "en",
+    "variant": "Holo",
+    "key": "cosmos",
+    "candidate_key": "en_swsh12-036_holo_cosmos_1b367a49773d",
+    "base_image_sha256": "f67b7c0c87465eab3a0f99af1905f2c65dc10fdff5f2fd3d6bc108ed66928f4e",
+    "asset_sha256": {
+      "mask": "84ca4f2ef669ed221140eb755df2b7608e09c15eb76178c604de2d3eaa83c582"
+    }
+  },
+  {
+    "card_id": "swsh12-036",
+    "language": "en",
+    "variant": "Holo",
+    "key": "striped",
+    "candidate_key": "en_swsh12-036_holo_swholo_2e526856ccf9",
+    "base_image_sha256": "f67b7c0c87465eab3a0f99af1905f2c65dc10fdff5f2fd3d6bc108ed66928f4e",
+    "asset_sha256": {
+      "mask": "356299df6c673ff9fb8ab515874b2f9fd7960cfc09f2ed07573c51e3191d40cf"
+    }
+  },
+  {
+    "card_id": "swsh2-54",
+    "language": "en",
+    "variant": "Holo",
+    "key": "cosmos",
+    "candidate_key": "en_swsh2-54_holo_cosmos_ac539b97d6a2",
+    "base_image_sha256": "333d644bae4ae50425eb7b8b51035b865ab887a556987a01bf8f79ca6b193822",
+    "asset_sha256": {
+      "mask": "0f6c0bc9935006f8b0a306f9d53bbc2ea535aaa88e3a7b1339bb20e61e39ab55"
+    }
+  },
+  {
+    "card_id": "swsh2-54",
+    "language": "en",
+    "variant": "Holo",
+    "key": "striped",
+    "candidate_key": "en_swsh2-54_holo_swholo_1aee56a6104b",
+    "base_image_sha256": "333d644bae4ae50425eb7b8b51035b865ab887a556987a01bf8f79ca6b193822",
+    "asset_sha256": {
+      "mask": "a9d9bb42771365189c81a75c267807c12eb76cdc84695f33c556f4801f172064"
+    }
+  },
+  {
+    "card_id": "swsh2-95",
+    "language": "en",
+    "variant": "Holo",
+    "key": "cosmos",
+    "candidate_key": "en_swsh2-95_holo_cosmos_d2341ed5648b",
+    "base_image_sha256": "e000cb469ecd0b21f0d2bcef4e753018a45721736a5ff85b766bda15f07ec1cd",
+    "asset_sha256": {
+      "mask": "25571452f4b992ff52cd5ea353b649f38a592373c40dd2982a686acd24b28421"
+    }
+  },
+  {
+    "card_id": "swsh2-95",
+    "language": "en",
+    "variant": "Holo",
+    "key": "striped",
+    "candidate_key": "en_swsh2-95_holo_swholo_86e785e2eb33",
+    "base_image_sha256": "e000cb469ecd0b21f0d2bcef4e753018a45721736a5ff85b766bda15f07ec1cd",
+    "asset_sha256": {
+      "mask": "e4427bbfd33d7bdcd0839d2b5f454a9ca466f12586f7ec9484d4d93f617ae7a1"
+    }
+  },
+  {
+    "card_id": "swsh3-105",
+    "language": "en",
+    "variant": "Holo",
+    "key": "cosmos",
+    "candidate_key": "en_swsh3-105_holo_cosmos_89c4d0817a79",
+    "base_image_sha256": "47ef0f0e1b7d0c88308fa8a5cc7611986b5463dd9dfac8204164fa0a54426ad3",
+    "asset_sha256": {
+      "mask": "944da1fb31967bdb00dc7e837b82a43d2beb0c3f70814165777910a53b1aa088"
+    }
+  },
+  {
+    "card_id": "swsh3-105",
+    "language": "en",
+    "variant": "Holo",
+    "key": "striped",
+    "candidate_key": "en_swsh3-105_holo_swholo_5c6ee970e357",
+    "base_image_sha256": "47ef0f0e1b7d0c88308fa8a5cc7611986b5463dd9dfac8204164fa0a54426ad3",
+    "asset_sha256": {
+      "mask": "ffb5cbca4f3a63a4bca71de7b714e57475bbff0abd6a577a5d75ce59c71a20cc"
+    }
+  },
+  {
+    "card_id": "swsh3-63",
+    "language": "en",
+    "variant": "Holo",
+    "key": "cosmos",
+    "candidate_key": "en_swsh3-63_holo_cosmos_73e0b5fce892",
+    "base_image_sha256": "ed20725e66f0faa6950f7a35397ccf6d987dd431946b841eeca43d29ba85e4e1",
+    "asset_sha256": {
+      "mask": "0f49c808b5c8500c71923caa2967731c39abab5de436bac93931f5eb520ef749"
+    }
+  },
+  {
+    "card_id": "swsh3-63",
+    "language": "en",
+    "variant": "Holo",
+    "key": "striped",
+    "candidate_key": "en_swsh3-63_holo_swholo_190ec1eae810",
+    "base_image_sha256": "ed20725e66f0faa6950f7a35397ccf6d987dd431946b841eeca43d29ba85e4e1",
+    "asset_sha256": {
+      "mask": "fee698e42a239d3d71ba2ddf3d7acfaa024c1e224e02beb2437e274bcf11f03c"
+    }
+  },
+  {
+    "card_id": "swsh4-129",
+    "language": "en",
+    "variant": "Holo",
+    "key": "cosmos",
+    "candidate_key": "en_swsh4-129_holo_cosmos_3111d9755719",
+    "base_image_sha256": "e2ae4dd78df1591ed256fe30dc78b30ee8a9b18d1e9a2e5e26f4f96872b3461e",
+    "asset_sha256": {
+      "mask": "9c7463a3bb15b16be8bf5d4a9a8a35ce0cffc6f9b21858ad387727f6e18ecff5"
+    }
+  },
+  {
+    "card_id": "swsh4-129",
+    "language": "en",
+    "variant": "Holo",
+    "key": "striped",
+    "candidate_key": "en_swsh4-129_holo_swholo_9f660deedeb4",
+    "base_image_sha256": "e2ae4dd78df1591ed256fe30dc78b30ee8a9b18d1e9a2e5e26f4f96872b3461e",
+    "asset_sha256": {
+      "mask": "c3062b33e1d1ef4b0d949b74da306a87424578a6c3acee3f6a3d27be6abcba69"
+    }
+  },
+  {
+    "card_id": "swsh4-48",
+    "language": "en",
+    "variant": "Holo",
+    "key": "cosmos",
+    "candidate_key": "en_swsh4-48_holo_cosmos_6aea2fe77a62",
+    "base_image_sha256": "838c956cbfbdcab5833033d601ddb5dea9a698efc7182eeaba6c4b94b7b35a74",
+    "asset_sha256": {
+      "mask": "03d135006e1fbf1bff6ea8847b498384fbcaf9e5f99a295a9b596ac80c789355"
+    }
+  },
+  {
+    "card_id": "swsh4-48",
+    "language": "en",
+    "variant": "Holo",
+    "key": "striped",
+    "candidate_key": "en_swsh4-48_holo_swholo_1aa0254cb4f1",
+    "base_image_sha256": "838c956cbfbdcab5833033d601ddb5dea9a698efc7182eeaba6c4b94b7b35a74",
+    "asset_sha256": {
+      "mask": "902b01b95f948b0f63e2a06191cd6463410ba0121e80079fb535f3780faf8ff8"
+    }
+  },
+  {
+    "card_id": "swsh4-60",
+    "language": "en",
+    "variant": "Holo",
+    "key": "cosmos",
+    "candidate_key": "en_swsh4-60_holo_cosmos_a91318e619a9",
+    "base_image_sha256": "67d2c6c96c936235f5db70e72702078bf2df8ce98b7f8ec56a9d4e84c519f57e",
+    "asset_sha256": {
+      "mask": "0f1173289708dee190cd3a873641b284e0fa22fafea674250c830386351b9b86"
+    }
+  },
+  {
+    "card_id": "swsh4-60",
+    "language": "en",
+    "variant": "Holo",
+    "key": "striped",
+    "candidate_key": "en_swsh4-60_holo_swholo_64798e887ffe",
+    "base_image_sha256": "67d2c6c96c936235f5db70e72702078bf2df8ce98b7f8ec56a9d4e84c519f57e",
+    "asset_sha256": {
+      "mask": "414caf3ae3c61d3550ab3c123eb4555a27d3b8e34ee94f75630042faadf52963"
+    }
+  },
+  {
+    "card_id": "swsh5-82",
+    "language": "en",
+    "variant": "Holo",
+    "key": "cosmos",
+    "candidate_key": "en_swsh5-82_holo_cosmos_a2c55535a5a8",
+    "base_image_sha256": "cd813c84e2f066ffe7a4bf2c142a7a98e5a4066eec5a38515894687efaad650d",
+    "asset_sha256": {
+      "mask": "39aa41d687cc8abb4780a73ad8594bed686ef9d1ece467bc144b8052ee930317"
+    }
+  },
+  {
+    "card_id": "swsh5-82",
+    "language": "en",
+    "variant": "Holo",
+    "key": "striped",
+    "candidate_key": "en_swsh5-82_holo_swholo_12d1b13ac8e9",
+    "base_image_sha256": "cd813c84e2f066ffe7a4bf2c142a7a98e5a4066eec5a38515894687efaad650d",
+    "asset_sha256": {
+      "mask": "667b1091e70eb594c4a3a10442b174e50c1368d0c3e6755fc2c4cc3cd4ff42c1"
+    }
+  },
+  {
+    "card_id": "swsh6-98",
+    "language": "en",
+    "variant": "Holo",
+    "key": "cosmos",
+    "candidate_key": "en_swsh6-98_holo_cosmos_8ba931867fe0",
+    "base_image_sha256": "061ea304547a7983fbb330d9b74cadb8879c989c70370c83387805f2f2cf083e",
+    "asset_sha256": {
+      "mask": "69ce9aa6d9edb2446f9d6b045e76c10009f19776c12672cb3a257a8d5ad5998a"
+    }
+  },
+  {
+    "card_id": "swsh6-98",
+    "language": "en",
+    "variant": "Holo",
+    "key": "striped",
+    "candidate_key": "en_swsh6-98_holo_swholo_0b5db26f3c3c",
+    "base_image_sha256": "061ea304547a7983fbb330d9b74cadb8879c989c70370c83387805f2f2cf083e",
+    "asset_sha256": {
+      "mask": "bea18a0576394df0a30dadc421abbbb9f3b1aeba3b5a6defc7a596e62774d148"
+    }
+  },
+  {
+    "card_id": "swsh7-124",
+    "language": "en",
+    "variant": "Holo",
+    "key": "cosmos",
+    "candidate_key": "en_swsh7-124_holo_cosmos_8e4dbbb976b4",
+    "base_image_sha256": "2cb950d1593f8c61d2e20e9a7d27d20b993943f1d809b41388905e7596072d20",
+    "asset_sha256": {
+      "mask": "db82279c7e4e270895ac81b6d91d7579d4610ed342e418fb6a5faeaa9c806300"
+    }
+  },
+  {
+    "card_id": "swsh7-124",
+    "language": "en",
+    "variant": "Holo",
+    "key": "striped",
+    "candidate_key": "en_swsh7-124_holo_swholo_022b47dc4b55",
+    "base_image_sha256": "2cb950d1593f8c61d2e20e9a7d27d20b993943f1d809b41388905e7596072d20",
+    "asset_sha256": {
+      "mask": "f5b8d17d588d71437c9761c4bc305c8bfdb249bed459b076f06aa3397a7ebb75"
+    }
+  },
+  {
+    "card_id": "swsh7-60",
+    "language": "en",
+    "variant": "Holo",
+    "key": "cosmos",
+    "candidate_key": "en_swsh7-60_holo_cosmos_7a5b4051d55b",
+    "base_image_sha256": "7e09db5ddcc67f5bc23948cf2472172aa2bf444683e2d39ee0c8f0dc9df1b477",
+    "asset_sha256": {
+      "mask": "4652fc7ae7769d85c05d817759a52fdb8219e03a279c4cbfecd736619b3900e3"
+    }
+  },
+  {
+    "card_id": "swsh7-60",
+    "language": "en",
+    "variant": "Holo",
+    "key": "striped",
+    "candidate_key": "en_swsh7-60_holo_swholo_bb791786efc7",
+    "base_image_sha256": "7e09db5ddcc67f5bc23948cf2472172aa2bf444683e2d39ee0c8f0dc9df1b477",
+    "asset_sha256": {
+      "mask": "b6fd13cfa1d2ae3bf6b2b159fdd5410586efccaec8344b540de624186ca41278"
+    }
+  },
+  {
+    "card_id": "swsh7-63",
+    "language": "en",
+    "variant": "Holo",
+    "key": "cosmos",
+    "candidate_key": "en_swsh7-63_holo_cosmos_b4936f958b4e",
+    "base_image_sha256": "6e44431bb1086c8de23c491c1c14026bc420633e25342ed7d9a555daa3491c5b",
+    "asset_sha256": {
+      "mask": "67bb6cbfcbef42be496a79b378f715703cf433697c97f2850d18300d63747f66"
+    }
+  },
+  {
+    "card_id": "swsh7-63",
+    "language": "en",
+    "variant": "Holo",
+    "key": "striped",
+    "candidate_key": "en_swsh7-63_holo_swholo_f6210461d510",
+    "base_image_sha256": "6e44431bb1086c8de23c491c1c14026bc420633e25342ed7d9a555daa3491c5b",
+    "asset_sha256": {
+      "mask": "243f25c3506249189b8dce873ebbd201176aa2ee9f3259505c91b1a4c76a8792"
+    }
+  },
+  {
+    "card_id": "swsh7-82",
+    "language": "en",
+    "variant": "Holo",
+    "key": "cosmos",
+    "candidate_key": "en_swsh7-82_holo_cosmos_9e3105b78764",
+    "base_image_sha256": "2a7c4789260837c4a2194dc4cc37d0acf5ce5da211629114d0d662a6fa17e57e",
+    "asset_sha256": {
+      "mask": "5a2be071458eaab21f897034ab726b609d4dee9fa763513794f9f7fec5338179"
+    }
+  },
+  {
+    "card_id": "swsh7-82",
+    "language": "en",
+    "variant": "Holo",
+    "key": "striped",
+    "candidate_key": "en_swsh7-82_holo_swholo_3e427ae19aaa",
+    "base_image_sha256": "2a7c4789260837c4a2194dc4cc37d0acf5ce5da211629114d0d662a6fa17e57e",
+    "asset_sha256": {
+      "mask": "4eea3c0d82e35f62cd0fdd08f3a65857fadb49fd61fb3ad292d11883f8047614"
+    }
+  },
+  {
+    "card_id": "swsh7-93",
+    "language": "en",
+    "variant": "Holo",
+    "key": "cosmos",
+    "candidate_key": "en_swsh7-93_holo_cosmos_8a84de4d2075",
+    "base_image_sha256": "e87bd849e5b66ce22bdbd814ce2693dcc8ab98aa91f6335b1e5af33776a21e07",
+    "asset_sha256": {
+      "mask": "0375f066fc90b0d43db35806ead81bdeb4e9c3b2f1928ae2991bdd93994c8d95"
+    }
+  },
+  {
+    "card_id": "swsh7-93",
+    "language": "en",
+    "variant": "Holo",
+    "key": "striped",
+    "candidate_key": "en_swsh7-93_holo_swholo_04574c69c328",
+    "base_image_sha256": "e87bd849e5b66ce22bdbd814ce2693dcc8ab98aa91f6335b1e5af33776a21e07",
+    "asset_sha256": {
+      "mask": "e1979452b8bfabb073a13ef707546957ad554fc91d766529af35385b0d2afe94"
+    }
+  },
+  {
+    "card_id": "swsh8-130",
+    "language": "en",
+    "variant": "Holo",
+    "key": "cosmos",
+    "candidate_key": "en_swsh8-130_holo_cosmos_55cca9808a2c",
+    "base_image_sha256": "0a8a1a1b9176ed498d54b88023ef9b9ec42c3d30d7e7e3471d5894ea280aa1a3",
+    "asset_sha256": {
+      "mask": "cb6014bff04d610aa70882cd56a46df85f117d17e11d71f8fd91b012a7bec2ca"
+    }
+  },
+  {
+    "card_id": "swsh8-130",
+    "language": "en",
+    "variant": "Holo",
+    "key": "striped",
+    "candidate_key": "en_swsh8-130_holo_swholo_5ca95c8605b8",
+    "base_image_sha256": "0a8a1a1b9176ed498d54b88023ef9b9ec42c3d30d7e7e3471d5894ea280aa1a3",
+    "asset_sha256": {
+      "mask": "b1e40f65828fa965fe51633f184807d929e4ad201a7261424986ce0c43719abc"
+    }
+  },
+  {
+    "card_id": "swsh8-161",
+    "language": "en",
+    "variant": "Holo",
+    "key": "cosmos",
+    "candidate_key": "en_swsh8-161_holo_cosmos_b63f9949feb8",
+    "base_image_sha256": "3336462611ec78eadffeea3df8e120589e1b2e369803e291ad1248c399819441",
+    "asset_sha256": {
+      "mask": "e0f3411bdca071a06c27fd320169de0d9c95e060fd0dea53fac9f643b9a157b8"
+    }
+  },
+  {
+    "card_id": "swsh8-161",
+    "language": "en",
+    "variant": "Holo",
+    "key": "striped",
+    "candidate_key": "en_swsh8-161_holo_swholo_4020931cec04",
+    "base_image_sha256": "3336462611ec78eadffeea3df8e120589e1b2e369803e291ad1248c399819441",
+    "asset_sha256": {
+      "mask": "8c4878f983927e21cc3f39fcadc8df5005c7f83990e3056e77b9313d32e28f38"
+    }
+  },
+  {
+    "card_id": "swsh9-037",
+    "language": "en",
+    "variant": "Holo",
+    "key": "cosmos",
+    "candidate_key": "en_swsh9-037_holo_cosmos_0f9bbec61440",
+    "base_image_sha256": "b581a77786c6b5a19465a1157405e7a97b6e15bdabd13900e654d99213b22a9b",
+    "asset_sha256": {
+      "mask": "9755541b32822a657a6a66ba24f5a52e4d28beaded49985050039fd83f6e4936"
+    }
+  },
+  {
+    "card_id": "swsh9-037",
+    "language": "en",
+    "variant": "Holo",
+    "key": "striped",
+    "candidate_key": "en_swsh9-037_holo_swholo_a611091aefed",
+    "base_image_sha256": "b581a77786c6b5a19465a1157405e7a97b6e15bdabd13900e654d99213b22a9b",
+    "asset_sha256": {
+      "mask": "5eadc7e3d0f412e07e96c974927f87bcf705354a0a78dc430b67e22f50e8ac31"
+    }
+  }
+]
