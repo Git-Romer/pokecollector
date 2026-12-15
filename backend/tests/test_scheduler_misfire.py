@@ -2,6 +2,7 @@ import datetime
 import threading
 import time
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
 try:
@@ -14,6 +15,9 @@ except ModuleNotFoundError:
 
 
 class _FakeSession:
+    def get_bind(self):
+        return SimpleNamespace(dialect=SimpleNamespace(name="sqlite"))
+
     def __enter__(self):
         return self
 

@@ -1,4 +1,5 @@
 import datetime
+from contextlib import nullcontext
 import unittest
 from unittest.mock import patch
 
@@ -50,8 +51,8 @@ class FullSyncCadenceTests(unittest.TestCase):
     """The full-sync cadence is persisted in sync_log, not derived from uptime.
 
     A restart must not postpone a due sync, a recent successful sync must still
-    postpone the next one, and rows orphaned by a dead process must not linger
-    as "running" forever.
+    postpone the next one. History cleanup additionally requires exclusive
+    execution ownership, not merely an old timestamp.
     """
 
     def setUp(self):
@@ -158,6 +159,40 @@ class FullSyncCadenceTests(unittest.TestCase):
 
     # --- scheduler-only wrapper ----------------------------------------------
 
+    def test_history_session_failure_retries_without_starting_sync(self):
+        fake = _CapturingScheduler()
+        fake.running = True
+        before = datetime.datetime.now(UTC)
+        with patch("database.SessionLocal", side_effect=RuntimeError("database unavailable")), patch.object(
+            scheduler_module, "scheduler", fake
+        ), patch.object(
+            scheduler_module, "_get_full_sync_interval_days", return_value=5
+        ), patch.object(scheduler_module, "run_full_sync") as sync, self.assertLogs(
+            scheduler_module.logger, level="WARNING"
+        ):
+            result = scheduler_module.run_scheduled_full_sync()
+        after = datetime.datetime.now(UTC)
+
+        self.assertEqual(result["status"], "error")
+        sync.assert_not_called()
+        next_run = fake.calls[-1][2]["next_run_time"]
+        self.assertGreaterEqual(next_run, before + scheduler_module.FULL_SYNC_RETRY_DELAY)
+        self.assertLessEqual(next_run, after + scheduler_module.FULL_SYNC_RETRY_DELAY)
+
+    def test_worker_session_failure_retries_after_history_read_succeeds(self):
+        fake = _CapturingScheduler()
+        fake.running = True
+        sessions = [self.Session(), RuntimeError("worker session unavailable"), self.Session()]
+        with patch("database.SessionLocal", side_effect=sessions), patch.object(
+            scheduler_module, "scheduler", fake
+        ), patch.object(
+            scheduler_module, "_get_full_sync_interval_days", return_value=5
+        ), self.assertLogs(scheduler_module.logger, level="ERROR"):
+            result = scheduler_module.run_scheduled_full_sync()
+        self.assertEqual(result["status"], "error")
+        self.assertEqual(fake.calls[-1][0:2], ("modify", "full_sync_job"))
+        self.assertLessEqual(fake.calls[-1][2]["next_run_time"], datetime.datetime.now(UTC) + scheduler_module.FULL_SYNC_RETRY_DELAY)
+
     def test_scheduled_wrapper_skips_after_recent_success(self):
         now = _naive_utc(self.now)
         self._seed_full_sync(
@@ -204,6 +239,66 @@ class FullSyncCadenceTests(unittest.TestCase):
         run_full_sync.assert_called_once_with()
 
     # --- startup registration -------------------------------------------------
+
+    def test_real_dispatch_retries_failure_then_anchors_to_successful_finish(self):
+        import threading
+        import time
+        from apscheduler.events import EVENT_JOB_EXECUTED, EVENT_JOB_ERROR
+        from apscheduler.schedulers.background import BackgroundScheduler
+        from apscheduler.triggers.interval import IntervalTrigger
+
+        real = BackgroundScheduler(timezone=UTC)
+        completed = threading.Event()
+        outcomes = []
+
+        def capture(event):
+            outcomes.append(event)
+            completed.set()
+
+        def successful_sync(db):
+            time.sleep(0.05)  # Finishes after its scheduled start, as a real import does.
+            now = datetime.datetime.utcnow()
+            db.add(SyncLog(sync_type="full", status="success", started_at=now, finished_at=now))
+            db.commit()
+            return {"status": "success"}
+
+        real.add_listener(capture, EVENT_JOB_EXECUTED | EVENT_JOB_ERROR)
+        try:
+            with patch("database.SessionLocal", self.Session), patch.object(
+                scheduler_module, "scheduler", real
+            ), patch.object(scheduler_module, "_get_full_sync_interval_days", return_value=5), patch(
+                "services.sync_service.perform_full_sync", side_effect=RuntimeError("provider unavailable")
+            ) as provider, self.assertLogs(scheduler_module.logger, level="ERROR"):
+                real.add_job(
+                    scheduler_module.run_scheduled_full_sync,
+                    trigger=IntervalTrigger(days=5), id="full_sync_job",
+                    next_run_time=datetime.datetime.now(UTC) + datetime.timedelta(milliseconds=100),
+                    max_instances=1, coalesce=True, misfire_grace_time=3600,
+                )
+                before = datetime.datetime.now(UTC)
+                real.start()
+                self.assertTrue(completed.wait(5), "failed scheduled attempt did not finish")
+                self.assertIsNone(outcomes[-1].exception)
+                self.assertEqual(outcomes[-1].retval["status"], "error")
+                retry = real.get_job("full_sync_job").next_run_time
+                self.assertGreaterEqual(retry, before + scheduler_module.FULL_SYNC_RETRY_DELAY)
+                self.assertLessEqual(retry, datetime.datetime.now(UTC) + scheduler_module.FULL_SYNC_RETRY_DELAY)
+
+                # Dispatch the retry now instead of waiting one hour. All scheduling
+                # and re-arming remains real; only the external provider is inert.
+                completed.clear()
+                provider.side_effect = successful_sync
+                real.modify_job("full_sync_job", next_run_time=datetime.datetime.now(UTC) + datetime.timedelta(milliseconds=100))
+                self.assertTrue(completed.wait(5), "successful scheduled retry did not finish")
+                self.assertIsNone(outcomes[-1].exception)
+                self.assertEqual(outcomes[-1].retval["status"], "success")
+                with self.Session() as db:
+                    finish = scheduler_module.last_successful_full_sync_finished_at(db)
+                self.assertEqual(real.get_job("full_sync_job").next_run_time, finish.replace(tzinfo=UTC) + datetime.timedelta(days=5))
+                self.assertEqual(provider.call_count, 2)
+        finally:
+            if real.running:
+                real.shutdown(wait=True)
 
     def test_startup_derives_next_run_from_last_success(self):
         now = _naive_utc(self.now)
@@ -379,6 +474,24 @@ class FullSyncCadenceTests(unittest.TestCase):
 
     # --- orphaned rows --------------------------------------------------------
 
+    def _cleanup_with_execution_lock(self, db):
+        # Exercise row selection on SQLite; real lock ownership is separately
+        # exercised against PostgreSQL in test_full_sync_cadence_postgres.
+        with patch("services.sync_service._db_dialect_name", return_value="postgresql"), patch(
+            "services.sync_service._full_sync_lock", return_value=nullcontext(True)
+        ):
+            return scheduler_module.mark_orphaned_full_sync_rows_failed(db)
+
+    def test_cleanup_without_cross_process_lock_leaves_history_unchanged(self):
+        self._seed_full_sync(
+            status="running",
+            started_at=_naive_utc(self.now) - datetime.timedelta(hours=7),
+        )
+        with self.Session() as db:
+            marked = scheduler_module.mark_orphaned_full_sync_rows_failed(db)
+            self.assertEqual(marked, 0)
+            self.assertEqual(db.query(SyncLog).one().status, "running")
+
     def test_orphaned_running_row_is_marked_failed(self):
         db = self.Session()
         try:
@@ -392,13 +505,13 @@ class FullSyncCadenceTests(unittest.TestCase):
             )
             db.commit()
 
-            marked = scheduler_module.mark_orphaned_full_sync_rows_failed(db)
+            marked = self._cleanup_with_execution_lock(db)
 
             self.assertEqual(marked, 1)
             log = db.query(SyncLog).one()
             self.assertEqual(log.status, "error")
             self.assertIsNotNone(log.finished_at)
-            self.assertIn("interrupted", log.error_message.lower())
+            self.assertIn("no active full-sync lock owner", log.error_message.lower())
         finally:
             db.close()
 
@@ -414,7 +527,7 @@ class FullSyncCadenceTests(unittest.TestCase):
             )
             db.commit()
 
-            marked = scheduler_module.mark_orphaned_full_sync_rows_failed(db)
+            marked = self._cleanup_with_execution_lock(db)
 
             self.assertEqual(marked, 0)
             self.assertEqual(db.query(SyncLog).one().status, "running")
@@ -433,7 +546,7 @@ class FullSyncCadenceTests(unittest.TestCase):
             )
             db.commit()
 
-            marked = scheduler_module.mark_orphaned_full_sync_rows_failed(db)
+            marked = self._cleanup_with_execution_lock(db)
 
             self.assertEqual(marked, 0)
             self.assertEqual(db.query(SyncLog).one().status, "running")
@@ -452,7 +565,7 @@ class FullSyncCadenceTests(unittest.TestCase):
             )
             db.commit()
 
-            marked = scheduler_module.mark_orphaned_full_sync_rows_failed(db)
+            marked = self._cleanup_with_execution_lock(db)
 
             self.assertEqual(marked, 1)
             self.assertEqual(db.query(SyncLog).one().status, "error")
@@ -476,7 +589,7 @@ class FullSyncCadenceTests(unittest.TestCase):
             db.commit()
             self.assertFalse(_full_sync_in_progress(db))
 
-            scheduler_module.mark_orphaned_full_sync_rows_failed(db)
+            self._cleanup_with_execution_lock(db)
 
             self.assertFalse(_full_sync_in_progress(db))
         finally:

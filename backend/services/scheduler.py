@@ -49,8 +49,7 @@ STARTUP_FULL_SYNC_DELAY = datetime.timedelta(minutes=1)
 # A full sync takes ~20 minutes. Sleep/suspend and restarts must not turn an
 # on-time run into a missed one, so a late dispatch may still start within an hour.
 FULL_SYNC_MISFIRE_GRACE_SECONDS = 60 * 60
-# A "running" full-sync row older than this was left behind by a previous
-# process (crash, container recreate, deploy) and can no longer finish.
+# Minimum age for cleanup candidates; execution-lock ownership is still required.
 ORPHANED_FULL_SYNC_AFTER = datetime.timedelta(hours=6)
 # A failed or blocked attempt is retried after this delay rather than a whole
 # interval, without retrying in a tight loop.
@@ -110,17 +109,15 @@ def run_full_sync() -> dict:
     from database import SessionLocal
     from services.sync_service import perform_full_sync
 
-    db = SessionLocal()
     try:
-        logger.info("Starting scheduled full sync...")
-        result = perform_full_sync(db)
-        logger.info("Scheduled full sync finished with status=%s", result.get("status"))
-        return result
+        with SessionLocal() as db:
+            logger.info("Starting scheduled full sync...")
+            result = perform_full_sync(db)
+            logger.info("Scheduled full sync finished with status=%s", result.get("status"))
+            return result
     except Exception as e:
         logger.error(f"Scheduled full sync failed: {e}")
         return {"status": "error", "error": str(e)}
-    finally:
-        db.close()
 
 
 def _as_utc_naive(value: datetime.datetime) -> datetime.datetime:
@@ -246,17 +243,16 @@ def run_scheduled_full_sync() -> dict:
 
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     interval_days = max(1, _get_full_sync_interval_days())
-    db = SessionLocal()
     try:
-        last_success = last_successful_full_sync_finished_at(db)
+        with SessionLocal() as db:
+            last_success = last_successful_full_sync_finished_at(db)
     except Exception:
         logger.warning(
-            "Could not read the last successful full sync; running the scheduled sync",
+            "Could not read the last successful full sync; retrying later",
             exc_info=True,
         )
-        last_success = None
-    finally:
-        db.close()
+        rearm_full_sync_after_attempt("error")
+        return {"status": "error", "reason": "Full-sync history is temporarily unavailable"}
 
     last_success_naive = (
         _as_utc_naive(last_success) if last_success is not None else None
@@ -281,38 +277,48 @@ def run_scheduled_full_sync() -> dict:
 
 
 def mark_orphaned_full_sync_rows_failed(db, stale_after: datetime.timedelta | None = None) -> int:
-    """Fail full-sync rows a previous process left in ``status='running'``.
+    """Fail old running rows only while owning the full-sync execution lock.
 
-    Startup calls this so an interrupted sync is recorded honestly. The overlap
-    guard in ``services.sync_service`` already ignores rows older than one hour
-    (``FULL_SYNC_STALE_AFTER``); failing these much older rows keeps the history
-    accurate without ever making the guard more permissive.
+    Age is a candidate filter, not evidence that a worker stopped. PostgreSQL
+    full syncs hold the same advisory lock across every commit, so cleanup must
+    acquire it before reading rows and retain it through the cleanup commit.
+    Other dialects have no equivalent cross-process proof: leave history alone.
     """
     from models import SyncLog
+    from services.sync_service import _db_dialect_name, _full_sync_lock
 
-    stale_after = stale_after or ORPHANED_FULL_SYNC_AFTER
-    now = datetime.datetime.utcnow()
-    cutoff = now - stale_after
-    rows = db.query(SyncLog).filter(
-        SyncLog.status == "running",
-        _full_sync_log_filter(),
-        (SyncLog.started_at.is_(None)) | (SyncLog.started_at < cutoff),
-    ).all()
-    if not rows:
+    if _db_dialect_name(db) != "postgresql":
+        logger.info("Skipping full-sync history cleanup: no cross-process execution lock")
         return 0
 
-    note = "Interrupted by a process restart before the sync finished."
-    for row in rows:
-        row.status = "error"
-        row.finished_at = now
-        row.error_message = f"{row.error_message}\n{note}" if row.error_message else note
-    db.commit()
-    logger.warning(
-        "Marked %s orphaned full sync row(s) as failed: %s",
-        len(rows),
-        ", ".join(str(row.id) for row in rows),
-    )
-    return len(rows)
+    with _full_sync_lock(db) as acquired:
+        if not acquired:
+            logger.info("Skipping full-sync history cleanup: a full sync owns the execution lock")
+            return 0
+
+        stale_after = stale_after or ORPHANED_FULL_SYNC_AFTER
+        now = datetime.datetime.utcnow()
+        cutoff = now - stale_after
+        rows = db.query(SyncLog).filter(
+            SyncLog.status == "running",
+            _full_sync_log_filter(),
+            (SyncLog.started_at.is_(None)) | (SyncLog.started_at < cutoff),
+        ).all()
+        if not rows:
+            return 0
+
+        note = "No active full-sync lock owner; the previous run did not finish."
+        for row in rows:
+            row.status = "error"
+            row.finished_at = now
+            row.error_message = f"{row.error_message}\n{note}" if row.error_message else note
+        db.commit()
+        logger.warning(
+            "Marked %s orphaned full sync row(s) as failed: %s",
+            len(rows),
+            ", ".join(str(row.id) for row in rows),
+        )
+        return len(rows)
 
 
 def run_price_sync():
