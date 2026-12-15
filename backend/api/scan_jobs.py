@@ -28,7 +28,7 @@ from services.idempotency import (
     has_idempotency_key,
     replay_response,
 )
-from services.scan_candidate_images import fetch_and_cache_candidate_image
+from services.scan_candidate_images import candidate_prewarm_scope, fetch_and_cache_candidate_image
 from services.scan_queue import (
     MAX_CONCURRENT_SCAN_PROCESSING,
     drain_scan_queue,
@@ -59,8 +59,12 @@ _drain_executor = ThreadPoolExecutor(
 
 
 def _run_drain(drain, max_items: int) -> None:
+    async def run():
+        async with candidate_prewarm_scope():
+            await drain(max_items=max_items)
+
     try:
-        asyncio.run(drain(max_items=max_items))
+        asyncio.run(run())
     except Exception:
         logger.exception("Scan queue processing failed")
 

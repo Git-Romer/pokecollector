@@ -19,6 +19,9 @@ pre-warmed or has since aged out of the ranking.
 
 from __future__ import annotations
 
+import asyncio
+from contextlib import asynccontextmanager
+from contextvars import ContextVar
 import hashlib
 import logging
 from urllib.parse import urlparse
@@ -46,6 +49,53 @@ ALLOWED_CANDIDATE_IMAGE_TYPES = {
 # common path cheaply. The rest are fetched (and cached) on demand when
 # actually opened — most are never looked at.
 PREWARM_CANDIDATE_COUNT = 2
+
+# A worker owns only the tasks created in its context, never tasks on another
+# worker's loop. Keep the loop alive for a bounded best-effort cache warm-up.
+PREWARM_DRAIN_TIMEOUT = 45
+_prewarm_owner: ContextVar[set[asyncio.Task] | None] = ContextVar(
+    "candidate_prewarm_owner", default=None,
+)
+_detached_prewarms: set[asyncio.Task] = set()
+
+
+def start_candidate_prewarm(coroutine) -> None:
+    task = asyncio.create_task(coroutine)
+    owner = _prewarm_owner.get()
+    if owner is not None:
+        owner.add(task)
+    else:
+        # Persistent request loops do not need a drain scope, but asyncio only
+        # retains weak references. Retrieve exceptions as well as retaining it.
+        _detached_prewarms.add(task)
+        def finished(done):
+            _detached_prewarms.discard(done)
+            if not done.cancelled() and done.exception() is not None:
+                logger.warning("Candidate image prewarm failed: %s", done.exception())
+        task.add_done_callback(finished)
+
+
+@asynccontextmanager
+async def candidate_prewarm_scope():
+    tasks: set[asyncio.Task] = set()
+    token = _prewarm_owner.set(tasks)
+    try:
+        yield
+    finally:
+        _prewarm_owner.reset(token)
+        try:
+            if tasks:
+                await asyncio.wait(tasks, timeout=PREWARM_DRAIN_TIMEOUT)
+        finally:
+            for task in tasks:
+                if not task.done():
+                    task.cancel()
+            # Await cancellation so sessions/HTTP clients close before the
+            # worker's loop exits. A cache failure never fails the scan itself.
+            results = await asyncio.gather(*tasks, return_exceptions=True)
+            for result in results:
+                if isinstance(result, Exception):
+                    logger.warning("Candidate image prewarm failed: %s", result)
 
 
 def cache_key_for(url: str) -> str:
