@@ -1,0 +1,96 @@
+/* Match the approved compact filter prototype without changing global controls. */
+.collection-filter-panel {
+  width: 450px;
+  max-width: 100%;
+  background: #0f0f1a;
+  border-left: 1px solid rgba(255,255,255,.09);
+  box-shadow: -20px 0 70px #0005;
+}
+.collection-filter-head {
+  flex-shrink: 0;
+  padding: 24px;
+  border-bottom: 1px solid rgba(255,255,255,.09);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.collection-filter-head h2 { margin: 0 0 5px; font-size: 22px; font-weight: 700; }
+.collection-filter-head p { font-size: 12px; color: #a0a0b8; }
+.collection-filter-head button { min-width: 44px; min-height: 44px; }
+.collection-filter-body { padding: 0 24px 24px; }
+.collection-filter-group { padding: 22px 0; border-bottom: 1px solid rgba(255,255,255,.09); }
+.collection-filter-group h3 { font-size: 15px; margin: 0 0 16px; }
+.collection-filter-fields { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 16px 12px; }
+.collection-filter-fields > * { min-width: 0; }
+.collection-filter-fields label:not(fieldset label), .collection-filter-label {
+  display: block; font-size: 12px; line-height: 16px; color: #a0a0b8; margin-bottom: 7px;
+}
+.collection-filter-panel .select, .collection-filter-panel .input, .collection-filter-choice summary {
+  width: 100%; min-height: 44px; padding: 10px 14px;
+  border: 1px solid rgba(255,255,255,.09); border-radius: 8px;
+  background-color: #1a1a2e; color: #fff; font-size: 14px;
+}
+.collection-filter-choice summary { cursor: pointer; list-style: none; padding-right: 28px; position: relative; }
+.collection-filter-choice summary::-webkit-details-marker { display: none; }
+.collection-filter-choice summary svg { position: absolute; right: 12px; top: 14px; }
+.collection-filter-choice details[open] summary svg { transform: rotate(180deg); }
+.collection-filter-choice details { position: relative; }
+.collection-filter-choice details[open] { z-index: 10; }
+.collection-filter-choice fieldset {
+  position: absolute; top: 100%; left: 0; width: 100%; z-index: 1;
+  max-height: 220px; overflow-y: auto; overscroll-behavior: contain;
+  margin-top: 6px; padding: 6px; background: #1a1a2e;
+  border: 1px solid rgba(255,255,255,.18); border-radius: 8px;
+  box-shadow: 0 12px 28px #0008;
+}
+.collection-filter-choice fieldset label { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 6px; font-size: 13px; cursor: pointer; }
+.collection-filter-choice input { accent-color: #e3000b; }
+.collection-filter-hint { font-size: 12px; color: #a0a0b8; line-height: 1.55; margin-top: 8px; }
+.collection-filter-footer {
+  flex-shrink: 0; padding: 18px 24px; padding-bottom: max(18px,env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(255,255,255,.09); display: flex; gap: 12px; background: #0f0f1a;
+}
+.collection-filter-footer button { min-height: 44px; }
+.collection-filter-footer .btn-primary { flex: 1; justify-content: center; background: #e3000b; }
+@media (max-width: 700px) {
+  .collection-filter-panel { width: 100%; border-left: 0; }
+  .collection-filter-head { padding: 18px; }
+  .collection-filter-body { padding: 0 18px 18px; }
+  .collection-filter-group { padding: 19px 0; }
+  .collection-filter-footer { padding: 14px 18px; padding-bottom: max(14px,env(safe-area-inset-bottom)); }
+  .collection-filter-fields { gap: 13px 10px; }
+}
+
+.collection-filter-toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.collection-filter-toolbar .collection-filter-search { order: -1; flex: 1; min-width: 160px; max-width: none; }
+.collection-filter-toolbar input, .collection-filter-toolbar select, .collection-filter-toolbar button { min-height: 44px; }
+@media (max-width: 700px) { .collection-filter-toolbar .collection-filter-search { flex-basis: 100%; } }
+
+.collection-sort-label { display: inline-flex; align-items: center; }
+.collection-sort-roll { position: relative; display: inline-grid; overflow: hidden; text-align: center; }
+.collection-sort-roll::before, .collection-sort-roll::after, .collection-sort-current { grid-area: 1 / 1; }
+.collection-sort-roll::before { content: attr(data-size-asc); visibility: hidden; }
+.collection-sort-roll::after { content: attr(data-size-desc); visibility: hidden; }
+.collection-sort-suffix { white-space: pre; }
+.collection-sort-outgoing { position: absolute; inset: 0; }
+.collection-sort-outgoing::before { content: attr(data-previous); }
+.collection-sort-horizontal { grid-template-columns: max-content 2em max-content; }
+.collection-sort-horizontal::before, .collection-sort-horizontal::after { display: none; }
+.collection-sort-word-size { display: inline-grid; visibility: hidden; }
+.collection-sort-word-size::before, .collection-sort-word-size::after { grid-area: 1 / 1; }
+.collection-sort-word-size::before { content: attr(data-first); }
+.collection-sort-word-size::after { content: attr(data-second); }
+.collection-sort-arrow-size { visibility: hidden; }
+.collection-sort-arrow-size::before, .collection-sort-chain-arrow::before { content: ' → '; white-space: pre; }
+.collection-sort-chain { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(2, calc((100% - 2em) / 2) 2em) calc((100% - 2em) / 2); white-space: pre; }
+.collection-sort-chain [data-tail]::before { content: attr(data-tail); }
+[data-sort-motion="right"] .collection-sort-chain { animation: collection-sort-chain-right 300ms linear both; }
+[data-sort-motion="up"] .collection-sort-current { animation: collection-sort-enter-up 300ms linear both; }
+[data-sort-motion="up"] .collection-sort-outgoing { animation: collection-sort-exit-up 300ms linear both; }
+@keyframes collection-sort-chain-right { from { transform: translateX(calc(-50% - 1em)); } to { transform: translateX(0); } }
+@keyframes collection-sort-enter-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes collection-sort-exit-up { from { transform: translateY(0); } to { transform: translateY(-100%); } }
+@media (prefers-reduced-motion: reduce) {
+  [data-sort-motion] .collection-sort-current, [data-sort-motion] .collection-sort-chain { animation: none; }
+  [data-sort-motion] .collection-sort-outgoing { display: none; }
+}

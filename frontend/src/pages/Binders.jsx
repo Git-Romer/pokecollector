@@ -293,7 +293,7 @@ export default function Binders() {
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
           {[...Array(4)].map((_, i) => <div key={i} className="skeleton h-40 rounded-xl" />)}
         </div>
-      ) : binders.length === 0 && !creating ? (
+      ) : binders.length === 0 && !creating && !(unfiledSummary?.copies > 0) ? (
         <div className="card text-center py-20">
           <BookOpen size={48} className="mx-auto mb-4 text-text-muted" />
           <p className="text-text-muted">{t('binders.empty')}</p>
@@ -304,7 +304,7 @@ export default function Binders() {
         </div>
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-          {binders.length > 0 && unfiledSummary?.copies > 0 && (
+          {unfiledSummary?.copies > 0 && (
             <Link
               to="/collection?list_membership=unfiled"
               className="card relative block cursor-pointer border-dashed transition-colors hover:border-text-muted/50"

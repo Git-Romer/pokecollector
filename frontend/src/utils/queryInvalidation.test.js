@@ -1,5 +1,16 @@
 import { describe, expect, it, vi } from 'vitest'
-import { invalidateCardState, invalidateCollectionPhotoState } from './queryInvalidation'
+import { QueryClient } from '@tanstack/react-query'
+import { invalidateCardState, invalidateCollectionPhotoState, invalidateTcgdexFilterLanguages } from './queryInvalidation'
+
+it('marks the unfiled summary stale after allocation or collection mutations', () => {
+  const client = new QueryClient({ defaultOptions: { queries: { staleTime: 30000 } } })
+  client.setQueryData(['collection-unfiled-summary'], { items: 1, copies: 2 })
+  client.setQueryData(['profile'], { username: 'owner' })
+  invalidateTcgdexFilterLanguages(client)
+  expect(client.getQueryState(['collection-unfiled-summary']).isInvalidated).toBe(true)
+  expect(client.getQueryState(['profile']).isInvalidated).toBe(false)
+  client.clear()
+})
 
 describe('invalidateCardState', () => {
 

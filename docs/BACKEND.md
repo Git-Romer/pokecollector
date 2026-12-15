@@ -219,6 +219,7 @@ so time-zone conversion cannot move a release into the preceding month.
 | Method | Path | Notes |
 |--------|------|-------|
 | GET | `/api/collection/` | User-scoped collection |
+| GET | `/api/collection/unfiled-summary` | Current user's visible collection rows with no physical-list allocation, returned as integer `{items, copies}`. Any allocation to a collection Binder (including legacy null types) or Real Deck excludes that entire row; planned lists do not reserve copies. Read-only and protected by the ordinary collection authentication policy, including supported single-user mode. |
 | GET | `/api/collection/by-species` | Owner-scoped groups with collection rows, copies and canonical value; accepts `price_field`, `rule_text`, and species-name `language` (`en` or `de`). Every visible row occurs once, under its first valid species, or in `other` for Trainer, Energy, custom and unclassified cards. `groups` use National Dex order; each group includes `dex_id`, `name`, `printing_count`, `copies`, `total_value`, `items`. `other` contains `copies`, `total_value`, `items`; `summary` covers `entries`, `copies`, `total_value`. The existing collection endpoint remains unchanged. |
 | GET | `/api/collection/user/{user_id}` | View another user's collection (read-only, auth required). Purchase prices and product sources are omitted unless the caller is the owner. |
 | POST | `/api/collection/` | Add to collection |
