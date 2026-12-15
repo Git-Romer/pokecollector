@@ -109,31 +109,12 @@ def _is_globally_visible_set_image(db: Session, card_set: Set) -> bool:
 
 
 def _get_or_fetch(db: Session, key: str, url: str) -> tuple[bytes, str]:
-    cached = db.query(ImageCache).filter(ImageCache.image_key == key).first()
-    if cached:
-        return cached.data, cached.content_type
+    from services.card_artwork import CardArtworkError, get_or_fetch_card_image
 
-    # The fetch can take the whole timeout; no connection is held through it.
-    release_idle_connection(db)
     try:
-        resp = _client.get(url)
-        resp.raise_for_status()
-    except Exception as exc:
+        return get_or_fetch_card_image(db, key, url, client=_client)
+    except CardArtworkError as exc:
         raise HTTPException(status_code=502, detail="Failed to fetch image from upstream") from exc
-
-    content_type = resp.headers.get("content-type", "image/webp")
-    entry = ImageCache(image_key=key, data=resp.content, content_type=content_type)
-    db.add(entry)
-    try:
-        db.commit()
-    except Exception:
-        db.rollback()
-        cached = db.query(ImageCache).filter(ImageCache.image_key == key).first()
-        if cached:
-            return cached.data, cached.content_type
-        raise
-
-    return resp.content, content_type
 
 
 def _content_type_allowed(content_type: str | None, allowed: set[str] | None) -> bool:

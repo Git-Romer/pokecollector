@@ -219,3 +219,54 @@ def get_sync_status(
         "last_price_sync": _sync_log_payload(last_price_sync),
         "history": history,
     }
+
+
+@router.get("/artwork-status")
+def get_artwork_status(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Artwork sweep status: artwork gaps, due sets and last run. Admin only."""
+    if current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    from services.artwork_backfill import artwork_status
+
+    return artwork_status(db)
+
+
+@router.post("/artwork-recheck")
+def trigger_artwork_recheck(
+    background_tasks: BackgroundTasks,
+    body: dict | None = None,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Recheck set artwork now. Body: {"setIds": [...], "limit": 40}. Admin only."""
+    if current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    from services.artwork_backfill import reserve_artwork_sweep, run_artwork_sweep
+
+    body = body or {}
+    set_ids = body.get("setIds")
+    if set_ids is not None and (
+        not isinstance(set_ids, list) or len(set_ids) > 40
+        or any(not isinstance(sid, str) or not sid.strip() or len(sid) > 200 for sid in set_ids)
+    ):
+        raise HTTPException(status_code=422, detail="setIds must be a list of up to 40 nonempty string IDs (200 characters each)")
+    set_ids = set_ids or None
+    limit = body.get("limit")
+    if limit is not None and (type(limit) is not int or not 1 <= limit <= 40):
+        raise HTTPException(status_code=422, detail="limit must be an integer between 1 and 40")
+
+    run_id = reserve_artwork_sweep()
+    if run_id is None:
+        return {"started": False, "reason": "Artwork sweep already running"}
+
+    def run_sweep():
+        try:
+            run_artwork_sweep(limit=limit, set_ids=set_ids, force=True, _run_id=run_id)
+        except Exception:
+            logger.exception("Background artwork sweep failed")
+
+    background_tasks.add_task(run_sweep)
+    return {"started": True, "status": "queued", "runId": run_id}

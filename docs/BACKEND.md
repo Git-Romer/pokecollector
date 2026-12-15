@@ -459,15 +459,54 @@ artwork and set logos/symbols also use the frontend's bounded Nginx disk cache
 (up to 1 GiB, discarded with the frontend container). Repeated requests can be
 served without transferring the image from the backend again.
 
-These routes are mutable, not content-addressed assets. New public responses use
-`public, max-age=0, s-maxage=60, must-revalidate`: browsers revalidate their copy,
-while shared caches may reuse it for at most 60 seconds. Changes to artwork,
-visibility or fallback settings can therefore take up to that interval to reach
-a shared-cache hit. Existing browser entries created by older releases retain
-their original expiry. ETags are SHA-256 hashes of the actual image bytes, so
-clearing/refilling the database image cache cannot incorrectly validate changed
-bytes just because the source URL stayed the same. Set image cache keys include
-the selected source URL, including English fallback URLs.
+These routes are mutable, not content-addressed browser URLs. Public catalogue
+artwork and set logos/symbols keep
+`public, max-age=0, s-maxage=60, must-revalidate`: browsers revalidate their
+copies, while shared caches (the Nginx proxy) may reuse them for 60 seconds.
+The database cache key includes the source URL, but the browser URL does not,
+so changing the database key alone cannot invalidate a fresh browser copy. Existing browser entries
+created by older releases retain their original expiry. ETags are SHA-256 hashes
+of the actual image bytes, so clearing/refilling the database image cache cannot
+incorrectly validate changed bytes just because the source URL stayed the same.
+Set image cache keys include the selected source URL, including English fallback
+URLs.
+
+### Late catalogue artwork
+
+A separate artwork-only job checks up to 40 sets every six hours, beginning
+three minutes after startup. It does not change the full-sync or price-sync
+schedule. Sets containing owned or wanted cards are checked first. Repeated
+checks without new artwork back off for 3, 7, 14, 30 and then 90 days; a manual
+recheck bypasses this waiting period, not the 40-set limit.
+
+The sweep fills missing small/large official image URLs without changing prices
+or other card metadata. Existing native image URLs are preserved. For a partial
+cross-language fallback, newly available native artwork replaces both URLs and
+clears the fallback marker so the pair has consistent provenance. Discovering
+URLs is separate from downloading cached image bytes or saving artwork offline
+on a device.
+
+Administrators can read `GET /api/sync/artwork-status` and queue
+`POST /api/sync/artwork-recheck` with an optional JSON body
+`{"setIds": ["sv1_en"], "limit": 40}`. `setIds` accepts at most 40 nonempty string
+IDs of up to 200 characters; `limit` must be an integer from 1 through 40.
+The response contains a run ID. Settings follows that exact run's result,
+including partial failures, rather than estimating success from global counts.
+Run reservations and the latest run snapshot are process-local and are lost on
+restart; they are not a durable queue or distributed lock. An unknown result is
+reported as uncertain, not successful.
+
+The settings API accepts `artwork_sweep_interval_hours` from 1 through 8760 and
+`artwork_sweep_batch_size` from 1 through 40. Invalid stored values fall back to
+six hours and 40 sets. These settings are independent of existing sync settings.
+
+A first view of uncached artwork waits for the upstream TCGdex transfer, so the
+collection can warm its artwork in the background:
+`services/card_artwork.py` owns the shared key/fetch/store path (used by the
+proxy and the warmer), adding a card to the collection queues a background warm
+of its large artwork, and `python -m scripts.warm_collection_artwork` pre-fills
+every distinct card in the collection (re-runnable, bounded concurrency,
+`--dry-run`).
 
 Manual cards and custom fallback artwork use `private, no-store`. Missing card
 redirects and set placeholders use `no-store`, so a temporary failure does not
