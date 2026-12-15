@@ -329,7 +329,8 @@ def get_set_checklist(
                     "quantity": item.quantity,
                     "condition": item.condition,
                     "variant": item.variant,
-                    "printing_details": [tag.name for tag in item.printing_detail_tags],
+                    "printing_details": [tag.value for tag in item.printing_detail_tags],
+                    "printing_effect": item.printing_effect,
                     "lang": item.lang,
                     "purchase_price": item.purchase_price,
                 }

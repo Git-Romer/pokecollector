@@ -10,6 +10,7 @@ import {
 import { useConfirmDialog } from '../contexts/ConfirmDialogContext'
 import { useSettings } from '../contexts/SettingsContext'
 import Modal from './ui/Modal'
+import PrintingEffectSparkle from './PrintingEffectSparkle'
 
 export default function PrintingDetailTagManager({ isOpen, onClose }) {
   const { t } = useSettings()
@@ -88,7 +89,7 @@ export default function PrintingDetailTagManager({ isOpen, onClose }) {
                   />
                 ) : (
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-text-primary">{tag.name}</p>
+                    <p className="truncate text-sm font-medium text-text-primary">{tag.name}{tag.effect_key && <PrintingEffectSparkle className="ml-1" />}</p>
                     <p className="text-xs text-text-muted">{t('printingDetails.usedBy').replace('{count}', tag.usage_count || 0)}</p>
                   </div>
                 )}
@@ -99,7 +100,7 @@ export default function PrintingDetailTagManager({ isOpen, onClose }) {
                   </>
                 ) : (
                   <>
-                    <button type="button" className="btn-ghost px-2" onClick={() => { setEditingId(tag.id); setName(tag.name) }} aria-label={t('printingDetails.rename')}><Pencil size={15} /></button>
+                    <button type="button" className="btn-ghost px-2" disabled={Boolean(tag.effect_key)} onClick={() => { setEditingId(tag.id); setName(tag.name) }} aria-label={t('printingDetails.rename')}><Pencil size={15} /></button>
                     <button type="button" className="btn-ghost px-2 text-brand-red" disabled={deleteMutation.isPending} onClick={() => requestDelete(tag)} aria-label={t('printingDetails.delete')}><Trash2 size={15} /></button>
                   </>
                 )}

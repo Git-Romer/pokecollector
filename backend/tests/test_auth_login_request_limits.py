@@ -1,7 +1,6 @@
 """Password-login request bounds must run before form parsing."""
 
 import unittest
-from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 from starlette.responses import JSONResponse, Response
@@ -17,11 +16,6 @@ from services.auth_request_limits import (
 class PasswordLoginBodyLimitTests(unittest.TestCase):
     def setUp(self):
         self.received = []
-        # Each case owns its login budget; earlier cases must not make this
-        # body-parsing check stop at the application's outer rate limiter.
-        attempts = patch.object(main.app.state, "_login_attempts", {}, create=True)
-        attempts.start()
-        self.addCleanup(attempts.stop)
 
         async def login_handler(request):
             self.received.append(await request.body())

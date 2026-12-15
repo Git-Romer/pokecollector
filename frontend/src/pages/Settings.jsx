@@ -1,8 +1,10 @@
 import { useState, useRef, useEffect } from 'react'
+import { formatDistanceToNow } from 'date-fns'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Crown, RefreshCw, Download, Upload, Plus, Pencil, Trash2, User, UserCheck, UserX, Copy, Link2, ShieldCheck, Unlink } from 'lucide-react'
 import {
   downloadBackup, restoreBackup, exportCSV,
+  getArtworkStatus, startArtworkRecheck,
   getSetting, setSetting, getTelegramStatus, setAuthMode,
   getUsers, createUser, updateUser, deleteUser, changePassword, changeAvatar, changeUsername,
   getContributors, getSupporters, downloadDebugLog,
@@ -297,6 +299,10 @@ export default function Settings() {
   const [scanDiagnosticsDeleting, setScanDiagnosticsDeleting] = useState(false)
   const [geminiFallbackSaving, setGeminiFallbackSaving] = useState(false)
   const [cardPhotosDeleting, setCardPhotosDeleting] = useState(false)
+  const [sweepPhase, setSweepPhase] = useState('idle')
+  const [sweepError, setSweepError] = useState('')
+  const [sweepResult, setSweepResult] = useState(null)
+  const sweepRunIdRef = useRef(null)
 
   // Notification settings
   const [priceAlertsEnabled, setPriceAlertsEnabled] = useState(false)
@@ -340,6 +346,45 @@ export default function Settings() {
     queryFn: () => getSetting('price_alert_threshold').catch(() => ({ value: '10' })),
   })
 
+  const { data: artworkStatus, dataUpdatedAt: artworkStatusUpdatedAt, isLoading: artworkStatusLoading, isError: artworkStatusError } = useQuery({
+    queryKey: ['artwork-status'],
+    queryFn: getArtworkStatus,
+    enabled: user?.role === 'admin',
+    // Poll only while a sweep is active (started here or elsewhere).
+    refetchInterval: (query) => (query.state.data?.running || sweepPhase === 'running' ? 2500 : false),
+  })
+
+  // Only the accepted run's terminal result confirms completion. Global
+  // counters and an idle worker can change for unrelated reasons.
+  useEffect(() => {
+    if (sweepPhase !== 'running' || !sweepRunIdRef.current) return
+    const run = artworkStatus?.run
+    if (run?.id !== sweepRunIdRef.current) return
+    if (['completed', 'partial', 'failed'].includes(run.state)) finishArtworkSweep(artworkStatus)
+  }, [artworkStatus, artworkStatusUpdatedAt, sweepPhase])
+
+  useEffect(() => {
+    if (sweepPhase !== 'running' || artworkStatus?.run?.id === sweepRunIdRef.current) return
+    // A restart loses process-local progress. Explain the uncertainty rather
+    // than inventing success, and keep the server's duplicate-run protection.
+    const timer = setTimeout(() => {
+      setSweepPhase('idle')
+      setSweepError(t('settings.artworkStatusUnknown'))
+    }, 30000)
+    return () => clearTimeout(timer)
+  }, [sweepPhase, artworkStatus?.run?.id])
+
+  useEffect(() => {
+    if (!artworkStatusError || sweepPhase !== 'running') return
+    // A transient status failure can recover on the next poll; give the query a
+    // few retries before unlocking the action with an explanation.
+    const timeoutId = setTimeout(() => {
+      setSweepPhase('idle')
+      setSweepError(t('settings.artworkStatusError'))
+    }, 15000)
+    return () => clearTimeout(timeoutId)
+  }, [artworkStatusError, sweepPhase])
+
   // Public profile
   const [profilePublic, setProfilePublic] = useState(false)
   const [publicShowValues, setPublicShowValues] = useState(false)
@@ -381,6 +426,35 @@ export default function Settings() {
     queryKey: ['telegram-status'],
     queryFn: () => getTelegramStatus().catch(() => ({ configured: false })),
   })
+
+  // Values supplied by the server environment are not returned by the API, so
+  // the inputs stay empty and say where the value comes from. Typing a value
+  // marks the field dirty and saving it overrides the environment.
+  const telegramBotTokenFromEnvironment = telegramBotTokenData?.source === 'environment'
+  const telegramChatIdFromEnvironment = telegramChatIdData?.source === 'environment'
+  const [telegramSaving, setTelegramSaving] = useState(false)
+  const saveTelegramCredential = async (key, value) => {
+    setTelegramSaving(true)
+    try {
+      await setSetting(key, value)
+      if (key === 'telegram_bot_token') {
+        setTelegramBotToken(value)
+        setTelegramBotTokenDirty(false)
+      } else {
+        setTelegramChatId(value)
+        setTelegramChatIdDirty(false)
+      }
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['setting', key] }),
+        queryClient.invalidateQueries({ queryKey: ['telegram-status'] }),
+      ])
+      toast.success(t('settings.saved'))
+    } catch {
+      toast.error(t('settings.saveFailed'))
+    } finally {
+      setTelegramSaving(false)
+    }
+  }
 
   useEffect(() => {
     if (priceAlertsData?.value) setPriceAlertsEnabled(priceAlertsData.value === 'true')
@@ -607,6 +681,38 @@ export default function Settings() {
     }
   }
 
+  const finishArtworkSweep = (status) => {
+    const run = status.run
+    if (run.state === 'failed') {
+      setSweepError(t('settings.artworkSweepFailed'))
+    } else {
+      setSweepResult({ cardsFixed: run.stats?.cards_updated ?? null, imagelessCards: status.imagelessCards ?? null })
+      if (run.state === 'partial') setSweepError(t('settings.artworkSweepPartial'))
+    }
+    setSweepPhase('done')
+    sweepRunIdRef.current = null
+  }
+
+  const handleArtworkRecheck = async () => {
+    setSweepError('')
+    setSweepResult(null)
+    sweepRunIdRef.current = null
+    setSweepPhase('running')
+    try {
+      const data = await startArtworkRecheck()
+      if (!data?.started) {
+        setSweepPhase('idle')
+        setSweepError(data?.reason || t('settings.artworkRecheckBusy'))
+        return
+      }
+      sweepRunIdRef.current = data.runId
+      queryClient.invalidateQueries({ queryKey: ['artwork-status'] })
+    } catch (err) {
+      setSweepPhase('idle')
+      setSweepError(err.response?.data?.detail || t('settings.artworkRecheckFailed'))
+    }
+  }
+
   const handleDownloadDebugLog = async () => {
     try {
       await downloadDebugLog()
@@ -774,6 +880,14 @@ export default function Settings() {
   const handleAvatarSelect = (avatarId) => {
     avatarMutation.mutate(avatarId)
   }
+
+  const lastArtworkSweepText = artworkStatus?.lastSweepAt
+    ? formatDistanceToNow(new Date(artworkStatus.lastSweepAt), { addSuffix: true })
+    : t('settings.artworkNeverChecked')
+  const lastArtworkSweepTitle = artworkStatus?.lastSweepAt
+    ? new Date(artworkStatus.lastSweepAt).toLocaleString()
+    : undefined
+  const artworkBusy = sweepPhase === 'running' || Boolean(artworkStatus?.running)
 
   return (
     <div className="space-y-6 py-6">
@@ -1319,6 +1433,104 @@ export default function Settings() {
 
       {activeTab === 'sync' && (
         <>
+          {/* ── CARD ARTWORK ── */}
+          <section className="space-y-1">
+            <SectionHeader title={t('settings.sectionArtwork')} />
+            <SettingsCard>
+              <div className="px-4 py-3.5" style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                {artworkStatusError ? (
+                  <p className="text-xs" style={{ color: '#ef4444' }}>{t('settings.artworkStatusError')}</p>
+                ) : (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                    <div
+                      className="rounded-xl px-3 py-2.5"
+                      style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.05)' }}
+                    >
+                      <p className="text-[10px] font-black uppercase tracking-[0.14em] text-text-muted">
+                        {t('settings.artworkCardsMissing')}
+                      </p>
+                      <p className="text-xl font-black text-text-primary mt-1 tabular-nums">
+                        {artworkStatusLoading ? '—' : (artworkStatus?.imagelessCards ?? '—')}
+                      </p>
+                      <p className="text-[11px] text-text-muted mt-0.5">
+                        {artworkStatus?.imagelessSets != null
+                          ? `${artworkStatus.imagelessSets} ${t('settings.artworkSetsAffected')}`
+                          : '\u00a0'}
+                      </p>
+                    </div>
+                    <div
+                      className="rounded-xl px-3 py-2.5"
+                      style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.05)' }}
+                    >
+                      <p className="text-[10px] font-black uppercase tracking-[0.14em] text-text-muted">
+                        {t('settings.artworkSetsPending')}
+                      </p>
+                      <p className="text-xl font-black text-text-primary mt-1 tabular-nums">
+                        {artworkStatusLoading ? '—' : (artworkStatus?.pendingSets ?? '—')}
+                      </p>
+                      <p className="text-[11px] text-text-muted mt-0.5">
+                        {artworkStatus?.dueSets != null
+                          ? `${artworkStatus.dueSets} ${t('settings.artworkSetsDue')}`
+                          : '\u00a0'}
+                      </p>
+                    </div>
+                    <div
+                      className="col-span-2 sm:col-span-1 rounded-xl px-3 py-2.5"
+                      style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.05)' }}
+                    >
+                      <p className="text-[10px] font-black uppercase tracking-[0.14em] text-text-muted">
+                        {t('settings.artworkLastCheck')}
+                      </p>
+                      <p className="text-base font-bold text-text-primary mt-1.5" title={lastArtworkSweepTitle}>
+                        {artworkStatusLoading ? '—' : lastArtworkSweepText}
+                      </p>
+                    </div>
+                  </div>
+                )}
+                <p className="text-[11px] text-text-muted mt-3 leading-relaxed">
+                  {t('settings.artworkWhyMissing')}
+                </p>
+              </div>
+
+              <SettingsRow label={t('settings.artworkRefresh')} description={t('settings.artworkRefreshDesc')} last>
+                <button
+                  onClick={handleArtworkRecheck}
+                  disabled={artworkBusy}
+                  aria-busy={artworkBusy}
+                  className="flex items-center justify-center gap-1.5 w-full sm:w-auto text-xs font-semibold px-3 py-1.5 rounded-lg transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
+                  style={{ background: 'rgba(227,0,11,0.15)', color: '#e3000b', border: '1px solid rgba(227,0,11,0.3)' }}
+                >
+                  <RefreshCw size={13} className={artworkBusy ? 'animate-spin' : ''} />
+                  {artworkBusy ? t('settings.artworkRefreshBusy') : t('settings.artworkRefresh')}
+                </button>
+              </SettingsRow>
+
+              {(artworkBusy || sweepError || sweepResult) && (
+                <div className="-mt-1 px-4 pb-3.5 text-[11px] leading-relaxed" aria-live="polite">
+                  {sweepError && <p style={{ color: '#ef4444' }}>{sweepError}</p>}
+                  {artworkBusy && (
+                    <p className="flex items-center gap-1.5 text-text-muted">
+                      <RefreshCw size={11} className="animate-spin" />
+                      {t('settings.artworkSweepRunning')}
+                    </p>
+                  )}
+                  {!artworkBusy && sweepResult && (
+                    <p className="text-text-muted">
+                      {sweepResult.cardsFixed == null
+                        ? t('settings.artworkSweepFinished')
+                        : sweepResult.cardsFixed > 0
+                          ? `${sweepResult.cardsFixed} ${sweepResult.cardsFixed === 1 ? t('settings.artworkCardSingular') : t('settings.artworkCardPlural')} ${t('settings.artworkSweepGained')}.`
+                          : t('settings.artworkSweepNoNew')}
+                      {sweepResult.imagelessCards != null && (
+                        <> {`${sweepResult.imagelessCards} ${sweepResult.imagelessCards === 1 ? t('settings.artworkCardSingular') : t('settings.artworkCardPlural')} ${t('settings.artworkStillMissing')}`}</>
+                      )}
+                    </p>
+                  )}
+                </div>
+              )}
+            </SettingsCard>
+          </section>
+
           {/* ── 5. DATEN ── */}
           <section className="space-y-1">
             <SectionHeader title={t('settings.sectionData')} />
@@ -1464,27 +1676,43 @@ export default function Settings() {
                 )}
               </SettingsRow>
               <SettingsRow label={t('settings.telegramBotToken')} description={t('settings.telegramBotTokenDesc')}>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap justify-end">
                   <input
                     type="password"
                     value={telegramBotToken}
                     onChange={e => { setTelegramBotToken(e.target.value); setTelegramBotTokenDirty(true) }}
                     placeholder="1234567890:AAF..."
+                    aria-label={t('settings.telegramBotToken')}
                     className="input text-xs font-mono"
                     style={{ minWidth: 0, width: 180 }}
                   />
-                  {telegramBotToken && !telegramBotTokenDirty && (
-                    <span className="text-xs text-green flex-shrink-0">✅</span>
+                  {telegramBotTokenFromEnvironment && !telegramBotTokenDirty && (
+                    <span
+                      className="text-xs text-text-muted flex-shrink-0"
+                      title={t('settings.telegramSetByEnvironmentHint')}
+                    >
+                      {t('settings.telegramSetByEnvironment')}
+                    </span>
+                  )}
+                  {telegramBotTokenData?.source === 'user' && !telegramBotTokenDirty && (
+                    <>
+                      <span className="text-xs text-text-muted">{t('settings.telegramPersonalSetting')}</span>
+                      {user?.role === 'admin' && (
+                        <button
+                          disabled={telegramSaving}
+                          onClick={() => saveTelegramCredential('telegram_bot_token', '')}
+                          className="btn-secondary-sm"
+                          title={t('settings.telegramUseServerHint')}
+                        >
+                          {t('settings.telegramUseServer')}
+                        </button>
+                      )}
+                    </>
                   )}
                   {telegramBotTokenDirty && (
                     <button
-                      onClick={async () => {
-                        await saveSetting('telegram_bot_token', telegramBotToken)
-                        setTelegramBotTokenDirty(false)
-                        queryClient.invalidateQueries({ queryKey: ['setting', 'telegram_bot_token'] })
-                        queryClient.invalidateQueries({ queryKey: ['telegram-status'] })
-                        toast.success(t('settings.apiKeySaved'))
-                      }}
+                      disabled={telegramSaving}
+                      onClick={() => saveTelegramCredential('telegram_bot_token', telegramBotToken)}
                       className="btn-primary-sm flex-shrink-0"
                     >
                       {t('common.save')}
@@ -1493,27 +1721,43 @@ export default function Settings() {
                 </div>
               </SettingsRow>
               <SettingsRow label={t('settings.telegramChatId')} description={t('settings.telegramChatIdDesc')}>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap justify-end">
                   <input
                     type="text"
                     value={telegramChatId}
                     onChange={e => { setTelegramChatId(e.target.value); setTelegramChatIdDirty(true) }}
                     placeholder="-100123456789"
+                    aria-label={t('settings.telegramChatId')}
                     className="input text-xs font-mono"
                     style={{ minWidth: 0, width: 140 }}
                   />
-                  {telegramChatId && !telegramChatIdDirty && (
-                    <span className="text-xs text-green flex-shrink-0">✅</span>
+                  {telegramChatIdFromEnvironment && !telegramChatIdDirty && (
+                    <span
+                      className="text-xs text-text-muted flex-shrink-0"
+                      title={t('settings.telegramSetByEnvironmentHint')}
+                    >
+                      {t('settings.telegramSetByEnvironment')}
+                    </span>
+                  )}
+                  {telegramChatIdData?.source === 'user' && !telegramChatIdDirty && (
+                    <>
+                      <span className="text-xs text-text-muted">{t('settings.telegramPersonalSetting')}</span>
+                      {user?.role === 'admin' && (
+                        <button
+                          disabled={telegramSaving}
+                          onClick={() => saveTelegramCredential('telegram_chat_id', '')}
+                          className="btn-secondary-sm"
+                          title={t('settings.telegramUseServerHint')}
+                        >
+                          {t('settings.telegramUseServer')}
+                        </button>
+                      )}
+                    </>
                   )}
                   {telegramChatIdDirty && (
                     <button
-                      onClick={async () => {
-                        await saveSetting('telegram_chat_id', telegramChatId)
-                        setTelegramChatIdDirty(false)
-                        queryClient.invalidateQueries({ queryKey: ['setting', 'telegram_chat_id'] })
-                        queryClient.invalidateQueries({ queryKey: ['telegram-status'] })
-                        toast.success(t('settings.apiKeySaved'))
-                      }}
+                      disabled={telegramSaving}
+                      onClick={() => saveTelegramCredential('telegram_chat_id', telegramChatId)}
                       className="btn-primary-sm flex-shrink-0"
                     >
                       {t('common.save')}
@@ -1521,6 +1765,9 @@ export default function Settings() {
                   )}
                 </div>
               </SettingsRow>
+              {telegramBotTokenData?.source && telegramChatIdData?.source && telegramBotTokenData.source !== telegramChatIdData.source && (
+                <p className="text-xs text-amber-400 px-4 py-2">{t('settings.telegramMixedSources')}</p>
+              )}
               <SettingsRow
                 label={t('settings.priceAlerts')}
                 description={t('settings.priceAlertsDesc')}

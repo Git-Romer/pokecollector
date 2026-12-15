@@ -154,7 +154,7 @@ export default function CardListItem({
           <div className="text-right">
             {value && (
               <p className="text-sm font-bold text-text-primary leading-tight">
-                <PricingWarningPrice card={card} value={value} variant={typeof variantEffectSource === 'string' ? variantEffectSource : undefined} />
+                <PricingWarningPrice card={card} value={value} variant={typeof variantEffectSource === 'string' ? variantEffectSource : variantEffectSource?.variant} />
               </p>
             )}
             {valueSecondary && (

@@ -5,9 +5,10 @@ import { useSettings } from '../contexts/SettingsContext'
 import { getCollectionOfflineManifest } from '../api/client'
 import { readPwaFlags } from '../pwa/flags'
 import { addUpdateGuard, isOfflineResetting } from '../pwa/register'
-import { createAutomaticCollection } from './automaticCollection'
+import { createAutomaticCollection, shouldWake } from './automaticCollection'
 import { clearCollectionArtwork, downloadCollection, setCollectionCachePolicy } from './collectionDownload'
 import { saveCollectionSnapshot } from './readCache'
+import { configureArtwork } from './accountArtwork'
 
 const Context = createContext(null)
 export const useAutomaticCollection = () => useContext(Context)
@@ -37,7 +38,7 @@ export default function AutomaticCollectionProvider({ children, clearMetadata, o
     const coordinator = createAutomaticCollection({
       getManifest: signal => getCollectionOfflineManifest(signal),
       download: options => downloadCollection({
-        ...options, userId,
+        ...options, userId, token,
         saveMetadata: items => saveCollectionSnapshot(queryClient, items, { origin, userId, isCurrentUser: options.isCurrentUser }),
       }),
       setPolicy: value => setCollectionCachePolicy(value),
@@ -50,7 +51,8 @@ export default function AutomaticCollectionProvider({ children, clearMetadata, o
     onController(coordinator)
     const removeGuard = addUpdateGuard(() => coordinator.busy())
     let debounce
-    const wake = () => {
+    const wake = (event) => {
+      if (!shouldWake(event)) return
       if (document.visibilityState === 'visible') coordinator.run()
       else coordinator.pause()
     }
@@ -81,7 +83,10 @@ export default function AutomaticCollectionProvider({ children, clearMetadata, o
     }
   }, [supported, loaded, userId, status, queryClient, clearMetadata, onController])
 
-  useEffect(() => { instance.current?.configure(enabled) }, [enabled, supported, loaded, userId, status])
+  useEffect(() => {
+    if (loaded && !enabled) configureArtwork(false).catch(() => {})
+    instance.current?.configure(enabled)
+  }, [enabled, supported, loaded, userId, status])
 
   const stop = async () => {
     await instance.current?.stop()

@@ -49,6 +49,16 @@ test('maskable and apple-touch icons are opaque', () => {
   assert.equal(apple.height, 180);
 });
 
+test('index.html asks Chrome to reflow layout for its own UI', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const content = html.match(/<meta name="viewport" content="([^"]+)"/)?.[1];
+  assert.ok(content, 'viewport meta is missing');
+  const tokens = content.split(',').map((token) => token.trim());
+  // dvh sizing and fixed inset-0 overlays are only correct if the layout
+  // viewport shrinks when the address bar or keyboard covers part of the page.
+  assert.ok(tokens.includes('interactive-widget=resizes-content'), 'interactive-widget=resizes-content is missing');
+});
+
 test('index.html has the iOS meta tags and no cache-busting query strings', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.ok(!html.includes('?v='));
