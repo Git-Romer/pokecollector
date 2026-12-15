@@ -37,6 +37,33 @@ class ArtworkSweepTests(unittest.TestCase):
     def tearDown(self):
         self.db.close()
 
+    def test_partial_fallback_becomes_consistent_native_artwork(self):
+        set_obj = self._add_set("sv1", lang="de")
+        card = self._add_card("sv1", "1", lang="de", images_small="https://assets.example.test/en/low.webp",
+                              image_source_lang="en", price_market=12.5)
+        self.db.commit()
+        with mock.patch.object(pokemon_api, "get_set_card_briefs", return_value=[_brief("sv1-1", "https://assets.example.test/de/native")]):
+            result = artwork_backfill.sweep_set(self.db, set_obj)
+        self.assertEqual(result["cards_updated"], 1)
+        self.db.refresh(card)
+        self.assertEqual(card.images_small, "https://assets.example.test/de/native/low.webp")
+        self.assertEqual(card.images_large, "https://assets.example.test/de/native/high.webp")
+        self.assertIsNone(card.image_source_lang)
+        self.assertEqual(card.price_market, 12.5)
+
+    def test_status_matches_actual_run_and_reports_failed_sets(self):
+        set_obj = self._add_set("sv1")
+        self._add_card("sv1", "1")
+        self.db.commit()
+        with mock.patch.object(pokemon_api, "get_set_card_briefs", side_effect=RuntimeError("unavailable")):
+            stats = artwork_backfill.run_artwork_sweep(self.db, limit=1)
+        status = artwork_backfill.artwork_status(self.db)
+        self.assertIn("run", status)
+        self.assertEqual(status["run"]["state"], "partial")
+        self.assertEqual(status["run"]["stats"], stats)
+        self.assertTrue(status["run"]["id"])
+        self.assertFalse(status["running"])
+
     # -- fixtures ---------------------------------------------------------
 
     def _add_set(self, set_id: str, *, lang: str = "en", attempts: int = 0,
@@ -105,6 +132,15 @@ class ArtworkSweepTests(unittest.TestCase):
         # Existing artwork is never rewritten.
         self.assertEqual(existing.images_small, "https://old.example.test/2/low.webp")
         self.assertEqual(existing.images_large, "https://old.example.test/2/high.webp")
+
+    def test_completes_matching_partial_art_without_replacing_existing_url(self):
+        set_obj = self._add_set("sv1")
+        card = self._add_card("sv1", "1", images_small="https://assets.example.test/sv/1/low.webp")
+        self.db.commit()
+        result, _ = self._sweep(set_obj)
+        self.assertEqual(result["cards_updated"], 1)
+        self.assertEqual(card.images_small, "https://assets.example.test/sv/1/low.webp")
+        self.assertEqual(card.images_large, "https://assets.example.test/sv/1/high.webp")
 
     def test_clears_manual_artwork_and_custom_cache_when_real_art_lands(self):
         set_obj = self._add_set("sv1")
@@ -205,6 +241,19 @@ class ArtworkSweepTests(unittest.TestCase):
         self.assertEqual(forced["sets_checked"], 1)
         self.assertEqual(forced["cards_updated"], 1)
 
+    def test_first_empty_check_waits_three_days_then_seven(self):
+        set_obj = self._add_set("sv1")
+        self._add_card("sv1", "1")
+        self.db.commit()
+        with mock.patch.object(pokemon_api, "get_set_card_briefs", return_value=[]):
+            artwork_backfill.sweep_set(self.db, set_obj)
+        self.assertEqual(artwork_backfill.backoff_days(set_obj.artwork_check_attempts), 3)
+        set_obj.artwork_checked_at = _days_ago(4)
+        self.assertTrue(artwork_backfill.is_set_due(set_obj))
+        with mock.patch.object(pokemon_api, "get_set_card_briefs", return_value=[]):
+            artwork_backfill.sweep_set(self.db, set_obj)
+        self.assertEqual(artwork_backfill.backoff_days(set_obj.artwork_check_attempts), 7)
+
     def test_backoff_is_capped_at_ninety_days(self):
         set_obj = self._add_set("sv1", attempts=99, checked_at=_days_ago(89))
         self.assertFalse(artwork_backfill.is_set_due(set_obj))
@@ -266,6 +315,15 @@ class ArtworkSweepTests(unittest.TestCase):
         self.assertIsNotNone(card.images_large)
 
     # -- whole-sweep behaviour -------------------------------------------
+
+    def test_rejects_unbounded_or_malformed_limits(self):
+        self._add_set("sv1")
+        self._add_card("sv1", "1")
+        self.db.commit()
+        for limit in (0, -1, True, 41, "2"):
+            with self.subTest(limit=limit), mock.patch.object(pokemon_api, "get_set_card_briefs", return_value=[]):
+                with self.assertRaises(ValueError):
+                    artwork_backfill.run_artwork_sweep(self.db, limit=limit)
 
     def test_sweep_continues_past_a_failing_set(self):
         bad = self._add_set("aaa")
@@ -359,12 +417,13 @@ class SetCardBriefsTests(unittest.TestCase):
         self.assertTrue(args[0].endswith("/de/cards"))
         self.assertEqual(kwargs["params"], {"set": "sv1"})
 
-    def test_returns_empty_list_for_non_list_payload(self):
+    def test_rejects_non_list_payload_without_claiming_no_artwork(self):
         client = mock.MagicMock()
         client.__enter__.return_value = client
         client.get.return_value.json.return_value = {"message": "not a list"}
         with mock.patch.object(pokemon_api.httpx, "Client", return_value=client):
-            self.assertEqual(pokemon_api.get_set_card_briefs("sv1"), [])
+            with self.assertRaises(ValueError):
+                pokemon_api.get_set_card_briefs("sv1")
 
 
 if __name__ == "__main__":

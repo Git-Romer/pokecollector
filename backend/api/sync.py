@@ -244,25 +244,29 @@ def trigger_artwork_recheck(
     """Recheck set artwork now. Body: {"setIds": [...], "limit": 40}. Admin only."""
     if current_user.role != "admin":
         raise HTTPException(status_code=403, detail="Admin access required")
-    from services.artwork_backfill import is_sweep_running, run_artwork_sweep
-
-    if is_sweep_running():
-        return {"started": False, "reason": "Artwork sweep already running"}
+    from services.artwork_backfill import reserve_artwork_sweep, run_artwork_sweep
 
     body = body or {}
-    set_ids = [str(sid) for sid in (body.get("setIds") or []) if sid] or None
+    set_ids = body.get("setIds")
+    if set_ids is not None and (
+        not isinstance(set_ids, list) or len(set_ids) > 40
+        or any(not isinstance(sid, str) or not sid.strip() or len(sid) > 200 for sid in set_ids)
+    ):
+        raise HTTPException(status_code=422, detail="setIds must be a list of up to 40 nonempty string IDs (200 characters each)")
+    set_ids = set_ids or None
     limit = body.get("limit")
-    if limit is not None:
-        try:
-            limit = int(limit)
-        except (TypeError, ValueError):
-            raise HTTPException(status_code=422, detail="limit must be an integer")
+    if limit is not None and (type(limit) is not int or not 1 <= limit <= 40):
+        raise HTTPException(status_code=422, detail="limit must be an integer between 1 and 40")
+
+    run_id = reserve_artwork_sweep()
+    if run_id is None:
+        return {"started": False, "reason": "Artwork sweep already running"}
 
     def run_sweep():
         try:
-            run_artwork_sweep(limit=limit, set_ids=set_ids, force=True)
+            run_artwork_sweep(limit=limit, set_ids=set_ids, force=True, _run_id=run_id)
         except Exception:
             logger.exception("Background artwork sweep failed")
 
     background_tasks.add_task(run_sweep)
-    return {"started": True, "status": "started"}
+    return {"started": True, "status": "queued", "runId": run_id}

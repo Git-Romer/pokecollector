@@ -18,7 +18,7 @@ from typing import Iterable, Optional
 import httpx
 from sqlalchemy.orm import Session
 
-from database import SessionLocal
+from database import SessionLocal, release_idle_connection
 from models import Card, ImageCache
 
 logger = logging.getLogger(__name__)
@@ -63,6 +63,7 @@ def get_or_fetch_card_image(
     if cached:
         return cached.data, cached.content_type
 
+    release_idle_connection(db)
     try:
         resp = (client or _client).get(url)
         resp.raise_for_status()
@@ -105,9 +106,11 @@ def warm_card_artwork(
     is gone. Re-running is cheap because cached keys are skipped.
     """
     owns_session = db is None
-    session = db or SessionLocal()
+    session = db
     warmed = False
     try:
+        if owns_session:
+            session = SessionLocal()
         card = session.query(Card).filter(Card.id == card_id).first()
         if card is None:
             logger.debug("Artwork warm skipped missing card %s", card_id)
@@ -116,11 +119,13 @@ def warm_card_artwork(
             logger.debug("Artwork warm skipped custom card %s", card_id)
             return False
 
-        for size in sizes:
-            url = _card_image_url(card, size)
+        # A cache write/release expires ORM state. Resolve all plain values
+        # before fetching so a second size cannot reacquire an idle connection.
+        sources = [(size, _card_image_url(card, size)) for size in sizes]
+        for size, url in sources:
             if not url:
                 continue
-            key = card_image_cache_key(card.id, size, url)
+            key = card_image_cache_key(card_id, size, url)
             if session.query(ImageCache.id).filter(ImageCache.image_key == key).first():
                 continue
             try:
@@ -139,5 +144,5 @@ def warm_card_artwork(
             pass
         return False
     finally:
-        if owns_session:
+        if owns_session and session is not None:
             session.close()

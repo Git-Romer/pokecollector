@@ -302,9 +302,7 @@ export default function Settings() {
   const [sweepPhase, setSweepPhase] = useState('idle')
   const [sweepError, setSweepError] = useState('')
   const [sweepResult, setSweepResult] = useState(null)
-  const sweepBaselineRef = useRef(null)
-  const sweepSeenRunningRef = useRef(false)
-  const sweepIdlePollsRef = useRef(0)
+  const sweepRunIdRef = useRef(null)
 
   // Notification settings
   const [priceAlertsEnabled, setPriceAlertsEnabled] = useState(false)
@@ -356,28 +354,25 @@ export default function Settings() {
     refetchInterval: (query) => (query.state.data?.running || sweepPhase === 'running' ? 2500 : false),
   })
 
-  // A sweep runs in the background and only reports `running` plus refreshed
-  // counters, so completion is inferred from the running flag or a new
-  // lastSweepAt timestamp. Four idle polls (~10 s) cover a sweep that finishes
-  // before the first poll observes it.
+  // Only the accepted run's terminal result confirms completion. Global
+  // counters and an idle worker can change for unrelated reasons.
   useEffect(() => {
-    if (sweepPhase !== 'running' || !artworkStatus) return
-    if (artworkStatus.running) {
-      sweepSeenRunningRef.current = true
-      sweepIdlePollsRef.current = 0
-      return
-    }
-    const baseline = sweepBaselineRef.current
-    const sweepTimeChanged = Boolean(
-      baseline?.lastSweepAt && artworkStatus.lastSweepAt !== baseline.lastSweepAt,
-    )
-    if (sweepTimeChanged || sweepSeenRunningRef.current) {
-      finishArtworkSweep(artworkStatus)
-      return
-    }
-    sweepIdlePollsRef.current += 1
-    if (sweepIdlePollsRef.current >= 4) finishArtworkSweep(artworkStatus)
+    if (sweepPhase !== 'running' || !sweepRunIdRef.current) return
+    const run = artworkStatus?.run
+    if (run?.id !== sweepRunIdRef.current) return
+    if (['completed', 'partial', 'failed'].includes(run.state)) finishArtworkSweep(artworkStatus)
   }, [artworkStatus, artworkStatusUpdatedAt, sweepPhase])
+
+  useEffect(() => {
+    if (sweepPhase !== 'running' || artworkStatus?.run?.id === sweepRunIdRef.current) return
+    // A restart loses process-local progress. Explain the uncertainty rather
+    // than inventing success, and keep the server's duplicate-run protection.
+    const timer = setTimeout(() => {
+      setSweepPhase('idle')
+      setSweepError(t('settings.artworkStatusUnknown'))
+    }, 30000)
+    return () => clearTimeout(timer)
+  }, [sweepPhase, artworkStatus?.run?.id])
 
   useEffect(() => {
     if (!artworkStatusError || sweepPhase !== 'running') return
@@ -687,23 +682,21 @@ export default function Settings() {
   }
 
   const finishArtworkSweep = (status) => {
-    const baseline = sweepBaselineRef.current
-    const cardsFixed = baseline && Number.isFinite(baseline.imagelessCards) && Number.isFinite(status.imagelessCards)
-      ? Math.max(0, baseline.imagelessCards - status.imagelessCards)
-      : null
-    setSweepResult({ cardsFixed, imagelessCards: status.imagelessCards ?? null })
+    const run = status.run
+    if (run.state === 'failed') {
+      setSweepError(t('settings.artworkSweepFailed'))
+    } else {
+      setSweepResult({ cardsFixed: run.stats?.cards_updated ?? null, imagelessCards: status.imagelessCards ?? null })
+      if (run.state === 'partial') setSweepError(t('settings.artworkSweepPartial'))
+    }
     setSweepPhase('done')
-    sweepBaselineRef.current = null
+    sweepRunIdRef.current = null
   }
 
   const handleArtworkRecheck = async () => {
     setSweepError('')
     setSweepResult(null)
-    sweepBaselineRef.current = artworkStatus
-      ? { imagelessCards: artworkStatus.imagelessCards, lastSweepAt: artworkStatus.lastSweepAt }
-      : null
-    sweepSeenRunningRef.current = false
-    sweepIdlePollsRef.current = 0
+    sweepRunIdRef.current = null
     setSweepPhase('running')
     try {
       const data = await startArtworkRecheck()
@@ -712,6 +705,7 @@ export default function Settings() {
         setSweepError(data?.reason || t('settings.artworkRecheckBusy'))
         return
       }
+      sweepRunIdRef.current = data.runId
       queryClient.invalidateQueries({ queryKey: ['artwork-status'] })
     } catch (err) {
       setSweepPhase('idle')

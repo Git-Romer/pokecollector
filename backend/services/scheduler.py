@@ -53,10 +53,13 @@ def _get_artwork_sweep_interval_hours() -> int:
     try:
         from database import SessionLocal
         from models import Setting
+        from services.artwork_backfill import MAX_SWEEP_INTERVAL_HOURS
         with SessionLocal() as db:
             row = db.query(Setting).filter(Setting.key == "artwork_sweep_interval_hours").first()
             if row:
-                return int(row.value)
+                value = int(row.value)
+                if 1 <= value <= MAX_SWEEP_INTERVAL_HOURS:
+                    return value
     except Exception:
         pass
     return _DEFAULT_ARTWORK_SWEEP_INTERVAL_HOURS
@@ -66,11 +69,9 @@ def _get_artwork_sweep_batch_size() -> int:
     """Read the per-sweep set limit from DB settings."""
     try:
         from database import SessionLocal
-        from models import Setting
+        from services.artwork_backfill import _batch_size
         with SessionLocal() as db:
-            row = db.query(Setting).filter(Setting.key == "artwork_sweep_batch_size").first()
-            if row:
-                return int(row.value)
+            return _batch_size(db)
     except Exception:
         pass
     return _DEFAULT_ARTWORK_SWEEP_BATCH_SIZE

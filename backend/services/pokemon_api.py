@@ -346,7 +346,9 @@ def get_set_card_briefs(tcg_id: str, lang: str = "en") -> List[Dict]:
         response = client.get(f"{base_url}/cards", params={"set": tcg_id})
         response.raise_for_status()
         payload = response.json()
-    return payload if isinstance(payload, list) else []
+    if not isinstance(payload, list):
+        raise ValueError("TCGdex returned an invalid card list")
+    return payload
 
 
 def strip_lang_suffix(card_db_id: str) -> tuple:

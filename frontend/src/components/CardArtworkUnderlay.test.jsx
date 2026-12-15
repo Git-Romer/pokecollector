@@ -12,6 +12,12 @@ import { resolveCardArtworkUnderlay } from '../utils/imageUrl'
 
 const queryState = vi.hoisted(() => ({ useQuery: vi.fn() }))
 
+// Render contract only: authenticated/offline resolution is exercised by its
+// own browser tests; these assertions must never require raw private URLs.
+vi.mock('./useCardImageSource', () => ({
+  useCardImageSource: (source, enabled) => ({ src: enabled ? source : null, failed: false }),
+}))
+
 vi.mock('@tanstack/react-query', async importOriginal => {
   const actual = await importOriginal()
   return { ...actual, useQuery: queryState.useQuery }

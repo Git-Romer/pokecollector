@@ -7,22 +7,25 @@ even though the set detail now carries image URLs.
 
 This module asks TCGdex for one set's full card list (``/cards?set=...``, one
 request, image base URLs included) and fills only the cards whose artwork is
-still missing locally. It never rewrites a card that already has official
-artwork, so it is safe to run repeatedly alongside a normal sync. Sets are
-revisited on a backoff schedule because most of them genuinely have no art to
-publish.
+still missing locally. Existing native artwork is preserved; a partially
+populated cross-language fallback is replaced with a consistent native pair
+when available. Sets are revisited on a backoff schedule because most of them
+genuinely have no art to publish.
 """
 
 from __future__ import annotations
 
 import datetime
 import logging
+import threading
+import uuid
 from typing import Iterable, Optional
 
 from sqlalchemy import case, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from database import release_idle_connection
 from models import Card, CollectionItem, ImageCache, Set, Setting, WishlistItem
 from services import pokemon_api
 from services.card_visibility import sync_set_filter
@@ -34,10 +37,54 @@ logger = logging.getLogger(__name__)
 ARTWORK_BACKOFF_DAYS = (3, 7, 14, 30, 90)
 
 DEFAULT_SWEEP_BATCH_SIZE = 40
+MAX_SWEEP_BATCH_SIZE = 40
+MAX_SWEEP_INTERVAL_HOURS = 8760  # Bound configuration arithmetic to one year.
 SETTING_BATCH_SIZE = "artwork_sweep_batch_size"
 SETTING_LAST_SWEEP_AT = "artwork_sweep_last_run_at"
 
-_running = False
+# Queue reservation and scheduled execution share one process-local owner.
+_run_lock = threading.Lock()
+_active_run_id = None
+_run_snapshot = None
+
+
+def reserve_artwork_sweep():
+    global _active_run_id, _run_snapshot
+    with _run_lock:
+        if _active_run_id is not None:
+            return None
+        _active_run_id = uuid.uuid4().hex
+        _run_snapshot = {"id": _active_run_id, "state": "queued", "stats": None}
+        return _active_run_id
+
+
+def _update_run(run_id, state, stats=None):
+    global _run_snapshot
+    with _run_lock:
+        if _active_run_id == run_id:
+            _run_snapshot = {"id": run_id, "state": state, "stats": dict(stats) if stats else None}
+
+
+def _claim_artwork_sweep(run_id, stats):
+    global _run_snapshot
+    with _run_lock:
+        if (_active_run_id != run_id or not _run_snapshot
+                or _run_snapshot["state"] != "queued"):
+            return False
+        _run_snapshot = {"id": run_id, "state": "running", "stats": dict(stats)}
+        return True
+
+
+def _status_snapshot():
+    with _run_lock:
+        return {**_run_snapshot, "stats": dict(_run_snapshot["stats"]) if _run_snapshot["stats"] else None} if _run_snapshot else None
+
+
+def _release_artwork_sweep(run_id):
+    global _active_run_id
+    with _run_lock:
+        if _active_run_id == run_id:
+            _active_run_id = None
 
 
 def _as_utc_naive(value: Optional[datetime.datetime]) -> Optional[datetime.datetime]:
@@ -62,7 +109,8 @@ def _not_custom_card_filter():
 
 
 def _missing_art_filter():
-    return or_(Card.images_large.is_(None), Card.images_large == "")
+    return or_(Card.images_large.is_(None), Card.images_large == "",
+               Card.images_small.is_(None), Card.images_small == "")
 
 
 def _tracked_card_filter():
@@ -117,7 +165,7 @@ def _candidate_sets(db: Session, *, set_ids: Optional[Iterable[str]] = None) -> 
 def backoff_days(attempts: Optional[int]) -> int:
     """Days to wait after ``attempts`` consecutive unsuccessful checks."""
     try:
-        index = int(attempts or 0)
+        index = max(0, int(attempts or 0) - 1)
     except (TypeError, ValueError):
         index = 0
     index = max(0, min(index, len(ARTWORK_BACKOFF_DAYS) - 1))
@@ -143,12 +191,10 @@ def _apply_briefs(db: Session, set_obj: Set, briefs: list) -> int:
             Card.lang == lang,
             Card.tcg_card_id.isnot(None),
             _not_custom_card_filter(),
-            # Artwork is written as a pair from one base URL, so only cards with
-            # no artwork at all are filled. A card that already has either URL
-            # is never rewritten.
-            or_(Card.images_small.is_(None), Card.images_small == ""),
             _missing_art_filter(),
         )
+        .populate_existing()
+        .with_for_update()
         .all()
     )
     by_tcg_id = {card.tcg_card_id: card for card in missing}
@@ -167,11 +213,14 @@ def _apply_briefs(db: Session, set_obj: Set, briefs: list) -> int:
         card = by_tcg_id.get(tcg_card_id)
         if card is None:
             continue
-        if card.images_small or card.images_large:
+        if card.images_small and card.images_large:
             continue
 
-        card.images_small = f"{image}/low.webp"
-        card.images_large = f"{image}/high.webp"
+        # Preserve existing native URLs. A partial cross-language fallback
+        # must become one consistent native pair before its source marker clears.
+        fallback = bool(card.image_source_lang)
+        card.images_small = f"{image}/low.webp" if fallback else card.images_small or f"{image}/low.webp"
+        card.images_large = f"{image}/high.webp" if fallback else card.images_large or f"{image}/high.webp"
         card.image_source_lang = None
         card.custom_image_url = None
         card.updated_at = now
@@ -211,25 +260,34 @@ def sweep_set(db: Session, set_obj: Set) -> dict:
     still cannot abort a sweep.
     """
     result = {"set_id": set_obj.id, "cards_updated": 0, "failed": False, "error": None}
+    set_id, tcg_set_id, lang = set_obj.id, set_obj.tcg_set_id, set_obj.lang or "en"
     briefs: list = []
-    if not set_obj.tcg_set_id:
+    if not tcg_set_id:
         result.update(failed=True, error="set has no TCGdex id")
-        logger.warning("Artwork sweep skipped set %s: no TCGdex id", set_obj.id)
+        logger.warning("Artwork sweep skipped set %s: no TCGdex id", set_id)
     else:
         try:
-            briefs = pokemon_api.get_set_card_briefs(set_obj.tcg_set_id, set_obj.lang or "en")
+            release_idle_connection(db)
+            briefs = pokemon_api.get_set_card_briefs(tcg_set_id, lang)
         except Exception as exc:  # network/API failure: report it, keep sweeping
             result["failed"] = True
             result["error"] = f"{type(exc).__name__}: {exc}"
-            logger.warning("Artwork sweep could not fetch set %s: %s", set_obj.id, result["error"])
+            logger.warning("Artwork sweep could not fetch set %s: %s", set_id, result["error"])
 
+    # Refetch after transport: a normal catalogue sync may have updated or
+    # removed this set while no connection was checked out.
+    set_obj = db.query(Set).populate_existing().filter(Set.id == set_id).first()
+    if set_obj is None:
+        result.update(failed=True, error="set no longer exists")
+        db.rollback()
+        return result
     if not result["failed"]:
         try:
             result["cards_updated"] = _apply_briefs(db, set_obj, briefs)
         except Exception as exc:  # never abort the sweep on one malformed set
             db.rollback()
             result.update(cards_updated=0, failed=True, error=f"{type(exc).__name__}: {exc}")
-            logger.warning("Artwork sweep could not update set %s: %s", set_obj.id, result["error"])
+            logger.warning("Artwork sweep could not update set %s: %s", set_id, result["error"])
 
     _record_check(
         db,
@@ -242,7 +300,7 @@ def sweep_set(db: Session, set_obj: Set) -> dict:
     except IntegrityError:
         db.rollback()
         result.update(cards_updated=0, failed=True, error="integrity error while saving artwork")
-        logger.warning("Artwork sweep rolled back set %s after an integrity error", set_obj.id)
+        logger.warning("Artwork sweep rolled back set %s after an integrity error", set_id)
     except Exception as exc:  # pragma: no cover - defensive
         db.rollback()
         result.update(
@@ -250,7 +308,7 @@ def sweep_set(db: Session, set_obj: Set) -> dict:
             failed=True,
             error=f"{type(exc).__name__}: {exc}",
         )
-        logger.warning("Artwork sweep rolled back set %s: %s", set_obj.id, result["error"])
+        logger.warning("Artwork sweep rolled back set %s: %s", set_id, result["error"])
     return result
 
 
@@ -259,7 +317,9 @@ def _batch_size(db: Session) -> int:
     try:
         row = db.query(Setting).filter(Setting.key == SETTING_BATCH_SIZE).first()
         if row:
-            return max(1, int(row.value))
+            value = int(row.value)
+            if 1 <= value <= MAX_SWEEP_BATCH_SIZE:
+                return value
     except (TypeError, ValueError):
         pass
     except Exception:  # pragma: no cover - settings table unavailable
@@ -282,7 +342,8 @@ def _record_sweep_finished(db: Session) -> None:
 
 
 def is_sweep_running() -> bool:
-    return _running
+    with _run_lock:
+        return _active_run_id is not None
 
 
 def run_artwork_sweep(
@@ -291,39 +352,43 @@ def run_artwork_sweep(
     limit: Optional[int] = None,
     set_ids: Optional[Iterable[str]] = None,
     force: bool = False,
+    _run_id: Optional[str] = None,
 ) -> dict:
     """Sweep up to ``limit`` due sets, committing one set at a time.
 
-    ``force`` ignores the backoff (a manual recheck). ``limit`` of 0 or less
-    means "no limit"; ``None`` uses the ``artwork_sweep_batch_size`` setting.
+    ``force`` ignores the backoff (a manual recheck). ``None`` uses the
+    ``artwork_sweep_batch_size`` setting. Every run remains bounded to 40 sets.
     """
-    global _running
-
+    if limit is not None and (type(limit) is not int or not 1 <= limit <= MAX_SWEEP_BATCH_SIZE):
+        raise ValueError("limit must be an integer between 1 and 40")
+    run_id = _run_id or reserve_artwork_sweep()
+    if run_id is None:
+        return {"started": False, "reason": "Artwork sweep already running"}
     owns_session = db is None
-    if owns_session:
-        from database import SessionLocal
-
-        db = SessionLocal()
-
     stats = {"sets_checked": 0, "sets_failed": 0, "cards_updated": 0, "remaining": 0}
-    _running = True
+    if not _claim_artwork_sweep(run_id, stats):
+        return {"started": False, "reason": "Artwork sweep reservation is no longer queued"}
     try:
+        if owns_session:
+            from database import SessionLocal
+            db = SessionLocal()
         if limit is None:
             limit = _batch_size(db)
 
         now = datetime.datetime.utcnow()
         candidates = _candidate_sets(db, set_ids=set_ids)
         due = [set_obj for set_obj in candidates if force or is_set_due(set_obj, now=now)]
-        selected = due if limit is None or limit <= 0 else due[:limit]
+        selected = due[:limit]
         stats["remaining"] = max(0, len(due) - len(selected))
 
         for set_obj in selected:
+            set_id = set_obj.id
             stats["sets_checked"] += 1
             try:
                 result = sweep_set(db, set_obj)
             except Exception:  # pragma: no cover - defensive; sweep_set catches its own
                 db.rollback()
-                logger.exception("Artwork sweep crashed on set %s", set_obj.id)
+                logger.exception("Artwork sweep crashed on set %s", set_id)
                 stats["sets_failed"] += 1
                 continue
             stats["cards_updated"] += result["cards_updated"]
@@ -331,10 +396,14 @@ def run_artwork_sweep(
                 stats["sets_failed"] += 1
 
         _record_sweep_finished(db)
+        _update_run(run_id, "partial" if stats["sets_failed"] else "completed", stats)
         return stats
+    except Exception:
+        _update_run(run_id, "failed", stats)
+        raise
     finally:
-        _running = False
-        if owns_session:
+        _release_artwork_sweep(run_id)
+        if owns_session and db is not None:
             db.close()
 
 
@@ -377,6 +446,7 @@ def artwork_status(db: Optional[Session] = None) -> dict:
             "dueSets": due,
             "lastSweepAt": _last_sweep_at(db),
             "running": is_sweep_running(),
+            "run": _status_snapshot(),
         }
     finally:
         if owns_session:

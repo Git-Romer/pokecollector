@@ -106,6 +106,31 @@ class CardArtworkWarmTests(unittest.TestCase):
 
         self.assertEqual(self.db.query(ImageCache).count(), 0)
 
+    def test_queued_warm_survives_closed_request_session(self):
+        self._card()
+        background = BackgroundTasks()
+        with (
+            patch("api.collection.ensure_card_exists"),
+            patch("api.collection._annotate_collection_item", side_effect=lambda db, user, item: item),
+        ):
+            add_to_collection(
+                CollectionItemCreate(card_id="sv1-1_en", quantity=1, lang="en"),
+                current_user=self.user, db=self.db, background=background,
+            )
+        self.db.close()
+        response = MagicMock()
+        response.headers = {"content-type": "image/webp"}
+        response.content = b"background-artwork"
+        with (
+            patch("services.card_artwork.SessionLocal", side_effect=self.Session) as session_factory,
+            patch("services.card_artwork._client.get", return_value=response),
+        ):
+            task = background.tasks[0]
+            self.assertTrue(task.func(*task.args, **task.kwargs))
+        session_factory.assert_called_once_with()
+        with self.Session() as verification:
+            self.assertEqual(verification.query(ImageCache).one().data, b"background-artwork")
+
     def test_add_to_collection_enqueues_one_warm_task_for_the_added_card(self):
         self._card()
         background = BackgroundTasks()

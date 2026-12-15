@@ -205,12 +205,14 @@ def _coerce_setting_value(key: str, value) -> str:
     }:
         return "true" if str(value).lower() in {"true", "1", "yes", "on"} else "false"
     if key in ("artwork_sweep_interval_hours", "artwork_sweep_batch_size"):
+        from services.artwork_backfill import MAX_SWEEP_BATCH_SIZE, MAX_SWEEP_INTERVAL_HOURS
+        maximum = MAX_SWEEP_BATCH_SIZE if key == "artwork_sweep_batch_size" else MAX_SWEEP_INTERVAL_HOURS
         try:
             parsed = int(str(value).strip())
         except (TypeError, ValueError):
             raise HTTPException(status_code=422, detail=f"{key} must be a positive integer")
-        if parsed < 1:
-            raise HTTPException(status_code=422, detail=f"{key} must be a positive integer")
+        if not 1 <= parsed <= maximum:
+            raise HTTPException(status_code=422, detail=f"{key} must be an integer between 1 and {maximum}")
         return str(parsed)
     if key == "portfolio_display_mode":
         normalized = str(value).strip().lower()
