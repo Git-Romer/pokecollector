@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import datetime
 import io
 import os
@@ -241,6 +242,10 @@ async def create_scan_job(
     )
 
     raw_total = 0
+    # The image work (decode, re-encode, write) takes CPU and disk time per
+    # photo, so it runs on worker threads: on the event loop it would stall
+    # every other request for as long as it took.
+    job_id = job.id
     try:
         for position, upload in enumerate(uploads):
             raw = await read_limited_upload(
@@ -248,8 +253,8 @@ async def create_scan_job(
                 remaining_job_bytes=MAX_JOB_BYTES - raw_total,
             )
             raw_total += len(raw)
-            sanitized = sanitize_image_bytes(raw)
-            relative_path, byte_size = store_sanitized_image(job.id, sanitized)
+            sanitized = await asyncio.to_thread(sanitize_image_bytes, raw)
+            relative_path, byte_size = await asyncio.to_thread(store_sanitized_image, job_id, sanitized)
             db.add(
                 ScanJobItem(
                     job_id=job.id,

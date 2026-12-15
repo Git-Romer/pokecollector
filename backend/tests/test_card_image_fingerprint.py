@@ -1,12 +1,17 @@
 import hashlib
+import json
+import types
 import unittest
+from unittest.mock import patch
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
+from starlette.requests import Request
 
+from api import images
 from api.images import router as images_router
 from database import Base, get_db
 from models import Card, ImageCache, Set
@@ -112,6 +117,53 @@ class CardImageFingerprintTests(unittest.TestCase):
         response = self.client.get("/api/images/card/manual-card/fingerprint")
 
         self.assertEqual(response.status_code, 404)
+
+
+class _VanishingCard:
+    """A card whose identity columns are gone once the image fetch committed."""
+
+    def __init__(self):
+        self.gone = False
+        self.tcg_card_id = "sv1-1"
+        self.lang = "en"
+        self.is_custom = False
+        self.image_source_lang = None
+        self.images_large = "https://assets.tcgdex.net/en/sv/sv01/1/high.webp"
+
+    def __getattribute__(self, name):
+        if name in ("tcg_card_id", "lang") and object.__getattribute__(self, "gone"):
+            raise RuntimeError("the card row was re-read after the image fetch")
+        return object.__getattribute__(self, name)
+
+
+class FingerprintSurvivesCacheCommitTests(unittest.TestCase):
+    def test_fingerprint_reads_card_fields_before_the_fetch_commits(self):
+        card = _VanishingCard()
+
+        class _Db:
+            def query(self, _model):
+                return types.SimpleNamespace(
+                    filter=lambda *_args: types.SimpleNamespace(first=lambda: card)
+                )
+
+        def fetch(_db, _key, _url):
+            # What a read after the cache commit would see: the row is gone.
+            card.gone = True
+            return b"exact large image bytes", "image/webp"
+
+        request = Request({"type": "http", "method": "GET", "path": "/", "headers": []})
+        with patch.object(images, "_is_globally_visible_card_image", return_value=True), \
+                patch.object(images, "_get_or_fetch", side_effect=fetch):
+            response = images.get_card_image_fingerprint(
+                "sv1-1_en", request=request, db=_Db()
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(json.loads(response.body), {
+            "tcgCardId": "sv1-1",
+            "language": "en",
+            "sha256": hashlib.sha256(b"exact large image bytes").hexdigest(),
+        })
 
 
 if __name__ == "__main__":
