@@ -4,13 +4,19 @@ from apscheduler.triggers.date import DateTrigger
 import logging
 import datetime
 
+from services.sync_intervals import (
+    DEFAULT_FULL_SYNC_INTERVAL_DAYS,
+    DEFAULT_PRICE_SYNC_INTERVAL_MINUTES,
+    parse_stored_sync_interval,
+)
+
 logger = logging.getLogger(__name__)
 # Give the persistent scan queue a short recovery window without changing other jobs.
 scheduler = BackgroundScheduler()
 _SCAN_QUEUE_MISFIRE_GRACE_SECONDS = 60
 
-_DEFAULT_FULL_SYNC_DAYS = 5
-_DEFAULT_PRICE_SYNC_MINUTES = 30
+_DEFAULT_FULL_SYNC_DAYS = DEFAULT_FULL_SYNC_INTERVAL_DAYS
+_DEFAULT_PRICE_SYNC_MINUTES = DEFAULT_PRICE_SYNC_INTERVAL_MINUTES
 _DEFAULT_ARTWORK_SWEEP_INTERVAL_HOURS = 6
 _DEFAULT_ARTWORK_SWEEP_BATCH_SIZE = 40
 
@@ -20,32 +26,37 @@ ARTWORK_SWEEP_STARTUP_DELAY = datetime.timedelta(minutes=3)
 ARTWORK_SWEEP_MISFIRE_GRACE_SECONDS = 60 * 60
 
 
-def _get_full_sync_interval_days() -> int:
-    """Read full sync interval from DB settings."""
+
+def _get_sync_interval(key: str, *, unit: str, default: int, minimum: int) -> int:
+    """Read a legacy-compatible cadence without rewriting persisted settings."""
     try:
         from database import SessionLocal
         from models import Setting
         with SessionLocal() as db:
-            row = db.query(Setting).filter(Setting.key == "full_sync_interval_days").first()
-            if row:
-                return int(row.value)
+            row = db.query(Setting).filter(Setting.key == key).first()
+            if row is None:
+                return default
+            try:
+                return parse_stored_sync_interval(row.value, unit=unit, minimum=minimum)
+            except ValueError:
+                logger.warning("Ignoring invalid stored %s; using %s %s", key, default, unit)
     except Exception:
         pass
-    return _DEFAULT_FULL_SYNC_DAYS
+    return default
+
+
+def _get_full_sync_interval_days() -> int:
+    return _get_sync_interval(
+        "full_sync_interval_days", unit="days",
+        default=_DEFAULT_FULL_SYNC_DAYS, minimum=1,
+    )
 
 
 def _get_price_sync_interval_minutes() -> int:
-    """Read price sync interval from DB settings."""
-    try:
-        from database import SessionLocal
-        from models import Setting
-        with SessionLocal() as db:
-            row = db.query(Setting).filter(Setting.key == "price_sync_interval_minutes").first()
-            if row:
-                return int(row.value)
-    except Exception:
-        pass
-    return _DEFAULT_PRICE_SYNC_MINUTES
+    return _get_sync_interval(
+        "price_sync_interval_minutes", unit="minutes",
+        default=_DEFAULT_PRICE_SYNC_MINUTES, minimum=30,
+    )
 
 
 def _get_artwork_sweep_interval_hours() -> int:
