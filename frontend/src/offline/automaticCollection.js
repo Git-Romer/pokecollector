@@ -1,3 +1,11 @@
+// A first page load already configured one run, so the pageshow that accompanies
+// it must not start another: it would restart a download that just failed and hide
+// the error state the Sync center shows. A back/forward cache restore (persisted)
+// still resumes, and every other wake source passes no event at all.
+export function shouldWake(event) {
+  return event?.type !== 'pageshow' || event.persisted === true
+}
+
 // One app-wide coordinator. Cached image URLs (including their revision) are the durable
 // checkpoint; no progress counter is trusted as proof that a file is still on the device.
 export function createAutomaticCollection({

@@ -4,6 +4,7 @@ import { authRetryDelay, loadAuthState } from './authBootstrap'
 import { clearSettingsCache } from '../offline/settingsCache'
 import { clearAuthSnapshot, readAuthSnapshot, writeAuthSnapshot } from '../offline/authSnapshot'
 import { readPwaFlags } from '../pwa/flags'
+import { configureArtwork } from '../offline/accountArtwork'
 
 const AuthContext = createContext(null)
 
@@ -61,6 +62,7 @@ export function AuthProvider({ children }) {
         if (result.clearSession || !result.user) {
           localStorage.removeItem('user')
           if (result.clearSession) {
+            configureArtwork(false).catch(() => {})
             clearAuthSnapshot()
             clearSettingsCache()
           }
@@ -105,6 +107,7 @@ export function AuthProvider({ children }) {
   }, [])
 
   const loginUser = (token, userData) => {
+    configureArtwork(false).catch(() => {})
     localStorage.setItem('token', token)
     localStorage.setItem('user', JSON.stringify(userData))
     setUser(userData)
@@ -129,15 +132,28 @@ export function AuthProvider({ children }) {
   const logout = async () => {
     const proceed = logoutGuardRef.current ? await logoutGuardRef.current() : true
     if (!proceed) return
+    const artworkCleanup = configureArtwork(false).catch(() => {})
+    // End the session synchronously so a queued settings/download task cannot
+    // re-enable artwork storage while logout waits for CacheStorage cleanup.
     localStorage.removeItem('token')
     localStorage.removeItem('user')
     clearAuthSnapshot()
     clearSettingsCache()
     setUser(null)
+    await artworkCleanup
     // Force full page reload to clear all cached data (React Query, etc.)
     // Prevents settings/data from previous user session leaking
     window.location.href = '/login'
   }
+
+  useEffect(() => {
+    // Another tab changed accounts: discard mounted blobs and in-memory query data.
+    const changed = event => {
+      if (event.storageArea === localStorage && (event.key === 'token' || event.key === 'user' || event.key === null)) window.location.reload()
+    }
+    window.addEventListener('storage', changed)
+    return () => window.removeEventListener('storage', changed)
+  }, [])
 
   const loading = authStatus === 'loading' || authStatus === 'offline'
   const connectionError = authStatus === 'offline'
