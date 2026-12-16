@@ -256,6 +256,7 @@ const zoomStyle = ({ scale, x, y }) => scale === 1 ? undefined : {
 
 export function CardZoomModal({
   card, photoUrl, onClose, t, matches, index = 0, onIndex, onAccept, onQuickAdd, quickAddPending = false,
+  quickAddLoading = false, quickAddVariant = getDefaultVariant(card),
   jobId, itemId,
 }) {
   const canNavigate = Array.isArray(matches) && matches.length > 1 && onIndex
@@ -600,15 +601,15 @@ export function CardZoomModal({
             <button
               type="button"
               onClick={() => onQuickAdd(card)}
-              disabled={quickAddPending}
-              aria-busy={quickAddPending || undefined}
+              disabled={quickAddPending || quickAddLoading}
+              aria-busy={quickAddPending || quickAddLoading || undefined}
               title={t('scanner.quickAddHint')}
               className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-white/25 bg-white/[0.06] px-3.5 py-2 text-sm font-semibold text-white/90 transition-colors hover:border-white/40 hover:bg-white/15 disabled:cursor-default disabled:opacity-60"
             >
               {quickAddPending
                 ? <Loader2 size={15} className="animate-spin" aria-hidden />
                 : <Plus size={15} aria-hidden />}
-              {t('scanner.quickAdd').replace('{variant}', getDefaultVariant(card))}
+              {t('scanner.quickAdd').replace('{variant}', quickAddLoading ? '…' : quickAddVariant)}
             </button>
           )}
         </div>

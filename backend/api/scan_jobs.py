@@ -172,7 +172,18 @@ def _allocate_scan_item_to_binder(
         BinderCard.collection_item_id == collection_item.id,
     ).first()
     current_quantity = stored_binder_quantity(existing.required_quantity) if existing else 0
-    allocated = max(min(requested, available, 99 - current_quantity), 0)
+    deck_allocated = sum(
+        stored_binder_quantity(row.required_quantity)
+        for row in db.query(BinderCard).filter(
+            BinderCard.binder_id == binder.id,
+            BinderCard.card_id == collection_item.card_id,
+            BinderCard.collection_item_id.isnot(None),
+        ).all()
+    ) if _binder_type(binder) == "physical_deck" else 0
+    capacity = 99 - current_quantity
+    if _binder_type(binder) == "physical_deck":
+        capacity = min(capacity, 99 - deck_allocated)
+    allocated = max(min(requested, available, capacity), 0)
 
     if allocated > 0:
         if existing is not None:
@@ -196,9 +207,9 @@ def _allocate_scan_item_to_binder(
                 BinderCard.collection_item_id.is_(None),
             ).first()
             if plan_entry is not None:
-                plan_entry.required_quantity = min(
-                    stored_binder_quantity(plan_entry.required_quantity) + allocated,
-                    99,
+                plan_entry.required_quantity = max(
+                    stored_binder_quantity(plan_entry.required_quantity),
+                    min(deck_allocated + allocated, 99),
                 )
             else:
                 db.add(
@@ -336,7 +347,9 @@ async def enqueue_scan_job(
         idem = begin_idempotent(
             db, current_user, headers,
             scope=SCOPE_SCAN_ENQUEUE,
-            fingerprint=fingerprint_scan(SCOPE_SCAN_ENQUEUE, requested_individual, digests),
+            fingerprint=fingerprint_scan(
+                SCOPE_SCAN_ENQUEUE, requested_individual, digests, binder_id=destination_id,
+            ),
         )
         if idem.replay is not None:
             return replay_response(idem.replay)
@@ -588,6 +601,11 @@ def resolve_and_add_scan_job_item(
         tcg_card_id, _ = pokemon_api.strip_lang_suffix(collection_data.card_id)
         ensure_card_exists(db, f"{tcg_card_id}_{item_lang}", lang=item_lang)
 
+    # Serialize before reading collection quantities, not merely before the
+    # flush: distinct scans can otherwise overwrite each other's increments.
+    # Keep the user lock ahead of scan and collection rows, matching list edits.
+    with db.no_autoflush:
+        lock_user_card_allocations(db, current_user.id)
     item = _get_own_item(db, job_id, item_id, current_user, for_update=True)
     # Revalidate under the row lock: another tab may have resolved it between
     # the harmless precheck and this transaction.
@@ -599,12 +617,6 @@ def resolve_and_add_scan_job_item(
         collection_data,
         ensure_catalogue_card=False,
     )
-    # The upsert stages the collection change. Take the user allocation lock
-    # before flushing, so the collection row is never locked ahead of it (the
-    # documented ordering for every physical-list allocation), then flush and
-    # re-read the current owned count.
-    with db.no_autoflush:
-        lock_user_card_allocations(db, current_user.id)
     db.flush()
     collection_item = (
         db.query(CollectionItem)

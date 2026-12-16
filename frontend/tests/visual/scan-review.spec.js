@@ -113,6 +113,11 @@ async function installScanReviewApi(page, { failAtomic = false } = {}) {
     if (path === '/api/settings/tcgdex-filter-languages') {
       return route.fulfill({ json: { languages: [{ code: 'en', name: 'English' }] } })
     }
+    const catalogueMatch = path.match(/^\/api\/cards\/([^/]+)$/)
+    if (catalogueMatch && request.method() === 'GET') {
+      const card = items.flatMap(item => item.matches || []).find(card => card.id === catalogueMatch[1])
+      if (card) return route.fulfill({ json: { ...card, variants_normal: card.variants_normal ?? true } })
+    }
     if (path === '/api/cards/recognize/jobs') return route.fulfill({ json: { jobs: [job()] } })
     if (path === '/api/cards/recognize/jobs/7') return route.fulfill({ json: job() })
     if (/\/api\/cards\/recognize\/jobs\/7\/items\/\d+\/(image|candidates\/\d+\/image)$/.test(path)) {
@@ -311,6 +316,31 @@ test('a failed atomic add keeps the current review open and does not advance', a
   await expect(addDialog.getByText('Bill', { exact: true })).toBeVisible()
   expect(api.resolvedCards).toEqual([])
   expect(api.items.find(item => item.id === 11).resolved).toBe(false)
+})
+
+test('quick add waits for language-specific catalogue finish instead of trusting the scan', async ({ page }) => {
+  const api = await installScanReviewApi(page)
+  let releaseCatalogue
+  const gate = new Promise(resolve => { releaseCatalogue = resolve })
+  await page.route('**/api/cards/base1-074_ja', async route => {
+    await gate
+    await route.fulfill({ json: {
+      id: 'base1-074_ja', lang: 'ja', variants_normal: false, variants_holo: true,
+      data_source_lang: 'ja',
+    } })
+  })
+  await page.goto('/scans/7')
+  await page.getByRole('button', { name: 'Compare with your photo' }).first().click()
+  const dialog = page.getByRole('dialog', { name: 'Compare with your photo' })
+  try {
+    await expect(dialog.getByRole('button', { name: /Add as NM/ })).toBeDisabled()
+  } finally {
+    releaseCatalogue()
+  }
+  await dialog.getByRole('button', { name: 'Add as NM · Holo' }).click()
+  await expect.poll(() => api.addedPayloads[0]).toMatchObject({
+    card_id: 'base1-074_ja', lang: 'ja', variant: 'Holo', quantity: 1,
+  })
 })
 
 // The quick add sits beside Accept match and deliberately skips the add form:
