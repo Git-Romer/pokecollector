@@ -16,6 +16,14 @@ the latest target branch, and reuse of an existing `v<version>` release tag.
 Direct default-branch pushes compare against the previous commit; an existing
 tag is accepted there only when it resolves to the exact checked commit.
 The workflow has read-only repository permissions and does not write versions.
+Overlapping push/PR checks for the same source branch and target cancel older
+candidate jobs; each default-branch commit is still checked independently.
+PR validation coalesces updates for 15 seconds and verifies the live PR head
+before and after the check. A replaced head retires its obsolete result; the
+replacement head still needs its own passing check. API errors and same-head
+base retargeting fail closed. Description edits remain covered because GitHub
+uses the same event type for changing the target branch; skipping that required
+job could turn a real failure into a skipped success.
 On `main`, `version-check` is a required status check from GitHub Actions, and
 branches must be up to date before merging. These protections also apply to
 administrators. A passing check does not merge a PR; the owner still merges it.
@@ -32,8 +40,17 @@ node --test scripts/version.test.mjs scripts/weblate-version.test.mjs scripts/ve
 `Weblate Version Bump` runs on GitHub Actions, independently of a running local
 agent or application installation. It handles only an open, non-draft PR from
 `Git-Romer/pokecollector:weblate-translations` to this repository's `main`.
-It also checks the open Weblate PR when `main` advances, and supports manual
-workflow dispatch.
+It starts when Version Consistency is requested or completed for the translation
+branch, also checks the open Weblate PR when `main` advances, and supports manual
+workflow dispatch. The requested event lets metadata preparation begin before
+validation; the completed event covers manual reruns and delayed preparation.
+Repeated invocations keep a suitable existing version without another commit.
+This trusted-default-branch chain replaces the blocked privileged PR event; it
+does not change GitHub's event security policy. Fork runs, other branch names and
+other repositories cannot select the writer. Upstream run artifacts, caches and
+candidate code are never downloaded or executed by this workflow. The new
+trigger requires merging this workflow onto the default branch before it can
+be exercised live.
 
 The writer checks out trusted `main`, never the PR. GitHub APIs provide PR files
 as data. Only modified, existing non-English catalogue files and the five version

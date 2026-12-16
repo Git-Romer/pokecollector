@@ -56,6 +56,8 @@ test('PR and release workflows use the same validated notes contract', () => {
   assert.match(check, /synchronize/)
   assert.match(check, /edited/)
   assert.match(check, /release-notes.mjs check/)
+  assert.match(check, /ci-validation.mjs release-notes -- node scripts\/release-notes.mjs check '\{pr\}'/)
+  assert.match(check, /pull-requests: read/)
   assert.doesNotMatch(check, /pull_request_target|contents: write/)
   const release = readFileSync(new URL('.github/workflows/release.yml', root), 'utf8')
   assert.match(release, /release-notes.mjs build/)
