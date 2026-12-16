@@ -1,5 +1,8 @@
 export function invalidateTcgdexFilterLanguages(queryClient) {
   queryClient.invalidateQueries({ queryKey: ['tcgdex-filter-languages'] })
+  // Every collection/allocation mutation already passes through this helper.
+  // Keep the derived Card Lists shortcut current without storing a fake list.
+  queryClient.invalidateQueries({ queryKey: ['collection-unfiled-summary'] })
   // Collection and wishlist mutations can change species completion and the
   // ordering shown on Pokédex detail pages.
   queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'pokedex' })
