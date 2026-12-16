@@ -6,6 +6,8 @@ from sqlalchemy import (
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from sqlalchemy.dialects.postgresql import JSONB
+from uuid import uuid4
+
 from database import Base
 
 POKEDEX_JSON = JSON(none_as_null=True).with_variant(JSONB(none_as_null=True), "postgresql")
@@ -867,6 +869,29 @@ class ImageCache(Base):
     data = Column(LargeBinary, nullable=False)
     content_type = Column(String, default="image/webp")
     cached_at = Column(DateTime, default=func.now())
+
+
+class CardImageOverride(Base):
+    """One trainer's manual image fallback for a catalogue card.
+
+    The shared ``cards.custom_image_url`` remains an installation-wide fallback
+    that only administrators may change. A per-user override takes precedence
+    for its owner while the card has no official artwork. Its UUID image route
+    requires the same authenticated owner as the card payload.
+    """
+
+    __tablename__ = "card_image_overrides"
+    __table_args__ = (
+        UniqueConstraint("user_id", "card_id", name="uq_card_image_override_user_card"),
+        Index("ix_card_image_overrides_card_id", "card_id"),
+    )
+
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid4()))
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    card_id = Column(String, ForeignKey("cards.id", ondelete="CASCADE"), nullable=False)
+    url = Column(String, nullable=False)
+    created_at = Column(DateTime, default=func.now(), nullable=False)
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now(), nullable=False)
 
 
 class ScanJob(Base):

@@ -10,8 +10,9 @@ from sqlalchemy.orm import Session
 
 from database import get_db, release_idle_connection
 from api.auth import get_current_user, oauth2_scheme
-from models import Binder, BinderCard, Card, ImageCache, ProductPurchase, Set, Setting, User
+from models import Binder, BinderCard, Card, CardImageOverride, ImageCache, ProductPurchase, Set, Setting, User
 from services.public_profile_feature import public_profiles_enabled
+from services.card_image_overrides import override_cache_key
 from services.card_visibility import get_configured_sync_languages, get_pinned_set_language_pairs
 from services.image_url_security import validate_public_https_image_url
 from services.product_images import (
@@ -348,6 +349,35 @@ def get_card_image(
     except (HTTPException, ValueError):
         return _card_back_response()
     return _image_response(data, content_type, request, cache_control, custom_artwork=is_custom_artwork)
+
+
+@router.get("/card-override/{override_id}")
+def get_card_override_image(
+    override_id: str,
+    request: Request = None,
+    db: Session = Depends(get_db, scope="function"),
+    current_user: User = Depends(get_current_user),
+):
+    """Serve personal artwork only to its authenticated owner, before cache reads."""
+    override = db.query(CardImageOverride).filter(
+        CardImageOverride.id == override_id,
+        CardImageOverride.user_id == current_user.id,
+    ).first()
+    if not override:
+        raise HTTPException(status_code=404, detail="Image not found")
+
+    image_url = override.url
+    key = override_cache_key(override.id, image_url)
+    try:
+        data, content_type = _get_or_fetch_custom_image(
+            db,
+            key,
+            image_url,
+            allowed_content_types=_ALLOWED_CUSTOM_IMAGE_TYPES,
+        )
+    except (HTTPException, ValueError):
+        return _card_back_response()
+    return _image_response(data, content_type, request, "private, no-store", custom_artwork=True)
 
 
 @router.get("/set/{set_id}/{image_type}")

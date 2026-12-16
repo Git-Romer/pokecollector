@@ -11,7 +11,7 @@ from sqlalchemy.pool import StaticPool
 
 from api.images import router
 from database import Base, get_db
-from models import Binder, BinderCard, Card, Setting, User
+from models import Binder, BinderCard, Card, CardImageOverride, Setting, User
 from services.auth import create_access_token
 
 
@@ -56,6 +56,39 @@ class PrivateCardImageTests(unittest.TestCase):
         response = self.get(**{'If-None-Match': '*'})
         self.assertEqual(response.status_code, 401)
         self.fetch.assert_not_called()
+
+    def override_get(self, user=None, token=None, **headers):
+        override_id = '00000000-0000-4000-8000-000000000001'
+        if not self.db.get(CardImageOverride, override_id):
+            self.db.add(CardImageOverride(id=override_id, user_id=1, card_id='official_en', url='https://images.example.test/personal.webp'))
+            self.db.commit()
+        if user is not None or token is not None:
+            headers['Authorization'] = 'Bearer ' + (token if token is not None else create_access_token({'sub': str(user)}))
+        return self.client.get(f'/api/images/card-override/{override_id}', headers=headers, follow_redirects=False)
+
+    def test_personal_fallback_denies_anonymous_before_cache_or_conditional_response(self):
+        self.assertEqual(self.override_get(**{'If-None-Match': '*'}).status_code, 401)
+        self.fetch.assert_not_called()
+
+    def test_personal_fallback_denies_other_account_before_fetch(self):
+        self.assertEqual(self.override_get(user=2).status_code, 404)
+        self.fetch.assert_not_called()
+
+    def test_personal_fallback_owner_receives_sandboxed_private_bytes(self):
+        response = self.override_get(user=1)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.content, b'private-art')
+        self.assertEqual(response.headers['cache-control'], 'private, no-store')
+        self.assertEqual(response.headers['content-security-policy'], 'sandbox')
+
+    def test_personal_fallback_rejects_expired_and_inactive_sessions(self):
+        for token in ('not-a-session', create_access_token({'sub': '1'}, expires_delta=timedelta(seconds=-5)), create_access_token({'sub': '3'})):
+            self.assertEqual(self.override_get(token=token).status_code, 401)
+        self.fetch.assert_not_called()
+
+    def test_personal_fallback_keeps_single_user_access(self):
+        self.mode.return_value = False
+        self.assertEqual(self.override_get().status_code, 200)
 
     def test_owner_can_render_private_image_without_public_caching(self):
         response = self.get(user=1)

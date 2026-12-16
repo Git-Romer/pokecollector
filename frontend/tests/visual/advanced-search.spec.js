@@ -298,6 +298,31 @@ test('keeps Collection filter drafts isolated and applied rule searches debounce
   expect(await page.locator('main').evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true)
 })
 
+test('delayed dialog opening focus does not interrupt filter input', async ({ page }) => {
+  await installApi(page)
+  await page.goto('/collection')
+  await expect(page.getByRole('button', { name: 'Rule Text Result', exact: true })).toBeVisible({ timeout: 20_000 })
+  // Hold the opening frame so input can arrive before initial dialog focus.
+  await page.evaluate(() => {
+    const original = window.requestAnimationFrame
+    window.pendingDialogFrames = []
+    window.requestAnimationFrame = callback => {
+      window.pendingDialogFrames.push(callback)
+      return -window.pendingDialogFrames.length
+    }
+    window.restoreDialogFrames = () => { window.requestAnimationFrame = original }
+  })
+  await page.getByRole('button', { name: 'Filters', exact: true }).evaluate(button => button.click())
+  await expect.poll(() => page.evaluate(() => window.pendingDialogFrames.length)).toBeGreaterThan(0)
+  await page.evaluate(() => window.restoreDialogFrames())
+  const ruleText = page.locator('#collection-filter-rule-text')
+  await ruleText.fill('draw 3 cards')
+  await expect(ruleText).toBeFocused()
+  await page.evaluate(() => window.pendingDialogFrames.splice(0).forEach(callback => callback(performance.now())))
+  await expect(ruleText).toBeFocused()
+  await expect(ruleText).toHaveValue('draw 3 cards')
+})
+
 test('generic card dialogs reuse the complete shared price details', async ({ page }) => {
   await installApi(page)
   await page.goto('/search?rule_text=draw%203%20cards')

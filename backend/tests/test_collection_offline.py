@@ -10,7 +10,7 @@ from sqlalchemy.pool import StaticPool
 from api.auth import get_current_user
 from api.collection import router
 from database import Base, get_db
-from models import Card, CollectionItem, Set, User
+from models import Card, CardImageOverride, CollectionItem, Set, User
 
 
 class CollectionOfflineTests(unittest.TestCase):
@@ -57,6 +57,30 @@ class CollectionOfflineTests(unittest.TestCase):
         self.assertNotIn(custom.id, result['missing_artwork_card_ids'])
         self.assertTrue(any(custom.id in path for path in result['image_urls']))
         self.assertEqual(len(result['items']), 4)
+
+    def test_personal_fallback_is_downloaded_and_revised_without_other_accounts_artwork(self):
+        personal = CardImageOverride(id='00000000-0000-4000-8000-000000000001', user_id=self.owner.id, card_id='base1-2_en', url='https://images.example.test/personal.webp')
+        other = CardImageOverride(id='00000000-0000-4000-8000-000000000002', user_id=self.other.id, card_id='base1-2_en', url='https://images.example.test/other.webp')
+        self.db.add_all([personal, other])
+        self.db.commit()
+        before = self.client.get('/api/collection/offline-manifest').json()
+        path = next((p for p in before['image_urls'] if personal.id in p), None)
+        self.assertIsNotNone(path)
+        self.assertRegex(path, r'\?v=[a-f0-9]{16}$')
+        self.assertNotIn(other.id, str(before))
+        self.assertNotIn('base1-2_en', before['missing_artwork_card_ids'])
+        personal.url = 'https://images.example.test/changed.webp'
+        self.db.commit()
+        after = self.client.get('/api/collection/offline-manifest').json()
+        self.assertNotEqual(before['image_urls'], after['image_urls'])
+        self.assertNotIn('images.example.test', str(after['image_urls']))
+
+    def test_official_artwork_precedes_personal_fallback_in_download(self):
+        self.db.add(CardImageOverride(id='00000000-0000-4000-8000-000000000001', user_id=self.owner.id, card_id='base1-1_en', url='https://images.example.test/personal.webp'))
+        self.db.commit()
+        result = self.client.get('/api/collection/offline-manifest').json()
+        self.assertTrue(any('/card/base1-1_en/large' in p for p in result['image_urls']))
+        self.assertFalse(any('/card-override/' in p for p in result['image_urls']))
 
     def test_artwork_revision_changes_without_exposing_upstream_urls(self):
         before = self.client.get('/api/collection/offline-manifest').json()['image_urls']

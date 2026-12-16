@@ -8,6 +8,7 @@ from models import WishlistItem, Card, User
 from schemas import WishlistItemCreate, WishlistItemUpdate, WishlistItemResponse
 from api.collection import ensure_card_exists
 from services.card_visibility import visible_any_card_filter
+from services.card_image_overrides import decorate_cards_with_overrides
 from services.idempotency import (
     SCOPE_WISHLIST_ADD,
     begin_idempotent,
@@ -42,6 +43,7 @@ def get_wishlist(
         WishlistItem.user_id == current_user.id,
         visible_any_card_filter(db, current_user.id, "all"),
     ).order_by(WishlistItem.created_at.desc()).all()
+    decorate_cards_with_overrides(db, current_user.id, [item.card for item in items])
     return items
 
 
