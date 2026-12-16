@@ -15,7 +15,12 @@ export function useDialogBehavior(isOpen, onClose, { restoreFocus = true } = {})
   useEffect(() => {
     if (!isOpen) return undefined
     const returnFocus = document.activeElement
-    const focusFrame = requestAnimationFrame(() => dialogRef.current?.focus())
+    const focusFrame = requestAnimationFrame(() => {
+      const dialog = dialogRef.current
+      // An input may already have focus before this opening frame runs.
+      // Do not interrupt interaction that has reached the dialog.
+      if (dialog && !dialog.contains(document.activeElement)) dialog.focus()
+    })
 
     return () => {
       cancelAnimationFrame(focusFrame)
