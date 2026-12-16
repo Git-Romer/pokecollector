@@ -1,7 +1,7 @@
 {
   "name": "pokemon-tcg-collection",
   "private": true,
-  "version": "1.66.17",
+  "version": "1.66.18",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -39,7 +39,7 @@
     "@vitejs/plugin-react": "^6.0.2",
     "fake-indexeddb": "6.2.5",
     "tailwindcss": "^4.3.3",
-    "vite": "^8.3.5",
+    "vite": "^8.4.4",
     "vitest": "^4.1.12"
   }
 }
