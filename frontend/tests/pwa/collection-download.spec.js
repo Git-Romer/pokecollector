@@ -6,7 +6,7 @@ const account = { id: 1, username: 'offline-owner', role: 'user', avatar_id: nul
 const artwork = fileURLToPath(new URL('../../public/cardback.jpg', import.meta.url))
 const cacheName = 'pc-account-artwork-v1-'
 
-async function prepare(page, context, { count = 0, missing = [], onImage, beforeManifest, flags, enabled = true, connection = { offline: false }, onSettingsWrite, beforeSettingsWrite, onSettingsResponse } = {}) {
+async function prepare(page, context, { count = 0, imageUrls, missing = [], onImage, beforeManifest, flags, enabled = true, connection = { offline: false }, onSettingsWrite, beforeSettingsWrite, onSettingsResponse } = {}) {
   page.on('pageerror', error => console.log('PAGE_ERROR', error.message))
   page.on('console', message => { if (message.type() === 'error') console.log('BROWSER_ERROR', message.text()) })
   const settings = { language: 'en', currency: 'EUR', offline_collection_revision: '0' }
@@ -22,7 +22,7 @@ async function prepare(page, context, { count = 0, missing = [], onImage, before
   await context.route(url => url.pathname.startsWith('/api/'), async route => {
     const path = new URL(route.request().url()).pathname
     if (connection.offline) return route.abort('connectionfailed')
-    if (path.startsWith('/api/images/card/')) {
+    if (path.startsWith('/api/images/card/') || path.startsWith('/api/images/card-override/')) {
       if (onImage && await onImage(route)) return
       return route.fulfill({ path: artwork, contentType: 'image/jpeg', headers: { 'Cache-Control': 'public, max-age=0, must-revalidate' } }).catch(() => {})
     }
@@ -50,7 +50,7 @@ async function prepare(page, context, { count = 0, missing = [], onImage, before
     if (path === '/api/sync/status') return route.fulfill({ json: { is_running: false, is_price_sync_running: false } })
     if (path === '/api/collection/offline-manifest') {
       if (beforeManifest) await beforeManifest()
-      return route.fulfill({ json: { version: 1, user_id: 1, items: [], image_urls: Array.from({ length: count }, (_, i) => `/api/images/card/cache-entry-${i}_en/large?v=1111111111111111`), missing_artwork_card_ids: missing } }).catch(() => {})
+      return route.fulfill({ json: { version: 1, user_id: 1, items: [], image_urls: imageUrls ?? Array.from({ length: count }, (_, i) => `/api/images/card/cache-entry-${i}_en/large?v=1111111111111111`), missing_artwork_card_ids: missing } }).catch(() => {})
     }
     return route.fulfill({ json: [] })
   })
@@ -119,6 +119,32 @@ test('downloads private artwork with authorization into account-only storage', a
       && responses.every(response => response.headers.get('X-PC-Pinned') === '1' && !response.headers.has('Vary'))
       && !names.includes('pc-collection-originals-v1') && !names.includes('pc-images-v1')
   })).toBe(true)
+})
+
+test('downloads personal fallback revisions into account-only storage and deletes them on opt-out', async ({ page, context }) => {
+  const image = '/api/images/card-override/11111111-1111-4111-8111-111111111111?v=1234567890abcdef'
+  let fetched = 0
+  const panel = await prepare(page, context, { imageUrls: [image], onImage: async route => {
+    expect(route.request().headers().authorization).toBe('Bearer offline-test-token')
+    expect(new URL(route.request().url()).searchParams.get('v')).toBe('1234567890abcdef')
+    expect(new URL(route.request().url()).searchParams.get('pc_sw')).toBe('download')
+    fetched++
+    await route.fulfill({ path: artwork, contentType: 'image/jpeg', headers: { 'Cache-Control': 'private, no-store' } })
+    return true
+  } })
+  await saved(panel)
+  expect(fetched).toBe(1)
+  expect(await imageCount(page)).toBe(1)
+  expect(await page.evaluate(async image => {
+    const names = await caches.keys()
+    const name = names.find(name => name.startsWith('pc-account-artwork-v1-1-'))
+    const cache = await caches.open(name)
+    const response = await cache.match(image)
+    return response?.headers.get('X-PC-Pinned') === '1' && !names.includes('pc-images-v1')
+  }, image)).toBe(true)
+  await change(panel).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Deactivate and delete', exact: true }).click()
+  await expect.poll(() => imageCount(page)).toBe(0)
 })
 
 test('keeps running across navigation and does not re-fetch saved images after a reload', async ({ page, context }) => {

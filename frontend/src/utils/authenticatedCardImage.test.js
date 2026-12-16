@@ -5,6 +5,17 @@ const image = () => ({ ok: true, blob: async () => new Blob(['image'], { type: '
 const urls = () => ({ createObjectURL: vi.fn(() => 'blob:private-image'), revokeObjectURL: vi.fn() })
 
 describe('authenticated card artwork', () => {
+  it('authenticates personal fallback images through the same Blob lifecycle', async () => {
+    const src = '/api/images/card-override/00000000-0000-4000-8000-000000000001?v=1111111111111111'
+    const fetchImpl = vi.fn(async () => image())
+    const objectUrls = urls()
+    const result = await loadCardImage(src, { token: 'synthetic-token', fetchImpl, objectUrls })
+    expect(fetchImpl).toHaveBeenCalledWith(src, expect.objectContaining({ headers: { Authorization: 'Bearer synthetic-token' } }))
+    expect(result.src).toBe('blob:private-image')
+    result.release()
+    expect(objectUrls.revokeObjectURL).toHaveBeenCalledOnce()
+  })
+
   it('sends the bearer token in a header, never in the image URL', async () => {
     const fetchImpl = vi.fn(async () => image())
     const objectUrls = urls()

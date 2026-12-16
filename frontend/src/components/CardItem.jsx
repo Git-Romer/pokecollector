@@ -582,7 +582,7 @@ export function CardModal({ card, onClose, onEdit, defaultLang = 'en', ownedItem
   const customImageCardId = card?.card_id || card?.id
   const canEditCustomImage = !card.is_custom && !hasApiImage && typeof customImageCardId === 'string'
   const customImageProxyUrl = canEditCustomImage
-    ? `${customImageProxyUrlState || cardImageUrl(customImageCardId, 'large')}?v=${customImageVersion}`
+    ? customImageProxyUrlState || `${cardImageUrl(customImageCardId, 'large')}?v=${customImageVersion}`
     : null
   const manualImageProxyUrl = card.is_custom ? resolveCardImageUrl(card, 'large') : null
   const officialLargeProxyUrl = !card.is_custom && (card?.images?.large || card?.images_large)

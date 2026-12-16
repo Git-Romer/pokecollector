@@ -876,9 +876,8 @@ class CardImageOverride(Base):
 
     The shared ``cards.custom_image_url`` remains an installation-wide fallback
     that only administrators may change. A per-user override takes precedence
-    for its owner while the card has no official artwork, and is reachable only
-    through its unguessable UUID image route because ``<img>`` elements cannot
-    send a bearer token.
+    for its owner while the card has no official artwork. Its UUID image route
+    requires the same authenticated owner as the card payload.
     """
 
     __tablename__ = "card_image_overrides"

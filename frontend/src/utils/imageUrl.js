@@ -27,9 +27,8 @@ export const resolveCardImageUrl = (card, size = 'small') => {
   const overrideUrl = card?.custom_image_proxy_url || null
   if (cid) {
     // Official TCGdex artwork wins over a manual fallback. The per-user
-    // override URL is unguessable and needs no bearer token, so an <img> can
-    // load it directly instead of the card-id proxy (which cannot know who is
-    // signed in).
+    // override uses the owner-authenticated Blob loader and account-isolated
+    // device cache, separately from the public catalogue proxy.
     if (!hasCatalogueImage(card) && overrideUrl) return overrideUrl
     return cardImageUrl(cid, size)
   }

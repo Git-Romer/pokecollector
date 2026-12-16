@@ -35,7 +35,9 @@ export async function downloadCollection({
   }
   const urls = [...new Set(manifest.image_urls)]
   if (urls.some(path => typeof path !== 'string'
-    || !(path === '/cardback.jpg' || /^\/api\/images\/card\/[^/?#]+\/large(?:\?v=[a-f0-9]{16})?$/.test(path)))) {
+    || !(path === '/cardback.jpg'
+      || /^\/api\/images\/card\/[^/?#]+\/large(?:\?v=[a-f0-9]{16})?$/.test(path)
+      || /^\/api\/images\/card-override\/[a-f0-9-]{36}(?:\?v=[a-f0-9]{16})?$/.test(path)))) {
     throw new Error('invalid_manifest')
   }
   const checkActive = () => {

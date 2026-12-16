@@ -19,6 +19,16 @@ function fixture(count = 2) {
 }
 
 describe('complete collection downloads', () => {
+  it('pins personal fallback artwork with owner authentication', async () => {
+    const { options, stored } = fixture(1)
+    const path = '/api/images/card-override/00000000-0000-4000-8000-000000000001?v=1111111111111111'
+    options.manifest.image_urls = [path]
+    options.token = 'synthetic-token'
+    await downloadCollection(options)
+    expect(options.fetchImpl.mock.calls[0][1].headers).toEqual({ Authorization: 'Bearer synthetic-token' })
+    expect(stored.has(origin + path)).toBe(true)
+  })
+
   it('fetches changed artwork without the service worker and replaces its old revision', async () => {
     const { options, stored } = fixture(1)
     stored.set(origin + '/api/images/card/card-0_en/large?v=0000000000000000', image())

@@ -4,7 +4,8 @@
 import { artworkIdentity, artworkScope, cachedArtwork, saveArtwork, forgetArtwork } from '../offline/accountArtwork'
 
 export const isCardImageProxy = (src) => typeof src === 'string'
-  && /^\/api\/images\/card\/[^/?#]+\/(?:small|large)(?:\?[^#]*)?$/.test(src)
+  && (/^\/api\/images\/card\/[^/?#]+\/(?:small|large)(?:\?[^#]*)?$/.test(src)
+    || /^\/api\/images\/card-override\/[a-f0-9-]{36}(?:\?[^#]*)?$/.test(src))
 
 export async function loadCardImage(src, {
   token,

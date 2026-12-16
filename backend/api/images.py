@@ -355,29 +355,29 @@ def get_card_image(
 def get_card_override_image(
     override_id: str,
     request: Request = None,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
+    current_user: User = Depends(get_current_user),
 ):
-    """Serve one trainer's manual image fallback through its unguessable id.
-
-    The path is only returned in that owner's authenticated card payloads, so
-    an ``<img>`` element can load the image without a bearer token. The id is a
-    random UUID: possession of the URL is the capability, and public or shared
-    views never receive it.
-    """
-    override = db.query(CardImageOverride).filter(CardImageOverride.id == override_id).first()
+    """Serve personal artwork only to its authenticated owner, before cache reads."""
+    override = db.query(CardImageOverride).filter(
+        CardImageOverride.id == override_id,
+        CardImageOverride.user_id == current_user.id,
+    ).first()
     if not override:
         raise HTTPException(status_code=404, detail="Image not found")
 
+    image_url = override.url
+    key = override_cache_key(override.id, image_url)
     try:
         data, content_type = _get_or_fetch_custom_image(
             db,
-            override_cache_key(override.id, override.url),
-            override.url,
+            key,
+            image_url,
             allowed_content_types=_ALLOWED_CUSTOM_IMAGE_TYPES,
         )
     except (HTTPException, ValueError):
         return _card_back_response()
-    return _image_response(data, content_type, request, "private, no-cache")
+    return _image_response(data, content_type, request, "private, no-store", custom_artwork=True)
 
 
 @router.get("/set/{set_id}/{image_type}")

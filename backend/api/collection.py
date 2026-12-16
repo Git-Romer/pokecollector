@@ -568,8 +568,7 @@ def get_user_collection(
         visible_card_filter(db, user_id, "all"),
     )
     items = _annotate_standard_legality(query.all(), _collection_standard_legal_fingerprints(db))
-    # Viewer-scoped fields always reflect the signed-in account, never the
-    # collection's owner, so a manual fallback cannot leak between trainers.
+    # Personal artwork always belongs to the viewer, not the collection owner.
     decorate_cards_with_overrides(db, current_user.id, [item.card for item in items])
     if user_id == current_user.id:
         return items
@@ -583,7 +582,6 @@ def get_user_collection(
         )
         for item in items
     ]
-
 
 
 @router.get("/", response_model=List[CollectionItemResponse])
@@ -711,6 +709,11 @@ def get_collection_offline_manifest(
     missing = set()
     for item in items:
         card = item.card
+        personal_url = getattr(card, 'custom_image_url_override', None)
+        personal_proxy = getattr(card, 'custom_image_proxy_url', None)
+        if card and not (card.images_small or card.images_large) and personal_url and personal_proxy:
+            image_urls.add(personal_proxy)
+            continue
         # Include owned private artwork without exposing its upstream URL. The image
         # endpoint still authorizes each download. A thumbnail alone is not an original.
         if card and (card.images_large or (card.custom_image_url and not card.images_small)):

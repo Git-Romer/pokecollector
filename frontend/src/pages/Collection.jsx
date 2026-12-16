@@ -457,7 +457,7 @@ export function CollectionEditModal({ item, onClose }) {
   const hasApiImage = hasCatalogueImage(card)
   const canEditCustomImage = card && !card.is_custom && !hasApiImage && typeof item.card_id === 'string'
   const customImageProxyUrl = canEditCustomImage
-    ? `${customImageProxyUrlState || cardImageUrl(item.card_id, 'large')}?v=${customImageVersion}`
+    ? customImageProxyUrlState || `${cardImageUrl(item.card_id, 'large')}?v=${customImageVersion}`
     : null
   const ownPhotoUrl = useCollectionPhotoUrl(photoItem, { eager: true })
   const catalogueImage = customImageProxyUrl || resolveCardImageUrl(card, 'large')

@@ -146,7 +146,7 @@ class CardImageOverrideTests(unittest.TestCase):
 
         with patch("api.images.validate_public_https_image_url", side_effect=_validate), \
                 patch("api.images._custom_image_client", client):
-            response = get_card_override_image(override.id, request=request, db=self.db)
+            response = get_card_override_image(override.id, request=request, db=self.db, current_user=self.trainer)
         return response, client, validated
 
     def _cached_override_keys(self):
@@ -175,7 +175,19 @@ class CardImageOverrideTests(unittest.TestCase):
         override = self._override()
 
         self.assertEqual(UUID(override.id).version, 4)
-        self.assertEqual(self._view(self.trainer)["custom_image_proxy_url"], f"{IMAGE_OVERRIDE_PATH_PREFIX}/{override.id}")
+        self.assertTrue(self._view(self.trainer)["custom_image_proxy_url"].startswith(f"{IMAGE_OVERRIDE_PATH_PREFIX}/{override.id}?v="))
+
+    def test_changing_personal_source_changes_render_url_and_purges_only_its_cache(self):
+        first = self._set_own_image(self.trainer, "https://images.example.test/first.webp")
+        override_id = self._override().id
+        self.db.add_all([
+            ImageCache(image_key=f"card-override:{override_id}:old", data=b"old", content_type="image/png"),
+            ImageCache(image_key="card-override:other:keep", data=b"keep", content_type="image/png"),
+        ])
+        self.db.commit()
+        second = self._set_own_image(self.trainer, "https://images.example.test/second.webp")
+        self.assertNotEqual(first['custom_image_proxy_url'], second['custom_image_proxy_url'])
+        self.assertEqual(self._cached_override_keys(), ['card-override:other:keep'])
 
     def test_trainer_cannot_change_the_shared_fallback(self):
         with patch("api.cards.validate_public_https_image_url", side_effect=_public_url):
@@ -215,7 +227,7 @@ class CardImageOverrideTests(unittest.TestCase):
         self.assertIsNone(view["custom_image_proxy_url"])
         self.assertEqual(view["custom_image_url"], "https://images.example.test/shared.webp")
 
-    def test_override_image_route_serves_raster_bytes_without_authentication(self):
+    def test_override_image_route_serves_owner_raster_bytes(self):
         self._set_own_image(self.trainer, "https://images.example.test/ash.webp")
         override = self._override()
 
@@ -226,7 +238,7 @@ class CardImageOverrideTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.body, b"manual-art")
-        self.assertEqual(response.headers["cache-control"], "private, no-cache")
+        self.assertEqual(response.headers["cache-control"], "private, no-store")
         self.assertEqual(response.headers["x-content-type-options"], "nosniff")
         self.assertEqual(client.calls, ["https://images.example.test/ash.webp"])
         self.assertEqual(validated, ["https://images.example.test/ash.webp"])
@@ -323,7 +335,7 @@ class CardImageOverrideTests(unittest.TestCase):
 
     def test_unknown_override_id_is_not_found(self):
         with self.assertRaises(HTTPException) as raised:
-            get_card_override_image("00000000-0000-4000-8000-000000000000", db=self.db)
+            get_card_override_image("00000000-0000-4000-8000-000000000000", db=self.db, current_user=self.trainer)
         self.assertEqual(raised.exception.status_code, 404)
 
     def test_rejects_non_https_image_urls(self):

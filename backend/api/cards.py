@@ -42,6 +42,7 @@ from services.card_state import card_state_summaries
 from services.card_image_overrides import (
     clear_cached_override_images,
     override_for_card,
+    override_proxy_path,
     overrides_for_cards,
 )
 from services.artist_gallery import select_artist_previews
@@ -137,7 +138,7 @@ def _card_to_dict(card: Card, current_user_id: int | None = None, image_override
         "custom_image_url": getattr(card, "custom_image_url", None),
         "custom_image_url_override": getattr(image_override, "url", None),
         "custom_image_proxy_url": (
-            f"/api/images/card-override/{image_override.id}"
+            override_proxy_path(image_override.id, image_override.url)
             if getattr(image_override, "id", None) else None
         ),
         "is_custom": card.is_custom or False,

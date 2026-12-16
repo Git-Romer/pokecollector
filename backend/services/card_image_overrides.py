@@ -4,9 +4,8 @@ A ``CardImageOverride`` belongs to one trainer. The shared
 ``Card.custom_image_url`` is an installation-wide fallback that only
 administrators may change, and stays untouched by these helpers.
 
-Payloads return the override's source URL only to its owner and expose the
-unguessable same-origin proxy path so an ``<img>`` element can load it without a
-bearer token. Public and shared views never receive either field.
+Payloads return the override's source URL and authenticated same-origin proxy
+path only to its owner. Public views never receive either field.
 """
 
 from __future__ import annotations
@@ -21,8 +20,9 @@ from models import Card, CardImageOverride, ImageCache
 IMAGE_OVERRIDE_PATH_PREFIX = "/api/images/card-override"
 
 
-def override_proxy_path(override_id: str) -> str:
-    return f"{IMAGE_OVERRIDE_PATH_PREFIX}/{override_id}"
+def override_proxy_path(override_id: str, url: str) -> str:
+    revision = hashlib.sha256(url.encode()).hexdigest()[:16]
+    return f"{IMAGE_OVERRIDE_PATH_PREFIX}/{override_id}?v={revision}"
 
 
 def overrides_for_cards(
@@ -84,6 +84,6 @@ def decorate_cards_with_overrides(
         override = overrides.get(card.id)
         card.custom_image_url_override = override.url if override else None
         card.custom_image_proxy_url = (
-            override_proxy_path(override.id) if override else None
+            override_proxy_path(override.id, override.url) if override else None
         )
     return overrides
