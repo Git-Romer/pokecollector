@@ -234,11 +234,12 @@ async def digest_uploads(uploads) -> list[str]:
     return digests
 
 
-def fingerprint_scan(scope: str, positions, digests: list[str]) -> str:
-    return fingerprint_json(
-        scope,
-        {"individual_positions": sorted(positions), "files": list(digests)},
-    )
+def fingerprint_scan(scope: str, positions, digests: list[str], *, binder_id: int | None = None) -> str:
+    payload = {"individual_positions": sorted(positions), "files": list(digests)}
+    # Preserve the hash for uploads queued before destinations were supported.
+    if binder_id is not None:
+        payload["binder_id"] = binder_id
+    return fingerprint_json(scope, payload)
 
 
 def replay_response(stored: StoredResponse) -> JSONResponse:
