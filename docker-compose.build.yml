@@ -1,9 +1,13 @@
 services:
   backend:
     image: pokecollector-backend:local
-    build:
+    build: &backend-build
       context: .
       dockerfile: backend/Dockerfile
+
+  update-check:
+    image: pokecollector-backend:local
+    build: *backend-build
 
   frontend:
     image: pokecollector-frontend:local

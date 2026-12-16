@@ -23,7 +23,9 @@ from services.gemini_rate_limit import (
     penalize_gemini_key,
     record_gemini_success,
 )
-from services.scan_candidate_images import TRUSTED_REFERENCE_IMAGE_HOSTS, prewarm_candidate_images
+from services.scan_candidate_images import (
+    TRUSTED_REFERENCE_IMAGE_HOSTS, prewarm_candidate_images, start_candidate_prewarm,
+)
 from services.scan_storage import MAX_FILE_BYTES, ScanUploadError, read_limited_upload, sanitize_image_bytes
 from services.scan_trace import ScanTrace, create_scan_trace
 from services.text_search import accent_insensitive_contains, strip_diacritics
@@ -46,16 +48,13 @@ from fastapi import APIRouter, UploadFile, File, HTTPException, Depends
 from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 from api.auth import get_current_user
-from database import get_db
+from database import get_db, release_idle_connection
 from models import Card, UserSetting, User, Set
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
-# The event loop only keeps weak references to fire-and-forget tasks. Retain
-# candidate prewarms until completion so they cannot disappear mid-download.
-_candidate_prewarm_tasks: set[asyncio.Task] = set()
 
 GEMINI_TRANSIENT_STATUS_CODES = {408, 425, 500, 502, 503, 504}
 DEFAULT_GEMINI_MODEL = "gemini-flash-latest"
@@ -1048,6 +1047,9 @@ async def _fill_candidate_details(
     if not missing:
         return
 
+    # Candidate fields are plain values now; do not hold the read transaction
+    # while the catalogue supplies missing metadata.
+    release_idle_connection(db)
     async with httpx.AsyncClient(timeout=8) as client:
         async def fetch(card):
             tcg_id = card.get("tcg_card_id")
@@ -1359,6 +1361,8 @@ async def _search_and_rank_candidates(
             for card in cards
         ))
         if not cards or (target_number and not local_has_number_match):
+            # Local rows have been copied to dictionaries before network work.
+            release_idle_connection(db)
             # The live search is a substring match too: try separator and
             # qualifier variants, then a longest-token fallback, until one
             # returns compatible cards. Bound all serial catalogue requests
@@ -1541,6 +1545,9 @@ async def match_card_info(
         trace,
         catalogue_fallback_budget=catalogue_fallback_budget,
     )
+    # Candidate downloads and visual verification can take seconds; ranking
+    # produced plain dicts, so no ORM state is still needed here.
+    release_idle_connection(db)
     confident, decision = _metadata_decision(card_info, candidates)
 
     top_candidates = retain_ranked_candidates(candidates)
@@ -1675,9 +1682,7 @@ async def match_card_info(
     # failing CDN fetch here can never add latency to recognition itself.
     if public_matches and prewarm_candidates:
         try:
-            task = asyncio.create_task(prewarm_candidate_images(public_matches))
-            _candidate_prewarm_tasks.add(task)
-            task.add_done_callback(_candidate_prewarm_tasks.discard)
+            start_candidate_prewarm(prewarm_candidate_images(public_matches))
         except RuntimeError:
             # No running event loop (e.g. certain sync test harnesses) — a
             # cold cache on first review is the only consequence.
@@ -1729,6 +1734,9 @@ async def _recognize_with_provider(
         )
 
     image_b64 = base64.b64encode(image_bytes).decode()
+    # The model call can take minutes (a local vision model, or the longest
+    # selectable timeout); no pooled connection is held idle through it.
+    release_idle_connection(db)
     try:
         async with httpx.AsyncClient(timeout=request_timeout_seconds) as client:
             response_text, usage = await provider.generate_text(

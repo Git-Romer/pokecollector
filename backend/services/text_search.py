@@ -38,13 +38,43 @@ def _escape_like(value: str) -> str:
     return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
+# Kana voicing marks; NFKD separates them from the syllable they modify.
+_KANA_VOICING_MARKS = frozenset("\u3099\u309a")
+
+
+def _is_kana(character: str) -> bool:
+    """True for a hiragana or katakana character.
+
+    NFKD has already turned half-width kana into these full-width forms, so the
+    half-width blocks need no separate case here.
+    """
+    return 0x3040 <= ord(character) <= 0x30FF
+
+
 def strip_diacritics(value: str | None) -> str:
-    """Return a case-folded, accent-insensitive representation of text."""
+    """Return a case-folded, accent-insensitive representation of text.
+
+    Accents are dropped for Latin text ("Pokémon" matches "Pokemon"), but a
+    kana voicing mark is kept: it names a different syllable, so dropping it
+    merges distinct card names (ガラル is not カラル, and バ is not パ) and stops
+    a Japanese form marker from matching at all. The result is returned in NFC,
+    so a kept mark is rejoined to its syllable rather than left decomposed.
+    """
     if value is None:
         return ""
     normalized = unicodedata.normalize("NFKD", str(value))
-    stripped = "".join(char for char in normalized if not unicodedata.combining(char))
-    return stripped.casefold()
+    kept: list[str] = []
+    for character in normalized:
+        if not unicodedata.combining(character):
+            kept.append(character)
+        elif (
+            character in _KANA_VOICING_MARKS
+            and kept
+            and _is_kana(kept[-1])
+            and not unicodedata.combining(kept[-1])
+        ):
+            kept.append(character)
+    return unicodedata.normalize("NFC", "".join(kept)).casefold()
 
 
 def _portable_unaccent_expr(column):

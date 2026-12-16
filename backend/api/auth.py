@@ -41,6 +41,7 @@ from services.auth_policy import (
     AuthPolicy,
     load_auth_policy,
 )
+from services.login_rate_limit import password_login_limiter, request_client_address
 from services.oidc_identity import (
     OidcIdentityConflictError,
     OidcProvisioningError,
@@ -212,9 +213,12 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
         user_id = payload.get("sub")
         if user_id is None:
             raise HTTPException(status_code=401, detail="Invalid token")
+        # A signed token with a non-numeric subject is malformed, not a server
+        # error: fail the request as unauthenticated instead of raising 500.
+        user_id = int(user_id)
     except (JoseError, TypeError, ValueError):
         raise HTTPException(status_code=401, detail="Invalid token")
-    user = db.query(User).filter(User.id == int(user_id), User.is_active == True).first()
+    user = db.query(User).filter(User.id == user_id, User.is_active == True).first()
     if not user:
         raise HTTPException(status_code=401, detail="User not found or inactive")
     return user
@@ -225,8 +229,9 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
 # ---------------------------------------------------------------------------
 #
 # Route-level rate limiting below is deliberately per-process, using the same
-# in-memory fixed-window pattern as the existing login counter in main.py and
-# complementing the global SlowAPI default limit. It is a cheap local brake, not
+# in-memory fixed-window pattern as the password-login limiter in
+# services/login_rate_limit.py and complementing the global SlowAPI default
+# limit. It is a cheap local brake, not
 # a shared multi-worker quota: a deployment exposed beyond loopback must also
 # enforce a shared limit at the ingress (nginx/reverse proxy or platform edge).
 # The limiter never logs request URLs, codes, states or tokens.
@@ -1153,6 +1158,21 @@ async def unlink_oidc_identity(
 def login(request: Request, form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
     if not auth_policy().password_login_enabled:
         raise HTTPException(status_code=403, detail="Password login is disabled; use single sign-on")
+    # Throttle before the user lookup: one client address cannot spray many
+    # usernames, and repeated failures for one normalised username do not spend
+    # another username's budget. A successful login counts too.
+    decision = password_login_limiter.check(
+        request_client_address(request), form_data.username
+    )
+    if not decision.allowed:
+        raise HTTPException(
+            status_code=429,
+            detail="Too many login attempts. Try again in 1 minute.",
+            headers={
+                "Retry-After": str(decision.retry_after),
+                "Cache-Control": "no-store",
+            },
+        )
     user = db.query(User).filter(User.username == form_data.username, User.is_active == True).first()
     if not user or not verify_password(form_data.password, user.hashed_password):
         raise HTTPException(status_code=401, detail="Incorrect username or password")
