@@ -15,10 +15,12 @@ from api.collection import ensure_card_exists, _find_card_by_code, _annotate_sca
 from services import pokemon_api
 from services.card_fallbacks import apply_cross_language_fallbacks
 from services.card_upsert import upsert_card
+from services.card_image_overrides import decorate_cards_with_overrides
 from services.card_values import effective_market_price, normalize_price_field
 from services.card_visibility import visible_any_card_filter, visible_set_filter
 from services.card_list_names import normalize_card_list_name
 from services.collection_csv import normalize_collection_variant
+from services.csv_safety import csv_safe_cell, csv_unguard_cell
 from services.printing_detail_tags import printing_detail_keys
 from services.printing_details import normalize_printing_details, parse_printing_details_csv
 from services.binder_csv import BINDER_CSV_DUPLICATE_QUANTITY_ERROR, combine_binder_required_quantity
@@ -358,6 +360,8 @@ def _binder_card_summary(
         "images_small": card.images_small,
         "images_large": card.images_large,
         "custom_image_url": card.custom_image_url,
+        "custom_image_url_override": getattr(card, "custom_image_url_override", None),
+        "custom_image_proxy_url": getattr(card, "custom_image_proxy_url", None),
         "lang": card.lang or "en",
         "price_market": price,
         "price_low": card.price_low,
@@ -377,13 +381,17 @@ def _binder_card_summary(
         "name": card.name,
         "images_small": card.images_small,
         "images_large": card.images_large,
+        "custom_image_url": card.custom_image_url,
+        "custom_image_url_override": getattr(card, "custom_image_url_override", None),
+        "custom_image_proxy_url": getattr(card, "custom_image_proxy_url", None),
     }
     summary["has_scan_photo"] = bool(getattr(collection_item, "has_scan_photo", False))
     if collection_item:
         summary.update({
             "collection_item_id": collection_item.id,
             "variant": collection_item.variant,
-            "printing_details": [tag.name for tag in collection_item.printing_detail_tags],
+            "printing_details": [tag.value for tag in collection_item.printing_detail_tags],
+            "printing_effect": collection_item.printing_effect,
             "condition": collection_item.condition,
         })
     return summary
@@ -943,6 +951,7 @@ def get_binder_cards(
         visible_any_card_filter(db, current_user.id, "all"),
     )
     binder_cards = _deck_plan_query(binder_cards_query, binder_type).order_by(BinderCard.added_at.desc()).all()
+    decorate_cards_with_overrides(db, current_user.id, [bc.card for bc in binder_cards if bc.card])
     _annotate_scan_photos(
         db,
         current_user,
@@ -1074,9 +1083,10 @@ def get_binder_cards(
             "missing_quantity": missing_quantity,
             "variant": col_item.variant if col_item else None,
             "printing_details": (
-                [tag.name for tag in col_item.printing_detail_tags]
+                [tag.value for tag in col_item.printing_detail_tags]
                 if col_item else []
             ),
+            "printing_effect": col_item.printing_effect if col_item else None,
             "condition": col_item.condition if col_item else None,
             "lang": col_item.lang if col_item else (bc.card.lang or "en"),
             "collection_item_id": exact_col_item.id if exact_col_item else None,
@@ -1655,6 +1665,7 @@ def get_binder_entry_equivalent_prints(
             visible_any_card_filter(db, current_user.id, "all"),
         ).all()
         _annotate_scan_photos(db, current_user, collection_items)
+        decorate_cards_with_overrides(db, current_user.id, [item.card for item in collection_items])
 
         summaries = []
         for item in collection_items:
@@ -1703,6 +1714,7 @@ def get_binder_entry_equivalent_prints(
         Card.is_custom.is_(False),
         visible_any_card_filter(db, current_user.id, "all"),
     ).all()
+    decorate_cards_with_overrides(db, current_user.id, [source_card, *candidates])
 
     summaries = [
         _binder_card_summary(
@@ -2163,14 +2175,20 @@ def export_binder_csv(
                 continue
         set_ref = card.set_ref
         writer.writerow({
-            "set_code": (set_ref.abbreviation if set_ref and set_ref.abbreviation else card.set_id),
-            "number": card.number,
+            "set_code": csv_safe_cell(
+                set_ref.abbreviation if set_ref and set_ref.abbreviation else card.set_id
+            ),
+            "number": csv_safe_cell(card.number),
             "required_quantity": _safe_required_quantity(entry.required_quantity),
-            "lang": card.lang or "en",
-            "variant": entry.collection_item.variant if entry.collection_item else "",
-            "condition": entry.collection_item.condition if entry.collection_item else "",
-            "printing_details": (
-                "|".join(tag.name for tag in entry.collection_item.printing_detail_tags)
+            "lang": csv_safe_cell(card.lang or "en"),
+            "variant": csv_safe_cell(
+                entry.collection_item.variant if entry.collection_item else ""
+            ),
+            "condition": csv_safe_cell(
+                entry.collection_item.condition if entry.collection_item else ""
+            ),
+            "printing_details": csv_safe_cell(
+                "|".join(tag.value for tag in entry.collection_item.printing_detail_tags)
                 if entry.collection_item else ""
             ),
             "collection_item_id": entry.collection_item_id or "",
@@ -2261,9 +2279,9 @@ async def import_binder_csv(
             raise HTTPException(status_code=413, detail=f"CSV import is limited to {BINDER_CSV_MAX_ROWS} rows")
 
         try:
-            set_code = (row.get("set_code") or "").strip()
-            number = (row.get("number") or "").strip()
-            lang = normalize_tcgdex_language(row.get("lang") or "en")
+            set_code = csv_unguard_cell(row.get("set_code") or "").strip()
+            number = csv_unguard_cell(row.get("number") or "").strip()
+            lang = normalize_tcgdex_language(csv_unguard_cell(row.get("lang") or "en"))
             if not is_supported_tcgdex_language(lang):
                 failed += 1
                 errors.append(f"row {row_number}: lang must be one of: {', '.join(SUPPORTED_TCGDEX_LANGUAGES)}")
@@ -2290,10 +2308,10 @@ async def import_binder_csv(
                     CollectionItem.card_id == card.id,
                     CollectionItem.user_id == current_user.id,
                 )
-                requested_variant = (row.get("variant") or "").strip()
-                requested_condition = (row.get("condition") or "").strip()
+                requested_variant = csv_unguard_cell(row.get("variant") or "").strip()
+                requested_condition = csv_unguard_cell(row.get("condition") or "").strip()
                 requested_printing_details = (
-                    parse_printing_details_csv(row.get("printing_details"))
+                    parse_printing_details_csv(csv_unguard_cell(row.get("printing_details")))
                     if "printing_details" in row else None
                 )
                 requested_item_id = (row.get("collection_item_id") or "").strip()

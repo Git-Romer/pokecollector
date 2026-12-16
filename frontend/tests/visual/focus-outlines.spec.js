@@ -1,0 +1,26 @@
+import { test, expect } from '@playwright/test'
+import { collectionFixture, expectNoCardPageErrors } from '../pwa/helpers/windowed-cards'
+
+test('collection controls distinguish pointer focus from keyboard focus', async ({ page }) => {
+  await collectionFixture(page)
+  const direction = page.locator('[data-sort-direction]')
+  await direction.click()
+  await expect(direction).toBeFocused()
+  await expect(direction).toHaveCSS('outline-style', 'none')
+  await page.keyboard.press('Shift+Tab')
+  const sort = page.getByRole('combobox', { name: 'Sort by', exact: true })
+  await expect(sort).toBeFocused()
+  await expect(sort).toHaveCSS('border-color', 'rgba(227, 0, 11, 0.4)')
+  await page.keyboard.press('Tab')
+  await expect(direction).toBeFocused()
+  await expect(direction).toHaveCSS('outline-style', 'solid')
+  await expect(direction).toHaveCSS('outline-color', 'rgb(227, 0, 11)')
+  await expect(direction).toHaveCSS('outline-width', '2px')
+  await page.getByRole('button', { name: /^Filters/ }).click()
+  const panel = page.getByRole('dialog')
+  await expect(panel).toBeFocused()
+  await expect(panel).toHaveCSS('outline-style', 'none')
+  await page.keyboard.press('Escape')
+  await expect(panel).toHaveCount(0)
+  expectNoCardPageErrors(page)
+})

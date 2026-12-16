@@ -24,7 +24,14 @@ export const resolveCardImageUrl = (card, size = 'small') => {
   // card_id is the actual card identifier (e.g. "sv1-1_de")
   // id might be a collection item integer ID, so prefer card_id or string id
   const cid = card?.card_id || (typeof card?.id === 'string' ? card.id : null)
-  if (cid) return cardImageUrl(cid, size)
+  const overrideUrl = card?.custom_image_proxy_url || null
+  if (cid) {
+    // Official TCGdex artwork wins over a manual fallback. The per-user
+    // override uses the owner-authenticated Blob loader and account-isolated
+    // device cache, separately from the public catalogue proxy.
+    if (!hasCatalogueImage(card) && overrideUrl) return overrideUrl
+    return cardImageUrl(cid, size)
+  }
 
   if (size === 'large') {
     return card?.images?.large
@@ -32,6 +39,7 @@ export const resolveCardImageUrl = (card, size = 'small') => {
       || (card?.image ? `${card.image}/high.webp` : null)
       || card?.images?.small
       || card?.images_small
+      || overrideUrl
       || card?.custom_image_url
       || card?.image_url
       || null
@@ -40,9 +48,39 @@ export const resolveCardImageUrl = (card, size = 'small') => {
   return card?.images?.small
     || card?.images_small
     || (card?.image ? `${card.image}/low.webp` : null)
+    || overrideUrl
     || card?.custom_image_url
     || card?.image_url
     || null
+}
+
+// The small catalogue scan to stand behind the large one while it loads.
+//
+// Only the catalogue proxy pair is guaranteed to show the same printing: the
+// small endpoint serves this card's own small scan, while an upstream asset
+// URL, a manual image URL or the owner's photo has no cached small twin. The
+// small endpoint also falls back to the large scan (and then the card back) when
+// a card records no small scan, so require one on the record: an underlay of the
+// card back would be a second flash instead of a shortcut.
+//
+// `displayedImage` is what the frame is actually showing, not a re-resolution:
+// callers such as the collection dialog add cache-busting or pick the owner's
+// photo, and neither should get an underlay.
+export const resolveCardArtworkUnderlay = (card, displayedImage) => {
+  if (!card || !displayedImage || card.is_custom) return null
+
+  const cardId = card.card_id || (typeof card.id === 'string' ? card.id : null)
+  if (!cardId) return null
+  if (displayedImage !== cardImageUrl(cardId, 'large')) return null
+
+  // The small endpoint serves images_small (falling back to the large scan,
+  // then the card back), so only a recorded small scan proves the underlay is
+  // this card's artwork rather than a second flash of the card back.
+  const hasSmallScan = Boolean(card.images?.small || card.images_small)
+  if (!hasSmallScan) return null
+
+  const small = cardImageUrl(cardId, 'small')
+  return small === displayedImage ? null : small
 }
 
 export const resolveSetImageUrl = (set, imageType) => {

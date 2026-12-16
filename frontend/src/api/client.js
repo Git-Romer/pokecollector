@@ -144,6 +144,7 @@ export const searchCards = (params) => api.get('/cards/search', { params })
 export const getArtistChecklist = (params) => api.get('/cards/artist-checklist', { params })
 export const getArtistsIndex = (params) => api.get('/cards/artists', { params })
 export const getPricingWarnings = (cardIds) => api.post('/cards/pricing-warnings', { card_ids: cardIds }).then(r => r.data)
+export const getCard = (id) => api.get(`/cards/${id}`)
 export const getPriceHistory = (id) => api.get(`/cards/${id}/price-history`)
 export const createCustomCard = (data) => api.post('/cards/custom', data)
 export const updateCustomCard = (cardId, data) => api.put(`/cards/custom/${cardId}`, data).then(r => r.data)
@@ -211,6 +212,7 @@ export const dismissCustomMatch = (matchId) => api.post(`/cards/custom/dismiss/$
 
 // Collection
 export const getCollection = (params) => api.get('/collection/', { params })
+export const getCollectionUnfiledSummary = () => api.get('/collection/unfiled-summary').then(r => r.data)
 export const getCollectionOfflineManifest = (signal) => api.get('/collection/offline-manifest', { signal }).then(r => r.data)
 export const getUserCollection = (userId, params = {}) => api.get(`/collection/user/${userId}`, { params }).then(r => r.data)
 export const addToCollection = (data) => api.post('/collection/', data)
@@ -257,6 +259,7 @@ export const bulkRemoveCollectionItems = itemIds => api.post('/collection/bulk-d
 export const releaseCollectionAssignments = payload => api.post('/collection/release-assignments', payload)
 export const bulkRemoveBinderEntries = (binderId, itemIds) => api.post(`/binders/${binderId}/entries/bulk-delete`, { item_ids: itemIds })
 export const bulkRemoveDeckEntries = (deckId, itemIds) => api.post(`/decks/${deckId}/entries/bulk-delete`, { item_ids: itemIds })
+export const getPrintingDetailOptions = (params) => api.get('/collection/printing-detail-options', { params }).then(r => r.data)
 export const getPrintingDetailTags = () => api.get('/collection/printing-detail-tags').then(r => r.data)
 export const createPrintingDetailTag = (name) => api.post('/collection/printing-detail-tags', { name }).then(r => r.data)
 export const updatePrintingDetailTag = (id, name) => api.put(`/collection/printing-detail-tags/${id}`, { name }).then(r => r.data)
@@ -437,6 +440,9 @@ export const downloadBackup = (include = 'full') => {
     window.URL.revokeObjectURL(url)
   })
 }
+export const getArtworkStatus = () => api.get('/sync/artwork-status').then(r => r.data)
+export const startArtworkRecheck = (params = {}) => api.post('/sync/artwork-recheck', params).then(r => r.data)
+
 export const restoreBackup = async (file) => {
   const formData = new FormData()
   await appendUpload(formData, 'file', file)

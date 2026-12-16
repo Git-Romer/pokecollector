@@ -119,6 +119,7 @@ class ImageCacheHeadersTests(unittest.TestCase):
             id="custom-1_en",
             name="Custom Card",
             is_custom=True,
+            custom_owner_id=1,
             images_small="https://assets.example.test/custom_small.png",
             images_large="https://assets.example.test/custom_large.png",
             lang="en",
@@ -129,7 +130,12 @@ class ImageCacheHeadersTests(unittest.TestCase):
         expected_hash = hashlib.sha256(b"custom-card-bytes").hexdigest()
         expected_etag = f'"{expected_hash}"'
 
-        response = get_card_image("custom-1_en", "small", db=self.db)
+        from models import User
+        from services.auth import create_access_token
+        self.db.add(User(id=1, username='artwork-owner', role='admin', is_active=True))
+        self.db.commit()
+        response = get_card_image("custom-1_en", "small", db=self.db,
+                                  token=create_access_token({'sub': '1'}))
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.body, b"custom-card-bytes")
@@ -278,7 +284,7 @@ class ImageCacheHeadersTests(unittest.TestCase):
         fetch.side_effect = save_fixture
         get_card_image("clear_en", "large", db=self.db)
         self.assertEqual(self.db.query(ImageCache).count(), 2)
-        update_card_custom_image("clear_en", CardCustomImageUpdate(custom_image_url=None), db=self.db, current_user=SimpleNamespace(id=1))
+        update_card_custom_image("clear_en", CardCustomImageUpdate(custom_image_url=None, scope="shared"), db=self.db, current_user=SimpleNamespace(id=1, role="admin"))
         self.assertEqual(self.db.query(ImageCache).count(), 1)
         self.assertEqual(self.db.query(ImageCache).one().image_key, "unrelated")
 
