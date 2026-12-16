@@ -82,6 +82,23 @@ input:-webkit-autofill:focus {
 
 /* ─── Base Typography — word-wrap everywhere ─────────────────────────────── */
 @layer base {
+  /* Keep browser-default blue rings out of pointer interactions. Keyboard
+     focus stays visible in the app palette; component focus styles can refine it. */
+  :focus-visible {
+    outline: 2px solid var(--color-brand-red);
+    outline-offset: 2px;
+  }
+
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  /* Dialog panels receive focus for announcements and focus trapping, not
+     selection. Keep the panel quiet without blurring it or its controls. */
+  [role="dialog"][tabindex="-1"]:focus {
+    outline: none;
+  }
+
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
