@@ -40,15 +40,17 @@ describe('set selection list review', () => {
     state.type = 'collection'
     const html = render()
     expect(html).toContain('setSelection.noOwnedCopy')
-    expect(html).toMatch(/disabled="">setSelection.createAndAdd/)
+    expect(html).toMatch(/disabled="">setSelection.addCount/)
   })
-  it('allows selecting already assigned copies even with no free quantity', () => {
+  it('shows already assigned copies without offering to add them again', () => {
     state.destination = '7'
     state.collection = [{ id: 8, card_id: 'a', available_quantity: 0, variant: 'Normal' }, { id: 9, card_id: 'a', available_quantity: 0, variant: 'Holo' }]
     state.assigned = [{ collection_item_id: 8 }]
     const html = render()
     expect(html).toContain('Normal')
-    expect(html).toContain('setSelection.alreadyPresent')
+    expect(html).toContain('setSelection.existingCopy')
+    expect(html).toMatch(/disabled=""[^>]*>[^]*?Normal/)
     expect(html).toMatch(/disabled=""[^>]*>.*?Holo/)
+    expect(html).toMatch(/disabled="">setSelection.addCount/)
   })
 })
