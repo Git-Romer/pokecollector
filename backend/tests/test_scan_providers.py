@@ -883,6 +883,36 @@ class AnthropicErrorMappingTests(unittest.TestCase):
         self.assertNotIn("credit balance", str(error.detail))
         self.assertEqual(len(self._last_client.calls), 1)
 
+    def test_user_configured_spend_limits_are_permanent_billing(self):
+        # Anthropic documents HTTP 400 for organization/workspace limits set
+        # by the account owner, distinct from the tier cap's coded HTTP 429.
+        for prefix in (
+            "You have reached your specified API usage limits",
+            "You have reached your specified workspace API usage limits",
+        ):
+            with self.subTest(prefix=prefix):
+                error = self._rejection([self._err(
+                    400, "invalid_request_error",
+                    message=f"{prefix}. Access resumes next month. {self.SECRET}",
+                )])
+                self.assertEqual(error.rejection_reason, "billing")
+                self.assertIn("billing quota", error.detail)
+                self.assertNotIn(self.SECRET, error.detail)
+                self.assertEqual(len(self._last_client.calls), 1)
+                self._penalize.assert_not_called()
+
+    def test_explicit_no_retry_stops_a_transient_error(self):
+        error = self._rejection([
+            self._err(500, "api_error", headers={"x-should-retry": "false"}),
+            _FakeResponse(200, {"content": []}),
+        ])
+        self.assertEqual(error.rejection_reason, "provider_no_retry")
+        from services.scan_queue import PermanentScanError, _scan_error_from_http
+        self.assertIsInstance(_scan_error_from_http(error), PermanentScanError)
+        self.assertEqual(len(self._last_client.calls), 1)
+        self.assertNotIn(self.SECRET, error.detail)
+        self._penalize.assert_not_called()
+
     def test_other_bad_request_is_invalid_request(self):
         for status in (400, 409, 422):
             with self.subTest(status=status):

@@ -107,9 +107,8 @@ OPENAI_TRANSIENT_STATUS_CODES = {408, 425, 500, 502, 503, 504}
 ANTHROPIC_MAX_TOKENS = 16000
 # 529 is Anthropic's "overloaded" status.
 ANTHROPIC_TRANSIENT_STATUS_CODES = {500, 504, 529}
-# The Messages API rejects images above 5 MB. Scan photos are already bounded
-# when stored, but a catalogue reference image can be larger, so anything above
-# this decoded size is downscaled instead of failing the whole request.
+# Reduce larger scan/reference payloads conservatively. This is an application
+# threshold, not the first-party Messages API's per-image size limit.
 ANTHROPIC_MAX_IMAGE_BYTES = 3_500_000
 ANTHROPIC_IMAGE_LONG_EDGE = 1568
 MODEL_PATTERN = re.compile(r"[A-Za-z0-9._:/-]{1,100}")
@@ -609,9 +608,9 @@ def _gemini_parts(parts: list[dict]) -> list[dict]:
 
 
 def _fit_image_for_anthropic(mime_type: str, data_b64: str) -> tuple[str, str]:
-    """Downscale an image that would exceed the Messages API size limit.
+    """Reduce payload size for images above the application's threshold.
 
-    Images within the limit are returned exactly as received. One that cannot
+    Images within the threshold are returned exactly as received. One that cannot
     be decoded is passed through too, so the provider's own rejection is mapped
     like any other instead of surfacing here as a server error.
     """
@@ -925,9 +924,16 @@ async def post_anthropic_messages(
                 raise ProviderRequestRejectedError(detail=billing_detail, reason="billing")
             if resp.status_code in {400, 409, 422}:
                 _error_type, _error_code, message = anthropic_error(resp)
-                # An exhausted prepaid balance arrives as an ordinary 400 whose
-                # only distinguishing mark is its wording.
-                if resp.status_code == 400 and "credit balance" in message.lower():
+                # Prepaid balances and account-owner spend limits arrive as
+                # HTTP 400. Inspect only the documented wording; never expose it.
+                message_lower = message.lower()
+                spend_limit = message_lower.startswith((
+                    "you have reached your specified api usage limits",
+                    "you have reached your specified workspace api usage limits",
+                ))
+                if resp.status_code == 400 and (
+                    "credit balance" in message_lower or spend_limit
+                ):
                     raise ProviderRequestRejectedError(
                         detail=billing_detail, reason="billing"
                     )
@@ -957,6 +963,16 @@ async def post_anthropic_messages(
                     reason="request_too_large",
                 )
             if resp.status_code in ANTHROPIC_TRANSIENT_STATUS_CODES:
+                # Explicit provider instructions also stop shared queue retries,
+                # not just the adapter's immediate backoff loop.
+                if resp.headers.get("x-should-retry", "").strip().lower() == "false":
+                    raise ProviderRequestRejectedError(
+                        detail=(
+                            "The scanner provider rejected this request and instructed "
+                            "it not to be retried. Check the provider account or contact support."
+                        ),
+                        reason="provider_no_retry",
+                    )
                 if attempt < max_attempts - 1:
                     await asyncio.sleep(2 ** attempt)
                     continue

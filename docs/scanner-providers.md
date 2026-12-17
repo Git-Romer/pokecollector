@@ -95,11 +95,11 @@ ANTHROPIC_ALLOWED_MODELS=claude-haiku-5-5,claude-sonnet-5-5,claude-opus-5-5
 
 Each user creates a key on the [Claude Console API keys page](https://platform.claude.com/settings/keys), pastes it in **Settings → AI / Card Scanner**, and selects **Test and save**. A key is always required, and scanning stays blocked until that test has passed for the selected model.
 
-`claude-haiku-5-5` is the default because it is the least expensive choice. `claude-opus-5-5` costs more per scan and is more accurate on difficult cards, such as worn prints or cards that differ only in small details. Offer both through `ANTHROPIC_ALLOWED_MODELS` to let users decide.
+`claude-haiku-5-5` is the default lower-cost choice. Administrators can offer Sonnet or Opus through `ANTHROPIC_ALLOWED_MODELS` so users can compare results and costs for their cards. Recognition quality depends on the photo and model; no model guarantees a correct match.
 
 Scanning a large collection sends many requests, so consider setting a spend limit in the Claude Console. When that limit or the prepaid credit balance is reached, PokéCollector stops the affected scans with a billing message instead of retrying them.
 
-Images larger than about 3.5 MB are scaled down to 1568 pixels on the long edge before they are sent, because the Messages API limits the size of each image. Scan photos are normally well below that size.
+To reduce large request payloads, PokéCollector attempts to resize images over about 3.5 MB to at most 1568 pixels on the long edge and encode them as JPEG. This is a conservative application threshold, not a stated limit of Anthropic's first-party API. Scan photos are normally well below that size.
 
 ### Ollama on the Docker host
 

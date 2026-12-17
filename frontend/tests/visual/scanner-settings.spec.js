@@ -268,6 +268,35 @@ test('guides provider selection and saves one guarded configuration', async ({ p
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })
 
+test('Anthropic selection tests and saves its own model and personal key', async ({ page }) => {
+  const configuration = structuredClone(scannerConfiguration)
+  configuration.providers.push({
+    id: 'anthropic', label: 'Anthropic Claude',
+    models: ['claude-haiku-5-5', 'claude-sonnet-5-5'],
+    default_model: 'claude-haiku-5-5', selected_model: 'claude-haiku-5-5',
+    request_timeout_seconds: 30, requires_api_key: true, api_key_configured: false,
+    endpoint_type: 'hosted', key_help_url: 'https://platform.claude.com/settings/keys',
+    custom_model_allowed: true, custom_model: '',
+  })
+  const api = await installApi(page, USER, configuration)
+  await page.goto('/settings')
+  await page.getByLabel('Scanner provider').selectOption('anthropic')
+  await expect(page.getByRole('link', { name: /Get a key/ })).toHaveAttribute(
+    'href', 'https://platform.claude.com/settings/keys',
+  )
+  await expect(page.getByLabel('API key', { exact: true })).toHaveAttribute('type', 'password')
+  await page.getByLabel('API key', { exact: true }).fill('synthetic-anthropic-key')
+  await page.getByRole('combobox', { name: /^Model/ }).selectOption('claude-sonnet-5-5')
+  await page.getByRole('button', { name: 'Test and save' }).click()
+  await expect(page.getByText('Scanner configuration saved')).toBeVisible()
+  await expect.poll(api.savedBody).toEqual({
+    provider: 'anthropic', model: 'claude-sonnet-5-5', api_key: 'synthetic-anthropic-key',
+    clear_api_key: false, custom_model: false, save_on_success: true,
+    accept_degraded_visual_verification: false, request_timeout_seconds: 30,
+  })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+})
+
 test('Gemini fallback is opt-in and persists through user settings', async ({ page }) => {
   const api = await installApi(page)
   await page.goto('/settings')
