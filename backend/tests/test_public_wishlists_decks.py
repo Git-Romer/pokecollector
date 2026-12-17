@@ -1,4 +1,5 @@
 import datetime
+import json
 import unittest
 
 try:
@@ -15,7 +16,7 @@ try:
     )
     from api.social import compare_users
     from database import Base
-    from models import Binder, BinderCard, Card, CollectionItem, Set, Setting, User, WishlistItem
+    from models import Binder, BinderCard, Card, CardImageOverride, CollectionItem, Set, Setting, User, WishlistItem
     from schemas import DeckProbabilityResponse
     from services import public_profile as pp
     DEPS = True
@@ -50,6 +51,12 @@ class PublicWishlistDeckTests(unittest.TestCase):
         self.db.commit()
         self.db.refresh(self.owner)
         self.db.refresh(self.viewer)
+        self.db.add(CardImageOverride(
+            id="0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0",
+            user_id=self.owner.id,
+            card_id="sv1-1_en",
+            url="https://private.example/override.webp",
+        ))
         custom = Card(id="custom-1", name="Private proxy", set_id="custom", number="1", lang="en", is_custom=True, custom_owner_id=self.owner.id)
         self.db.add_all([
             custom,
@@ -84,9 +91,12 @@ class PublicWishlistDeckTests(unittest.TestCase):
         all_cards = self._wishlist()["cards"]
         self.assertNotIn("custom-1", {card["id"] for card in all_cards})
         for card in all_cards:
-            for private in ("user_id", "price_alert_above", "price_alert_below", "notified_at", "custom_owner_id", "custom_image_url"):
+            for private in ("user_id", "price_alert_above", "price_alert_below", "notified_at", "custom_owner_id", "custom_image_url", "custom_image_url_override", "custom_image_proxy_url"):
                 self.assertNotIn(private, card)
             self.assertIsNone(card["market_value"])
+        serialized = json.dumps(all_cards, default=str)
+        self.assertNotIn("private.example/override.webp", serialized)
+        self.assertNotIn("/card-override/", serialized)
 
     def test_public_wishlist_search_filter_sort_and_values_follow_profile_setting(self):
         self.owner.public_show_values = True
@@ -139,6 +149,11 @@ class PublicWishlistDeckTests(unittest.TestCase):
             for entry in result["entries"]:
                 for private in ("owned_quantity", "shortage", "allocated_quantity", "allocated_prints", "collection_item_id", "display_variant"):
                     self.assertNotIn(private, entry)
+                for viewer_private in ("custom_image_url_override", "custom_image_proxy_url"):
+                    self.assertNotIn(viewer_private, entry)
+            serialized = json.dumps(result, default=str)
+            self.assertNotIn("private.example/override.webp", serialized)
+            self.assertNotIn("/card-override/", serialized)
             probability = get_public_deck_probability(
                 "ash", deck.id, hand=7, draws=0, card_name="Sprigatito", prize_count=6, db=self.db
             )

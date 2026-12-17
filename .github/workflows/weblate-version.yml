@@ -1,9 +1,12 @@
 name: Weblate Version Bump
 
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened, edited, ready_for_review]
-    branches: [main]
+  # This workflow is loaded from the default branch. Never consume upstream
+  # artifacts or execute the candidate checkout with the writer credential.
+  workflow_run:
+    workflows: [Version Consistency]
+    types: [requested, completed]
+    branches: [weblate-translations]
   push:
     branches: [main]
   workflow_dispatch:
@@ -21,9 +24,9 @@ jobs:
   weblate-version:
     if: >-
       github.repository == 'Git-Romer/pokecollector' &&
-      (github.event_name != 'pull_request_target' ||
-       (github.event.pull_request.head.repo.full_name == github.repository &&
-        github.event.pull_request.head.ref == 'weblate-translations'))
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.head_branch == 'weblate-translations'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -41,5 +44,7 @@ jobs:
       - name: Add or refresh the Weblate patch version
         env:
           GH_TOKEN: ${{ secrets.WEBLATE_VERSION_TOKEN }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
+          # Discover the current eligible PR via the API, not an upstream artifact
+          # or a stale run's PR number. The writer rechecks repository/branch/files.
+          PR_NUMBER: ''
         run: node scripts/weblate-version-bot.mjs

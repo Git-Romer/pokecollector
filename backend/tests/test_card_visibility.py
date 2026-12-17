@@ -17,7 +17,7 @@ try:
     from api.wishlist import get_wishlist
     from schemas import BinderCardUpdate
     from database import Base
-    from models import Binder, BinderCard, Card, CollectionItem, Set, Setting, User, WishlistItem
+    from models import Binder, BinderCard, Card, CardImageOverride, CollectionItem, Set, Setting, User, WishlistItem
     from services.card_visibility import (
         get_pinned_set_language_pairs,
         sync_set_filter,
@@ -320,6 +320,12 @@ class CardVisibilityTests(unittest.TestCase):
         card.images_small = None
         card.images_large = None
         card.price_trend = 12.5
+        self.db.add(CardImageOverride(
+            id="0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0",
+            user_id=self.user.id,
+            card_id="sv2-1_fr",
+            url="https://private.example/override.webp",
+        ))
         self.db.commit()
 
         leaderboard = get_leaderboard(price_field="price_trend", db=self.db, current_user=self.user)
@@ -332,6 +338,10 @@ class CardVisibilityTests(unittest.TestCase):
         self.assertEqual(best["image_source_lang"], "ja")
         self.assertTrue(best["has_custom_image_fallback"])
         self.assertNotIn("custom_image_url", best)
+        self.assertNotIn("custom_image_url_override", best)
+        self.assertNotIn("custom_image_proxy_url", best)
+        self.assertNotIn("private.example/override.webp", str(best))
+        self.assertNotIn("/card-override/", str(best))
 
     def test_full_sync_price_plan_includes_all_cards_in_pinned_set(self):
         plan = _price_sync_plan(self.db, force=True, include_pinned_sets=True)

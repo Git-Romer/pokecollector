@@ -5,6 +5,7 @@ from api.collection import _annotate_scan_photos
 from database import get_db
 from services.card_values import effective_market_price, normalize_price_field
 from services.card_visibility import visible_any_card_filter, visible_set_filter
+from services.card_image_overrides import decorate_cards_with_overrides
 from services.analytics import aggregate_species_duplicates, sort_top_movers
 from services.portfolio_valuation import (
     calculate_portfolio_valuation,
@@ -53,6 +54,7 @@ def get_duplicates(
     # owner's own photo can win over the catalogue scan here the same as on
     # the collection page — needs the same has_scan_photo + nested card shape.
     _annotate_scan_photos(db, current_user, items)
+    decorate_cards_with_overrides(db, current_user.id, [item.card for item in items])
 
     result = []
     for item in items:
@@ -64,6 +66,9 @@ def get_duplicates(
                 "name": item.card.name,
                 "set_name": item.card.set_ref.name if item.card.set_ref else None,
                 "images_small": item.card.images_small,
+                "custom_image_url": getattr(item.card, "custom_image_url", None),
+                "custom_image_url_override": getattr(item.card, "custom_image_url_override", None),
+                "custom_image_proxy_url": getattr(item.card, "custom_image_proxy_url", None),
                 "quantity": item.quantity,
                 "price_market": round(price, 2),
                 "total_value": round(price * item.quantity, 2),
@@ -74,6 +79,9 @@ def get_duplicates(
                     "name": item.card.name,
                     "images_small": item.card.images_small,
                     "images_large": item.card.images_large,
+                    "custom_image_url": getattr(item.card, "custom_image_url", None),
+                    "custom_image_url_override": getattr(item.card, "custom_image_url_override", None),
+                    "custom_image_proxy_url": getattr(item.card, "custom_image_proxy_url", None),
                 },
                 "is_custom": bool(item.card.is_custom),
             })
@@ -119,6 +127,7 @@ def get_top_movers(
         return []
 
     _annotate_scan_photos(db, current_user, collection_items)
+    decorate_cards_with_overrides(db, current_user.id, [item.card for item in collection_items])
     # Price movement is per printing, not per condition/variant row. Keep one
     # owner-scoped collection reference so the frontend can fetch its photo.
     collection_item_by_card = {}
@@ -154,6 +163,9 @@ def get_top_movers(
             "card_id": card_id,
             "name": card.name,
             "images_small": card.images_small,
+            "custom_image_url": getattr(card, "custom_image_url", None),
+            "custom_image_url_override": getattr(card, "custom_image_url_override", None),
+            "custom_image_proxy_url": getattr(card, "custom_image_proxy_url", None),
             "rarity": card.rarity,
             "is_custom": bool(card.is_custom),
             "has_scan_photo": bool(collection_item.has_scan_photo),

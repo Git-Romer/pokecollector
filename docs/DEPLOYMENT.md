@@ -31,6 +31,73 @@ images together:
 POKECOLLECTOR_VERSION=1.57.3
 ```
 
+## Reverse proxy client addresses
+
+The bundled nginx container forwards the browser address in
+`X-Forwarded-For`. The backend trusts that header only when the immediate peer
+is the bundled frontend container, so per-client limits such as password-login
+throttling apply to the browser rather than to nginx's container address.
+
+Uvicorn matches trusted proxy addresses literally; it accepts neither CIDR
+ranges nor service names. The Compose file therefore puts the services on a
+dedicated `app` network with a fixed subnet, and gives the frontend a fixed
+address outside the range used for the other containers:
+
+| Variable | Purpose | Default |
+| --- | --- | --- |
+| `POKECOLLECTOR_NETWORK_SUBNET` | Subnet for the `app` network | `172.16.238.0/24` |
+| `POKECOLLECTOR_NETWORK_IP_RANGE` | Dynamic range for the other containers | `172.16.238.0/25` |
+| `POKECOLLECTOR_FRONTEND_IP` | Fixed frontend container address | `172.16.238.250` |
+| `FORWARDED_ALLOW_IPS` | Uvicorn's trusted proxy addresses | `POKECOLLECTOR_FRONTEND_IP` |
+
+On an existing installation, `docker compose up -d` creates the `app` network
+and recreates the containers on it. Keep the existing database volume and bind
+mounts. The previous default network may remain unused; leaving it in place is
+safe. Do not run a global network prune as part of this upgrade. Custom override
+files that attach services to external proxy networks must retain the `app`
+network too, including on the startup-check service.
+
+The default subnet avoids Docker's usual automatic pools, but can still overlap
+another installation, a custom Docker pool, or a LAN/VPN route. Check both Docker
+networks and host routes before upgrading. Each stack on one Docker host needs a
+distinct subnet. Docker rejects overlapping Docker pools with
+`Pool overlaps with other one on this address space`; an overlapping LAN/VPN
+route can instead make existing network destinations unreachable. Network
+creation is not a transactional rollback guarantee for the whole update.
+Choose another unused private /24 for `POKECOLLECTOR_NETWORK_SUBNET`, set
+`POKECOLLECTOR_NETWORK_IP_RANGE` to its lower half, and set
+`POKECOLLECTOR_FRONTEND_IP` to an address in its upper half;
+`FORWARDED_ALLOW_IPS` follows the frontend address automatically. If
+`FORWARDED_ALLOW_IPS` is set explicitly and no longer contains the frontend
+address, the application still serves requests, but every request then shares
+the frontend's bucket, so clients are no longer distinguished.
+
+If Authentik, Authelia, oauth2-proxy or another reverse proxy runs in front of
+the bundled nginx, set `FORWARDED_ALLOW_IPS` to the frontend address plus its
+address, for example `FORWARDED_ALLOW_IPS=172.16.238.250,192.0.2.10`. The backend walks the
+forwarded list from the right, skipping trusted hops, and uses the first
+untrusted address. Add every proxy in the chain, not only the outermost one.
+Each trusted proxy must append the real connecting address or sanitize the
+forwarded list; trust the actual peer addresses seen at the backend, which may
+differ from public DNS addresses after Docker NAT or a tunnel. An `X-Real-IP`
+header alone does not provide this chain. These settings do not automatically
+configure or authenticate an external reverse proxy.
+
+Clients sharing a public NAT address or a VPN exit still share address-based
+limits. Password login allows five attempts per address and normalized username,
+and twenty attempts across usernames per address in sixty seconds, including
+successful logins. The general API limit remains sixty requests per address and
+exact URL path per minute. This is not a per-device or per-account quota. Limits
+are local to each backend process; multiple workers or replicas need a shared
+ingress policy. Changing proxy trust does not remove authentication requirements.
+IPv6 client literals are supported, but this Compose network is IPv4; enabling
+end-to-end IPv6 networking requires separate deployment configuration.
+
+Never set `FORWARDED_ALLOW_IPS=*` while the backend port is reachable from
+outside the Compose network: a direct client could then choose its own
+rate-limit bucket. Requests that do not arrive through the trusted proxy keep
+their real peer address and cannot forge it with a header.
+
 ## Live webcam scanning needs a secure context
 
 The scanner's live webcam capture mode uses the browser `getUserMedia` API,

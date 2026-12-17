@@ -25,6 +25,12 @@ describe('scanUpload', () => {
   it('defaults individual_positions to []', async () => {
     const req = await scanUpload.buildRequest(baseItem(), async function* empty() {})
     expect(req.body.get('individual_positions')).toBe('[]')
+    expect(req.body.get('binder_id')).toBeNull()
+  })
+
+  it('carries the chosen destination Card List when the batch had one', async () => {
+    const req = await scanUpload.buildRequest(baseItem({ payload: { binderId: 7 } }), async function* empty() {})
+    expect(req.body.get('binder_id')).toBe('7')
   })
 
   it('validates a numeric job id, summarizes and invalidates scan-jobs', () => {

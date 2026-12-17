@@ -94,6 +94,7 @@ function observeWebKitViewport(element, reveal) {
 
 export default function CardImage({
   src,
+  underlaySrc,
   alt,
   className,
   showName = false,
@@ -120,6 +121,10 @@ export default function CardImage({
     : `${src}${attempt > 0 ? `${String(src).includes('?') ? '&' : '?'}retry=${attempt}` : ''}`
 
   const artwork = useCardImageSource(displaySrc, shouldLoad)
+  // Use the same bearer-authenticated, account-isolated resolver as the primary
+  // image. A failed/denied primary must not be hidden by stale underlay bytes.
+  const hasUnderlay = Boolean(src && underlaySrc && underlaySrc !== src)
+  const underlay = useCardImageSource(underlaySrc, shouldLoad && hasUnderlay && !failed && !artwork.failed)
 
   useEffect(() => {
     if (!artwork.failed) return
@@ -210,15 +215,25 @@ export default function CardImage({
 
   return (
     <div ref={containerRef} className="unified-card-image relative w-full h-full bg-bg-elevated">
-      {!loaded && <div className="unified-card-skeleton absolute inset-0" aria-hidden />}
+      {!loaded && <div className={`unified-card-skeleton absolute inset-0${hasUnderlay ? ' unified-card-underlay' : ''}`} aria-hidden />}
+      {shouldLoad && hasUnderlay && !failed && !artwork.failed && !underlay.failed && underlay.src && (
+        <img
+          src={underlay.src}
+          alt=""
+          aria-hidden="true"
+          className={`unified-card-underlay pointer-events-none absolute inset-0 ${className || 'w-full h-full object-cover'}`}
+          style={style}
+          loading={loading}
+        />
+      )}
       {shouldLoad && !failed && artwork.src && (
         <img
           ref={imageRef}
           key={`${src || CARD_BACK}-${attempt}`}
           src={artwork.src}
           alt={alt}
-          className={className || 'w-full h-full object-cover'}
-          style={{ ...(src ? {} : { opacity: 0.8 }), ...style }}
+          className={`${className || 'w-full h-full object-cover'}${hasUnderlay ? ' unified-card-image-crossfade relative' : ''}`}
+          style={{ ...(src ? {} : { opacity: 0.8 }), ...style, ...(hasUnderlay ? { opacity: loaded ? 1 : 0 } : {}) }}
           loading={loading}
           onError={handleError}
           onLoad={() => setStatus(previous => ({

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { X, Loader2, Plus } from 'lucide-react'
+import { X, FolderInput, Loader2, Plus } from 'lucide-react'
 import { addToCollection, uploadCollectionItemPhoto } from '../api/client'
 import { useQueryClient } from '@tanstack/react-query'
 import { useSettings } from '../contexts/SettingsContext'
@@ -19,7 +19,7 @@ import PrintingDetailSelector from './PrintingDetailSelector'
 
 export async function attachScanFallbackPhoto({ created, getPhoto, uploadPhoto = uploadCollectionItemPhoto }) {
   const createdCard = created?.card
-  const hasReferenceArtwork = hasCatalogueImage(createdCard) || Boolean(createdCard?.custom_image_url)
+  const hasReferenceArtwork = hasCatalogueImage(createdCard) || Boolean(createdCard?.custom_image_url || createdCard?.custom_image_url_override)
   if (!getPhoto || !createdCard || created?.has_scan_photo || hasReferenceArtwork) return false
   try {
     const photo = await getPhoto()
@@ -44,7 +44,7 @@ export function ScanAddModal(props) {
   return <ScanAddForm key={`${props.match.id}:${initialLang}`} {...props} initialLang={initialLang} />
 }
 
-function ScanAddForm({ match, initialLang, getPhoto, onClose, onAdded, addCard, preservePhotoBeforeAdd = false }) {
+function ScanAddForm({ match, initialLang, getPhoto, onClose, onAdded, addCard, preservePhotoBeforeAdd = false, binderName = null }) {
   const { t, exchangeRate, exchangeRateReady } = useSettings()
   const [quantity, setQuantity] = useState(1)
   const [condition, setCondition] = useState('NM')
@@ -154,6 +154,15 @@ function ScanAddForm({ match, initialLang, getPhoto, onClose, onAdded, addCard, 
               {match.rarity && <p className="text-[11px] text-text-muted">{match.rarity}</p>}
             </div>
           </div>
+
+          {binderName && (
+            <div className="mb-4 flex items-start gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2">
+              <FolderInput size={14} className="mt-px flex-shrink-0 text-text-muted" aria-hidden />
+              <p className="text-xs leading-relaxed text-text-secondary">
+                {t('scanner.addModalFilingInto').replace('{name}', binderName)}
+              </p>
+            </div>
+          )}
 
           <div className="space-y-3">
             {/* Language */}

@@ -39,6 +39,22 @@ Paste the resulting `<!-- release-notes-reviewed: ... -->` comment into the PR d
 
 Draft PRs may defer the stamp but still need notes. Ready PRs fail the `release-notes` check if the stamp is absent or stale. Any new commit or note edit invalidates it and requires another review. Editing unrelated PR context does not invalidate it. PR open, edit, synchronize and ready/draft events rerun validation. After the workflow has run on GitHub, configure `release-notes` as a required check in the repository ruleset; adding a workflow file alone does not prevent a maintainer from merging around it. This change does not modify repository settings or merge PRs.
 
+## Coordinating PR updates
+
+The PR check waits a fixed 15 seconds for closely spaced head/body updates, then
+reads the current PR description through GitHub's read-only API. It validates
+only the exact head that triggered the check, not a newer commit with an older
+checkout. It reads back the PR after validation too: changed notes or draft
+status are checked again once, including changes made during a passing check.
+Continued edits and API errors fail closed. A replaced head retires only that
+obsolete run; its replacement must pass independently. No stamp is generated.
+
+This reduces outdated-event failures; it does not make unfinished PRs valid.
+Provide meaningful notes even on bot PRs, finish code and automated version
+updates, then review and stamp the final diff. A current missing version bump,
+missing notes or stale final review still fails and can still send a failure
+email. Notifications and the strict release-time validator are unchanged.
+
 ## Automatic release workflow
 
 The main-branch VERSION push still triggers the existing release pipeline. Before creating a new draft, it finds the single merged PR associated with that exact release commit, validates its final-review stamp, and copies its Release notes section into the release description. GitHub's generated PR links, contributor mentions and version comparison remain under `## Technical changelog`. The release is published only after the existing image and asset checks. No shell evaluates PR prose. Draft recovery revalidates the PR and refreshes its notes before publication. Recovery of an already published release preserves its body rather than rewriting public history.

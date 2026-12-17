@@ -5,7 +5,7 @@ import BulkRemovalToolbar, { BulkRemovalToggle, BulkRemovalActions } from '../co
 import { useState, useMemo, useId, useRef, useEffect, useLayoutEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Trash2, Check, X, Filter, SortAsc, Download, Upload, Loader2, ChevronUp, ChevronDown, Search, PenLine, Grid2X2, List, Library, BookOpen, Heart, Copy, ArrowLeft, Package, Tags } from 'lucide-react'
+import { Trash2, Check, X, Filter, SortAsc, Download, Upload, Loader2, Search, PenLine, Grid2X2, List, Library, BookOpen, Heart, Copy, ArrowLeft, Package, Tags } from 'lucide-react'
 import { getCollection, updateCollectionItem, updateCardCustomImage, removeFromCollection, importCollectionCsv, exportCSV, exportPDF, getSets, addToCollection, getBinders, addCollectionItemToBinder, getWishlist, getApiErrorMessage, uploadCollectionItemPhoto, deleteCollectionItemPhoto } from '../api/client'
 import { CustomCardModal } from '../components/CardItem'
 import ActionErrorNotice, { productLinkErrorNotice } from '../components/ActionErrorNotice'
@@ -34,6 +34,7 @@ import { invalidateCardState, invalidateCollectionPhotoState, invalidateTcgdexFi
 import { useVisibleTcgdexLanguages } from '../hooks/useVisibleTcgdexLanguages'
 import { formatMoneyInputValue, parseMoneyInputValue } from '../utils/moneyInput'
 import { useDynamicFilterUrlState } from '../hooks/useDynamicFilterUrlState'
+import CollectionFilterPanel from '../components/CollectionFilterPanel'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import PrintingDetailBadges from '../components/PrintingDetailBadges'
 import PrintingEffectSparkle from '../components/PrintingEffectSparkle'
@@ -74,10 +75,23 @@ const COLLECTION_FILTER_DEFINITIONS = {
   filterMinPrice: { param: 'min_price', default: '' },
   filterMaxPrice: { param: 'max_price', default: '' },
   filterDuplicates: { param: 'duplicates', default: false, type: 'boolean' },
+  filterListMembership: { param: 'list_membership', default: '' },
   ruleText: { param: 'rule_text', default: '' },
 }
 
 export const RULE_TEXT_DEBOUNCE_MS = 300
+
+// A row's allocation counts only physical Card Lists (binders and Real Decks);
+// planned binders and decks show shortages but reserve nothing, so a card there
+// still counts as unfiled.
+export function collectionItemMatchesListMembership(item, membership) {
+  if (membership !== 'unfiled' && membership !== 'has_unfiled') return true
+  const allocated = Number(item?.allocated_quantity) || 0
+  const available = item?.available_quantity == null
+    ? Math.max((Number(item?.quantity) || 0) - allocated, 0)
+    : Number(item.available_quantity) || 0
+  return membership === 'unfiled' ? allocated === 0 : available > 0
+}
 
 export function buildCollectionQuery(ruleText) {
   const normalizedRuleText = String(ruleText || '').trim()
@@ -137,10 +151,6 @@ const sortCardFilterLabels = (preferredOrder, labels) => {
     return a.localeCompare(b)
   })
 }
-
-const toggleFilterValue = (values, value) => (
-  values.includes(value) ? values.filter(item => item !== value) : [...values, value]
-)
 
 const getProductSourceSummary = (item) => {
   const sources = (item?.product_sources || []).filter(source => (source?.active_quantity || 0) > 0)
@@ -325,8 +335,9 @@ export function CollectionEditModal({ item, onClose }) {
   const [newVersionPrintingDetails, setNewVersionPrintingDetails] = useState([])
   const [newVersionLang, setNewVersionLang] = useState(item.lang || 'en')
   const [newVersionPrice, setNewVersionPrice] = useState('')
-  const [customImageUrl, setCustomImageUrl] = useState(card?.custom_image_url || '')
-  const [savedCustomImageUrl, setSavedCustomImageUrl] = useState(card?.custom_image_url || '')
+  const [customImageUrl, setCustomImageUrl] = useState(card?.custom_image_url_override || '')
+  const [savedCustomImageUrl, setSavedCustomImageUrl] = useState(card?.custom_image_url_override || '')
+  const [customImageProxyUrlState, setCustomImageProxyUrlState] = useState(card?.custom_image_proxy_url || null)
   const [customImageVersion, setCustomImageVersion] = useState(0)
   const [activeTab, setActiveTab] = useState('manage')
   const [actionError, setActionError] = useState(null)
@@ -373,7 +384,8 @@ export function CollectionEditModal({ item, onClose }) {
     printingDetails: printingDetailValues(item.printing_details),
     lang: item.lang || 'en',
     price: itemPriceInput,
-    customImageUrl: card?.custom_image_url || '',
+    customImageUrl: card?.custom_image_url_override || '',
+    customImageProxyUrl: card?.custom_image_proxy_url || null,
   })
 
   useEffect(() => {
@@ -385,7 +397,8 @@ export function CollectionEditModal({ item, onClose }) {
       printingDetails: printingDetailValues(item.printing_details),
       lang: item.lang || 'en',
       price: itemPriceInput,
-      customImageUrl: card?.custom_image_url || '',
+      customImageUrl: card?.custom_image_url_override || '',
+      customImageProxyUrl: card?.custom_image_proxy_url || null,
     }
 
     const prevItem = prevItemRef.current
@@ -400,6 +413,7 @@ export function CollectionEditModal({ item, onClose }) {
       setPrice(nextItem.price)
       setCustomImageUrl(nextItem.customImageUrl)
       setSavedCustomImageUrl(nextItem.customImageUrl)
+      setCustomImageProxyUrlState(nextItem.customImageProxyUrl)
     } else {
       if (quantity === prevItem.quantity && nextItem.quantity !== prevItem.quantity) {
         setQuantity(nextItem.quantity)
@@ -426,10 +440,13 @@ export function CollectionEditModal({ item, onClose }) {
         setCustomImageUrl(nextItem.customImageUrl)
         setSavedCustomImageUrl(nextItem.customImageUrl)
       }
+      if (customImageProxyUrlState === prevItem.customImageProxyUrl && nextItem.customImageProxyUrl !== prevItem.customImageProxyUrl) {
+        setCustomImageProxyUrlState(nextItem.customImageProxyUrl)
+      }
     }
 
     prevItemRef.current = nextItem
-  }, [item.id, item.quantity, item.condition, item.variant, item.lang, item.purchase_price, item.printing_details, itemPriceInput, card?.custom_image_url])
+  }, [item.id, item.quantity, item.condition, item.variant, item.lang, item.purchase_price, item.printing_details, itemPriceInput, card?.custom_image_url_override, card?.custom_image_proxy_url])
 
   const { data: binders = [] } = useQuery({
     queryKey: ['binders'],
@@ -440,7 +457,7 @@ export function CollectionEditModal({ item, onClose }) {
   const hasApiImage = hasCatalogueImage(card)
   const canEditCustomImage = card && !card.is_custom && !hasApiImage && typeof item.card_id === 'string'
   const customImageProxyUrl = canEditCustomImage && savedCustomImageUrl
-    ? `${cardImageUrl(item.card_id, 'large')}?v=${customImageVersion}`
+    ? customImageProxyUrlState || `${cardImageUrl(item.card_id, 'large')}?v=${customImageVersion}`
     : null
   const ownPhotoUrl = useCollectionPhotoUrl(photoItem, { eager: true })
   const catalogueImage = customImageProxyUrl || resolveCardImageUrl(card, 'large')
@@ -450,7 +467,7 @@ export function CollectionEditModal({ item, onClose }) {
   // here, and it meant a custom card with NO image_url was still treated as
   // "has reference artwork", which permanently hid an uploaded own photo
   // behind an actually-blank placeholder.
-  const hasReferenceArtwork = Boolean(customImageProxyUrl) || hasApiImage
+  const hasReferenceArtwork = Boolean(savedCustomImageUrl || card?.custom_image_url || card?.custom_image_url_override) || hasApiImage
   const preferOwnPhoto = settings.prefer_own_card_photos === 'true'
   const defaultImageSource = hasOwnPhoto && (preferOwnPhoto || !hasReferenceArtwork)
     ? 'own'
@@ -526,6 +543,8 @@ export function CollectionEditModal({ item, onClose }) {
     onSuccess: () => {
       toast.success(t('collection.addedToBinder'))
       queryClient.invalidateQueries({ queryKey: ['binders'] })
+      // The row's allocated/available copies drive the list-membership filter.
+      queryClient.invalidateQueries({ queryKey: ['collection'] })
       invalidateTcgdexFilterLanguages(queryClient)
     },
     onError: (err) => toast.error(err?.response?.data?.detail || t('card.addFailed')),
@@ -534,9 +553,10 @@ export function CollectionEditModal({ item, onClose }) {
   const customImageMutation = useMutation({
     mutationFn: (url) => updateCardCustomImage(item.card_id, { custom_image_url: url || null }),
     onSuccess: (updatedCard) => {
-      const nextUrl = updatedCard?.custom_image_url || ''
+      const nextUrl = updatedCard?.custom_image_url_override || ''
       setCustomImageUrl(nextUrl)
       setSavedCustomImageUrl(nextUrl)
+      setCustomImageProxyUrlState(updatedCard?.custom_image_proxy_url || null)
       setCustomImageVersion((version) => version + 1)
       toast.success(t('card.customImageSaved'))
       invalidateCardState(queryClient)
@@ -890,7 +910,7 @@ export function CollectionEditModal({ item, onClose }) {
                         onChange={(e) => setCustomImageUrl(e.target.value)}
                         className="input w-full"
                       />
-                      {customImageProxyUrl && (
+                      {savedCustomImageUrl && customImageProxyUrl && (
                         <div className="w-20 h-28 rounded overflow-hidden border border-border">
                           <AuthenticatedCardImage src={customImageProxyUrl} alt="" className="w-full h-full object-cover" />
                         </div>
@@ -1067,9 +1087,16 @@ export default function Collection() {
   const [editCard, setEditCard] = useState(null)
   const [sortBy, setSortBy] = useState('added_at')
   const [sortOrder, setSortOrder] = useState('desc')
+  const [sortAnimation, setSortAnimation] = useState(0)
+  const sortDirectionKind = sortBy === 'added_at' ? 'Date' : ['name', 'set'].includes(sortBy) ? 'Name' : 'Number'
+  const sortDirectionLabel = t(`collection.order${sortDirectionKind}${sortOrder === 'asc' ? 'Asc' : 'Desc'}`)
+  const sortDirectionAction = sortOrder === 'asc' ? t('common.sortDescending') : t('common.sortAscending')
+  const sortRollAsc = t(`collection.order${sortDirectionKind === 'Date' ? 'DateWord' : sortDirectionKind}Asc`)
+  const sortRollDesc = t(`collection.order${sortDirectionKind === 'Date' ? 'DateWord' : sortDirectionKind}Desc`)
+  const sortRollCurrent = sortOrder === 'asc' ? sortRollAsc : sortRollDesc
+  const sortRollPrevious = sortOrder === 'asc' ? sortRollDesc : sortRollAsc
+  const sortRollWords = sortDirectionKind === 'Date' ? [] : sortRollCurrent.split(' → ')
   const [searchText, setSearchText] = useState('')
-  const [showFilters, setShowFilters] = useState(false)
-  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false)
   const [showCsvImportModal, setShowCsvImportModal] = useState(false)
   const [showPrintingDetailManager, setShowPrintingDetailManager] = useState(false)
   const csvImportInputRef = useRef(null)
@@ -1077,10 +1104,12 @@ export default function Collection() {
   const {
     filters,
     updateFilter,
+    replaceFilters,
     clearFilters,
     searchParams,
     setSearchParams,
   } = useDynamicFilterUrlState(COLLECTION_FILTER_DEFINITIONS)
+  const [showFilters, setShowFilters] = useState(false)
   const {
     filterRarity,
     filterCondition,
@@ -1095,6 +1124,7 @@ export default function Collection() {
     filterMinPrice,
     filterMaxPrice,
     filterDuplicates,
+    filterListMembership,
     ruleText,
   } = filters
 
@@ -1266,8 +1296,7 @@ export default function Collection() {
     facetItems.flatMap(item => printingDetailValues(item.printing_details))
   )].sort((left, right) => left.localeCompare(right)), [facetItems])
 
-  const hasActiveFilters = filterRarity || filterCondition || filterVariant || filterPrintingDetail || filterSet || filterType || filterCategories.length > 0 || filterSubtypes.length > 0 || filterLegality || filterLang || filterMinPrice || filterMaxPrice || filterDuplicates || ruleText.trim()
-  const hasAdvancedFilters = filterCategories.length > 0 || filterSubtypes.length > 0 || filterLegality || filterLang || filterMinPrice || filterMaxPrice || filterDuplicates || ruleText.trim()
+  const hasActiveFilters = filterRarity || filterCondition || filterVariant || filterPrintingDetail || filterSet || filterType || filterCategories.length > 0 || filterSubtypes.length > 0 || filterLegality || filterLang || filterMinPrice || filterMaxPrice || filterDuplicates || filterListMembership || ruleText.trim()
 
   const filtered = useMemo(() => {
     let result = items.filter(item => {
@@ -1296,6 +1325,7 @@ export default function Collection() {
       if (filterMinPrice && marketPrice < parseFloat(filterMinPrice)) return false
       if (filterMaxPrice && marketPrice > parseFloat(filterMaxPrice)) return false
       if (filterDuplicates && item.quantity < 2) return false
+      if (!collectionItemMatchesListMembership(item, filterListMembership)) return false
       if (searchText) {
         const q = normalizeSearchText(searchText)
         const nameMatch = textIncludes(card?.name, q)
@@ -1336,7 +1366,7 @@ export default function Collection() {
     })
 
     return result
-  }, [items, filterRarity, filterCondition, filterVariant, filterPrintingDetail, filterSet, filterType, filterCategories, filterSubtypes, filterLegality, filterLang, filterMinPrice, filterMaxPrice, filterDuplicates, searchText, sortBy, sortOrder, pricePrimaryField])
+  }, [items, filterRarity, filterCondition, filterVariant, filterPrintingDetail, filterSet, filterType, filterCategories, filterSubtypes, filterLegality, filterLang, filterMinPrice, filterMaxPrice, filterDuplicates, filterListMembership, searchText, sortBy, sortOrder, pricePrimaryField])
 
   const bulkRemoval = useBulkRemoval({
     items: filtered, kind: 'collection', scopeKey: 'collection', t,
@@ -1359,17 +1389,27 @@ export default function Collection() {
     }
   }
 
-  const setDynamicFilter = (key, value) => updateFilter(key, value)
-
-  const clearDynamicFilters = () => {
-    clearFilters()
-    setShowAdvancedFilters(false)
+  const filterDefaults = Object.fromEntries(Object.entries(COLLECTION_FILTER_DEFINITIONS).map(([key, definition]) => [key, definition.default]))
+  const filterLabels = {
+    filterRarity: t('common.rarity'), filterCondition: t('common.condition'), filterVariant: t('variants.filterVariant'),
+    filterPrintingDetail: t('printingDetails.label'), filterSet: t('collection.filterSet'), filterType: t('collection.filterEnergyType'),
+    filterCategories: t('collection.filterCardCategory'), filterSubtypes: t('collection.filterSubtype'),
+    filterLegality: t('collection.filterLegality'), filterLang: t('lang.filter'), filterMinPrice: t('collection.filterMinPrice'),
+    filterMaxPrice: t('collection.filterMaxPrice'), filterDuplicates: t('collection.filterDuplicates'), ruleText: t('collection.ruleText'),
   }
+  const activeFilterChips = Object.entries(filters).flatMap(([key, value]) => {
+    const values = Array.isArray(value) ? value : value === '' || value === false ? [] : [value]
+    return values.map(entry => {
+      let label = String(entry)
+      if (key === 'filterListMembership') label = t(entry === 'unfiled' ? 'collection.listMembershipUnfiled' : 'collection.listMembershipHasUnfiled')
+      else if (key === 'filterSet') label = sets.find(([id]) => id === entry)?.[1] || label
+      else if (key === 'filterLang') label = tcgdexLanguageLabel(entry)
+      else if (key === 'filterLegality' && entry === 'standard') label = t('collection.standardLegal')
+      else if (key === 'filterPrintingDetail') label = entry === '@filter/custom' ? t('printingDetails.customOnly') : entry === '@filter/unselected' ? t('printingDetails.unselected') : printingDetailLabel(entry)
+      return { key, value: entry, label: key === 'filterListMembership' ? label : key === 'filterDuplicates' ? filterLabels[key] : `${filterLabels[key]}: ${label}` }
+    })
+  })
 
-  const toggleFilters = () => {
-    if (!showFilters) setShowAdvancedFilters(Boolean(hasAdvancedFilters))
-    setShowFilters(current => !current)
-  }
 
   if (isLoading) {
     return (
@@ -1508,10 +1548,10 @@ export default function Collection() {
 
       {/* ─── Filter & Sort Bar ────────────────────────────────────── */}
       <div className="card space-y-3">
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="collection-filter-toolbar">
           <div className="flex items-center gap-2">
             <SortAsc size={14} className="text-text-muted" />
-            <select className="select w-40 py-1.5 text-sm" value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+            <select aria-label={t('collection.sortBy')} className="select w-40 py-1.5 text-sm" value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
               <option value="added_at">{t('collection.sortDateAdded')}</option>
               <option value="name">{t('common.name')}</option>
               <option value="quantity">{t('collection.sortQuantity')}</option>
@@ -1521,174 +1561,63 @@ export default function Collection() {
               <option value="set">{t('collection.sortSet')}</option>
               <option value="card_id">{t('collection.sortCardId')}</option>
             </select>
-            <button
-              onClick={() => setSortOrder(o => o === 'asc' ? 'desc' : 'asc')}
-              className="btn-ghost py-1.5 px-2"
-              aria-label={sortOrder === 'asc' ? t('common.sortDescending') : t('common.sortAscending')}
+            <button type="button" data-sort-direction
+              onClick={() => { setSortOrder(o => o === 'asc' ? 'desc' : 'asc'); setSortAnimation(n => n + 1) }}
+              className="btn-ghost py-1.5 px-3 text-sm whitespace-nowrap shrink-0 overflow-hidden"
+              aria-label={`${sortDirectionLabel}. ${sortDirectionAction}`}
+              title={sortDirectionAction}
             >
-              {sortOrder === 'asc' ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+              <span className="collection-sort-label">
+                <span key={`${sortDirectionLabel}:${sortAnimation}`} className={`collection-sort-roll ${sortDirectionKind !== 'Date' ? 'collection-sort-horizontal' : ''}`}
+                  data-size-asc={sortRollAsc} data-size-desc={sortRollDesc}
+                  data-sort-motion={sortAnimation > 0 ? (sortDirectionKind === 'Date' ? 'up' : 'right') : undefined}>
+                  {sortDirectionKind === 'Date' ? <>
+                    <span className="collection-sort-current">{sortRollCurrent}</span>
+                    {sortAnimation > 0 && <span className="collection-sort-outgoing" aria-hidden="true" data-previous={sortRollPrevious} />}
+                  </> : <>
+                    <span className="collection-sort-word-size" aria-hidden="true" data-first={sortRollWords[0]} data-second={sortRollWords[1]} />
+                    <span className="collection-sort-arrow-size" aria-hidden="true" />
+                    <span className="collection-sort-word-size" aria-hidden="true" data-first={sortRollWords[0]} data-second={sortRollWords[1]} />
+                    <span className="collection-sort-chain">
+                      <span>{sortRollWords[0]}</span><span> → </span><span>{sortRollWords[1]}</span>
+                      <span className="collection-sort-chain-arrow" aria-hidden="true" /><span data-tail={sortRollWords[0]} aria-hidden="true" />
+                    </span>
+                  </>}
+                </span>
+                {sortDirectionKind === 'Date' && <span className="collection-sort-suffix"> {t('collection.orderDateSuffix')}</span>}
+              </span>
             </button>
           </div>
 
-          <div className="relative flex-1 min-w-[160px] max-w-xs">
+          <div className="relative collection-filter-search">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
             <input type="text" placeholder={t('collection.searchCards')} value={searchText}
               onChange={(e) => setSearchText(e.target.value)} className="input pl-8 text-sm py-1.5" />
           </div>
 
-          <button onClick={toggleFilters} aria-label={t('common.filter')}
-            className={`btn-ghost text-sm py-1.5 ${showFilters || hasActiveFilters ? 'border-brand-red/30 text-brand-red' : ''}`}>
-            <Filter size={14} /> {t('common.filter')}
-            {hasActiveFilters && <span className="ml-1 bg-brand-red text-white text-xs rounded-full w-4 h-4 flex items-center justify-center leading-none">!</span>}
+          <button type="button" onClick={() => setShowFilters(true)} aria-label={t('collection.filters')}
+            aria-haspopup="dialog" aria-expanded={showFilters}
+            className={`btn-ghost text-sm py-1.5 ${hasActiveFilters ? 'border-brand-red/30 text-brand-red' : ''}`}>
+            <Filter size={14} /> {t('collection.filters')}
+            {activeFilterChips.length > 0 && <span className="badge-red rounded-full">{activeFilterChips.length}</span>}
           </button>
 
         </div>
 
-        {showFilters && (
-          <div className="pt-3 border-t border-border space-y-3">
-            <h3 className="text-sm font-semibold text-text-primary">{t('common.normalFilters')}</h3>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-            <div>
-              <label htmlFor="collection-filter-rarity" className="text-xs text-text-muted mb-1 block">{t('common.rarity')}</label>
-              <select id="collection-filter-rarity" className="select py-1.5 text-sm" value={filterRarity} onChange={(e) => setDynamicFilter('filterRarity', e.target.value)}>
-                <option value="">{t('common.allRarities')}</option>
-                {rarities.map(r => <option key={r} value={r}>{r}</option>)}
-              </select>
-            </div>
-            <div>
-              <label htmlFor="collection-filter-condition" className="text-xs text-text-muted mb-1 block">{t('common.condition')}</label>
-              <select id="collection-filter-condition" className="select py-1.5 text-sm" value={filterCondition} onChange={(e) => setDynamicFilter('filterCondition', e.target.value)}>
-                <option value="">{t('common.allConditions')}</option>
-                {CONDITIONS.map(c => <option key={c} value={c}>{c}</option>)}
-              </select>
-            </div>
-            <div>
-              <label htmlFor="collection-filter-variant" className="text-xs text-text-muted mb-1 block">✨ {t('variants.filterVariant')}</label>
-              <select id="collection-filter-variant" className="select py-1.5 text-sm" value={filterVariant} onChange={(e) => setDynamicFilter('filterVariant', e.target.value)}>
-                <option value="">{t('variants.allVariants')}</option>
-                {CARD_VARIANTS.map(v => <option key={v} value={v}>{v}</option>)}
-              </select>
-            </div>
-            <div>
-              <label htmlFor="collection-filter-printing-detail" className="text-xs text-text-muted mb-1 block">{t('printingDetails.label')}</label>
-              <select id="collection-filter-printing-detail" className="select py-1.5 text-sm" value={filterPrintingDetail} onChange={(e) => setDynamicFilter('filterPrintingDetail', e.target.value)}>
-                <option value="">{t('printingDetails.all')}</option>
-                <option value="@filter/custom">{t('printingDetails.customOnly')}</option>
-                <option value="@filter/unselected">{t('printingDetails.unselected')}</option>
-                {printingDetailOptions.map(name => <option key={name} value={name}>{printingDetailLabel(name)}{name.startsWith('@holo/') ? ` (${t('printingDetails.mappedEffect')})` : ''}</option>)}
-              </select>
-            </div>
-            <div>
-              <label htmlFor="collection-filter-set" className="text-xs text-text-muted mb-1 block">{t('collection.filterSet')}</label>
-              <select id="collection-filter-set" className="select py-1.5 text-sm" value={filterSet} onChange={(e) => setDynamicFilter('filterSet', e.target.value)}>
-                <option value="">{t('collection.allSets')}</option>
-                {sets.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
-              </select>
-            </div>
-            <div>
-              <label htmlFor="collection-filter-energy-type" className="text-xs text-text-muted mb-1 block">{t('collection.filterEnergyType')}</label>
-              <select id="collection-filter-energy-type" className="select py-1.5 text-sm" value={filterType} onChange={(e) => setDynamicFilter('filterType', e.target.value)}>
-                <option value="">{t('collection.allEnergyTypes')}</option>
-                {types.map(tp => <option key={tp} value={tp}>{tp}</option>)}
-              </select>
-            </div>
-            </div>
+        {activeFilterChips.length > 0 && <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
+          {activeFilterChips.map(chip => <button key={`${chip.key}:${chip.value}`} type="button"
+            className="inline-flex max-w-full items-center gap-2 rounded-full border border-brand-red/30 bg-brand-red/10 px-3 py-1.5 text-xs text-text-primary"
+            aria-label={t('collection.removeFilter').replace('{{filter}}', chip.label)}
+            onClick={() => updateFilter(chip.key, Array.isArray(filters[chip.key]) ? filters[chip.key].filter(value => value !== chip.value) : filterDefaults[chip.key])}>
+            <span className="break-words min-w-0">{chip.label}</span><X size={12} className="shrink-0" />
+          </button>)}
+          <button type="button" className="btn-ghost text-xs" onClick={clearFilters}>{t('collection.clearAllFilters')}</button>
+        </div>}
+        {showFilters && <CollectionFilterPanel filters={filters} defaults={filterDefaults} t={t}
+          onClose={() => setShowFilters(false)} onApply={draft => { replaceFilters(draft); setShowFilters(false) }}
+          rarities={rarities} printingDetailOptions={printingDetailOptions} sets={sets} types={types}
+          cardCategories={cardCategories} cardSubtypes={cardSubtypes} visibleLanguages={visibleLanguages} />}
 
-            <button
-              type="button"
-              className="btn-ghost w-full justify-between"
-              aria-expanded={showAdvancedFilters}
-              aria-controls="collection-advanced-filters"
-              onClick={() => setShowAdvancedFilters(value => !value)}
-            >
-              <span>{t('common.advancedFilters')}</span>
-              <ChevronDown size={16} className={`transition-transform ${showAdvancedFilters ? 'rotate-180' : ''}`} />
-            </button>
-
-            {showAdvancedFilters && (
-            <div id="collection-advanced-filters" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-9 gap-3 rounded-xl border border-border p-3">
-            <div>
-              <label htmlFor="collection-filter-rule-text" className="text-xs text-text-muted mb-1 block">{t('collection.ruleText')}</label>
-              <input id="collection-filter-rule-text" type="text" value={ruleText} onChange={(e) => setDynamicFilter('ruleText', e.target.value)} className="input py-1.5 text-sm" />
-            </div>
-            <fieldset className="col-span-2 sm:col-span-3 lg:col-span-2">
-              <legend className="text-xs text-text-muted mb-1 block">{t('collection.filterCardCategory')}</legend>
-              <div className="min-h-[34px] rounded-lg border border-border bg-bg px-2 py-1.5 flex flex-wrap gap-x-3 gap-y-1.5">
-                {cardCategories.map(category => (
-                  <label key={category} className="inline-flex items-center gap-1.5 text-xs text-text-secondary cursor-pointer whitespace-nowrap">
-                    <input
-                      type="checkbox"
-                      checked={filterCategories.includes(category)}
-                      onChange={() => setDynamicFilter('filterCategories', toggleFilterValue(filterCategories, category))}
-                      className="w-3.5 h-3.5 accent-brand-red"
-                    />
-                    <span>{category}</span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-            <fieldset className="col-span-2 sm:col-span-3 lg:col-span-3">
-              <legend className="text-xs text-text-muted mb-1 block">{t('collection.filterSubtype')}</legend>
-              <div className="min-h-[34px] rounded-lg border border-border bg-bg px-2 py-1.5 flex flex-wrap gap-x-3 gap-y-1.5">
-                {cardSubtypes.map(subtype => (
-                  <label key={subtype} className="inline-flex items-center gap-1.5 text-xs text-text-secondary cursor-pointer whitespace-nowrap">
-                    <input
-                      type="checkbox"
-                      checked={filterSubtypes.includes(subtype)}
-                      onChange={() => setDynamicFilter('filterSubtypes', toggleFilterValue(filterSubtypes, subtype))}
-                      className="w-3.5 h-3.5 accent-brand-red"
-                    />
-                    <span>{subtype}</span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-            <div>
-              <label htmlFor="collection-filter-legality" className="text-xs text-text-muted mb-1 block">{t('collection.filterLegality')}</label>
-              <select id="collection-filter-legality" className="select py-1.5 text-sm" value={filterLegality} onChange={(e) => setDynamicFilter('filterLegality', e.target.value)}>
-                <option value="">{t('collection.allLegalities')}</option>
-                <option value="standard">{t('collection.standardLegal')}</option>
-              </select>
-            </div>
-            <div>
-              <label htmlFor="collection-filter-language" className="text-xs text-text-muted mb-1 block">{t('lang.filter')}</label>
-              <TcgdexLanguageSelect
-                id="collection-filter-language"
-                value={filterLang || 'all'}
-                includeAll
-                allLabel={t('lang.all')}
-                compact
-                languages={visibleLanguages}
-                onChange={(value) => setDynamicFilter('filterLang', value === 'all' ? '' : value)}
-                className="select py-1.5 text-sm"
-              />
-            </div>
-            <div>
-              <label htmlFor="collection-filter-min-price" className="text-xs text-text-muted mb-1 block">{t('collection.filterMinPrice')}</label>
-              <input id="collection-filter-min-price" type="number" min="0" step="0.01" placeholder="0" value={filterMinPrice}
-                onChange={(e) => setDynamicFilter('filterMinPrice', e.target.value)} className="input py-1.5 text-sm" />
-            </div>
-            <div>
-              <label htmlFor="collection-filter-max-price" className="text-xs text-text-muted mb-1 block">{t('collection.filterMaxPrice')}</label>
-              <input id="collection-filter-max-price" type="number" min="0" step="0.01" placeholder="∞" value={filterMaxPrice}
-                onChange={(e) => setDynamicFilter('filterMaxPrice', e.target.value)} className="input py-1.5 text-sm" />
-            </div>
-            <div className="flex items-center gap-2 col-span-2 sm:col-span-1">
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" checked={filterDuplicates} onChange={(e) => setDynamicFilter('filterDuplicates', e.target.checked)}
-                  className="w-4 h-4 accent-brand-red" />
-                <span className="text-xs text-text-secondary">{t('collection.filterDuplicates')}</span>
-              </label>
-            </div>
-            </div>
-            )}
-            <div className="flex justify-start border-t border-border pt-3">
-              <button type="button" className="btn-ghost" onClick={clearDynamicFilters}>
-                <X size={14} /> {t('common.clear')}
-              </button>
-            </div>
-          </div>
-        )}
       </div>
 
       {error && (

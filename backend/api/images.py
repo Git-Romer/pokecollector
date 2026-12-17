@@ -8,10 +8,11 @@ from urllib.parse import urljoin
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
-from database import get_db
+from database import get_db, release_idle_connection
 from api.auth import get_current_user, oauth2_scheme
-from models import Binder, BinderCard, Card, ImageCache, ProductPurchase, Set, Setting, User
+from models import Binder, BinderCard, Card, CardImageOverride, ImageCache, ProductPurchase, Set, Setting, User
 from services.public_profile_feature import public_profiles_enabled
+from services.card_image_overrides import override_cache_key
 from services.card_visibility import get_configured_sync_languages, get_pinned_set_language_pairs
 from services.image_url_security import validate_public_https_image_url
 from services.product_images import (
@@ -109,29 +110,12 @@ def _is_globally_visible_set_image(db: Session, card_set: Set) -> bool:
 
 
 def _get_or_fetch(db: Session, key: str, url: str) -> tuple[bytes, str]:
-    cached = db.query(ImageCache).filter(ImageCache.image_key == key).first()
-    if cached:
-        return cached.data, cached.content_type
+    from services.card_artwork import CardArtworkError, get_or_fetch_card_image
 
     try:
-        resp = _client.get(url)
-        resp.raise_for_status()
-    except Exception as exc:
+        return get_or_fetch_card_image(db, key, url, client=_client)
+    except CardArtworkError as exc:
         raise HTTPException(status_code=502, detail="Failed to fetch image from upstream") from exc
-
-    content_type = resp.headers.get("content-type", "image/webp")
-    entry = ImageCache(image_key=key, data=resp.content, content_type=content_type)
-    db.add(entry)
-    try:
-        db.commit()
-    except Exception:
-        db.rollback()
-        cached = db.query(ImageCache).filter(ImageCache.image_key == key).first()
-        if cached:
-            return cached.data, cached.content_type
-        raise
-
-    return resp.content, content_type
 
 
 def _content_type_allowed(content_type: str | None, allowed: set[str] | None) -> bool:
@@ -160,6 +144,8 @@ def _get_or_fetch_custom_image(
         db.commit()
 
     current_url = validate_public_https_image_url(url)
+    # No connection is held through the fetch.
+    release_idle_connection(db)
     for _ in range(_MAX_CUSTOM_IMAGE_REDIRECTS + 1):
         chunks: list[bytes] = []
         total = 0
@@ -254,11 +240,14 @@ def _image_response(
     return Response(content=data, media_type=content_type, headers=headers)
 
 
+# Image bodies can take a while to reach a phone. These routes' sessions use
+# scope="function": closed when the route returns, before the bytes are sent,
+# rather than holding a pooled connection for the whole transfer.
 @router.get("/card/{card_id}/fingerprint")
 def get_card_image_fingerprint(
     card_id: str,
     request: Request,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
 ):
     """Identify the exact official large-image bytes served by the image proxy."""
     card = db.query(Card).filter(Card.id == card_id).first()
@@ -273,6 +262,10 @@ def get_card_image_fingerprint(
     ):
         raise HTTPException(status_code=404, detail="Card not found")
 
+    # Read before the fetch: _get_or_fetch commits its cache write, and an
+    # expired card would re-query a row that may no longer exist.
+    tcg_card_id = card.tcg_card_id
+    card_lang = card.lang
     url = card.images_large
     url_hash = hashlib.sha1(url.encode("utf-8")).hexdigest()
     cache_key = f"card:{card_id}:large:{url_hash}"
@@ -289,7 +282,7 @@ def get_card_image_fingerprint(
         return Response(status_code=304, headers=headers)
 
     return JSONResponse(
-        content={"tcgCardId": card.tcg_card_id, "language": card.lang, "sha256": digest},
+        content={"tcgCardId": tcg_card_id, "language": card_lang, "sha256": digest},
         headers=headers,
     )
 
@@ -299,7 +292,7 @@ def get_card_image(
     card_id: str,
     size: str,
     request: Request = None,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     token: Annotated[str | None, Depends(oauth2_scheme)] = None,
 ):
     if size not in ("small", "large"):
@@ -358,12 +351,41 @@ def get_card_image(
     return _image_response(data, content_type, request, cache_control, custom_artwork=is_custom_artwork)
 
 
+@router.get("/card-override/{override_id}")
+def get_card_override_image(
+    override_id: str,
+    request: Request = None,
+    db: Session = Depends(get_db, scope="function"),
+    current_user: User = Depends(get_current_user),
+):
+    """Serve personal artwork only to its authenticated owner, before cache reads."""
+    override = db.query(CardImageOverride).filter(
+        CardImageOverride.id == override_id,
+        CardImageOverride.user_id == current_user.id,
+    ).first()
+    if not override:
+        raise HTTPException(status_code=404, detail="Image not found")
+
+    image_url = override.url
+    key = override_cache_key(override.id, image_url)
+    try:
+        data, content_type = _get_or_fetch_custom_image(
+            db,
+            key,
+            image_url,
+            allowed_content_types=_ALLOWED_CUSTOM_IMAGE_TYPES,
+        )
+    except (HTTPException, ValueError):
+        return _card_back_response()
+    return _image_response(data, content_type, request, "private, no-store", custom_artwork=True)
+
+
 @router.get("/set/{set_id}/{image_type}")
 def get_set_image(
     set_id: str,
     image_type: str,
     request: Request = None,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
 ):
     if image_type not in ("logo", "symbol"):
         raise HTTPException(status_code=400, detail="image_type must be logo or symbol")
@@ -412,7 +434,7 @@ def get_set_image(
 def get_product_image(
     product_id: int,
     token: str = Query(default="", max_length=128),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
 ):
     """Proxy a manually supplied product image without exposing its source URL."""
     product = db.query(ProductPurchase).filter(ProductPurchase.id == product_id).first()
@@ -423,12 +445,15 @@ def get_product_image(
     ):
         return _card_back_response()
 
+    # Read before the fetch: _get_or_fetch_custom_image commits its cache
+    # write, and an expired product would re-query a row that may be gone.
+    image_url = product.image_url
     try:
         data, content_type = _get_or_fetch_custom_image(
             db,
-            product_image_cache_key(product.image_url),
-            product.image_url,
-            before_cache=lambda: prepare_product_image_cache(db, product.image_url),
+            product_image_cache_key(image_url),
+            image_url,
+            before_cache=lambda: prepare_product_image_cache(db, image_url),
             allowed_content_types=_ALLOWED_CUSTOM_IMAGE_TYPES,
         )
     except (HTTPException, ValueError):

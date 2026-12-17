@@ -84,6 +84,11 @@ class CardBase(BaseModel):
     image_source_lang: Optional[str] = None
     data_source_lang: Optional[str] = None
     custom_image_url: Optional[str] = None
+    # Viewer-scoped manual fallback. ``custom_image_url`` is the shared
+    # installation-wide value; these two only describe the signed-in viewer's
+    # own override and are null when they have none.
+    custom_image_url_override: Optional[str] = None
+    custom_image_proxy_url: Optional[str] = None
     is_custom: bool = False
     custom_owner_id: Optional[int] = None
     custom_owner_username: Optional[str] = None
@@ -157,6 +162,9 @@ class CustomCardUpdate(BaseModel):
 
 class CardCustomImageUpdate(BaseModel):
     custom_image_url: Optional[str] = None
+    # "user" edits the signed-in trainer's own fallback; "shared" edits the
+    # installation-wide value and is restricted to administrators.
+    scope: Literal["user", "shared"] = "user"
 
 
 class CardWithSet(CardBase):

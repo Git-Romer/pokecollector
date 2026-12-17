@@ -1,11 +1,12 @@
 import datetime
+import json
 import unittest
 
 try:
     from sqlalchemy import create_engine
     from sqlalchemy.orm import sessionmaker
     from database import Base
-    from models import User, Binder, ProductPurchase, Setting
+    from models import User, Binder, CardImageOverride, ProductPurchase, Setting
     DEPS = True
 except ModuleNotFoundError:
     DEPS = False
@@ -139,7 +140,7 @@ class SerializationTests(unittest.TestCase):
 
     def test_public_card_includes_fallback_metadata_without_exposing_custom_url(self):
         db = self._db()
-        _, binder = self._seed(db, show_values=False)
+        user, binder = self._seed(db, show_values=False)
         card = db.query(Card).filter(Card.id == "sv1-1_en").one()
         card.data_source_lang = "fr"
         card.price_source_lang = "de"
@@ -147,6 +148,12 @@ class SerializationTests(unittest.TestCase):
         card.images_small = None
         card.images_large = None
         card.custom_image_url = "https://private.example/manual.webp"
+        db.add(CardImageOverride(
+            id="0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0",
+            user_id=user.id,
+            card_id=card.id,
+            url="https://private.example/override.webp",
+        ))
         db.commit()
 
         public_card = pp.serialize_binder_detail(db, binder, show_values=False)["cards"][0]
@@ -156,6 +163,11 @@ class SerializationTests(unittest.TestCase):
         self.assertEqual(public_card["image_source_lang"], "ja")
         self.assertTrue(public_card["has_custom_image_fallback"])
         self.assertNotIn("custom_image_url", public_card)
+        self.assertNotIn("custom_image_url_override", public_card)
+        self.assertNotIn("custom_image_proxy_url", public_card)
+        serialized = json.dumps(public_card, default=str)
+        self.assertNotIn("private.example/override.webp", serialized)
+        self.assertNotIn("/card-override/", serialized)
 
     def test_public_card_proxy_url_encodes_custom_identifiers(self):
         self.assertEqual(
