@@ -26,6 +26,8 @@ from services.deck_allocation import allocation_for_decks, allocations_for_decks
 from services.deck_analysis import analyze_deck
 from services.deck_comparison import compare_decks
 from services.deck_display_variants import representative_display_variants
+from services.planned_finishes import planned_entry_quantities
+from services.collection_csv import normalize_collection_variant
 from services.deck_probability import analyze_deck_probability
 from services.deck_validation import validate_deck
 from services.public_profile_feature import public_profiles_enabled
@@ -135,6 +137,7 @@ def _deck_fingerprints(*decks: Binder) -> set[str]:
 
 
 def _deck_response(
+    db: Session,
     deck: Binder,
     owned_quantities: dict[str, int] | None = None,
     standard_legal_fingerprints: set[str] | None = None,
@@ -147,6 +150,16 @@ def _deck_response(
     owned_quantities = owned_quantities or {}
     allocation = allocation or {}
     display_variants = display_variants or {}
+    finish_quantities = {}
+    if any(entry.required_variant for entry in entries):
+        rows = db.query(CollectionItem).filter(
+            CollectionItem.user_id == deck.user_id,
+            CollectionItem.card_id.in_([entry.card_id for entry in entries]),
+        ).all()
+        usage = collection_binder_allocation_counts(db, deck.user_id, [row.id for row in rows])
+        for row in deck.allocations:
+            usage[row.collection_item_id] = max(usage.get(row.collection_item_id, 0) - row.required_quantity, 0)
+        finish_quantities = planned_entry_quantities(entries, rows, usage)
     target_size = int(deck.target_size or 60)
     current_card_count = sum(int(entry.required_quantity or 0) for entry in entries)
     composition_counts = {category: 0 for category in COMPOSITION_CATEGORIES}
@@ -162,11 +175,11 @@ def _deck_response(
         for entry in entries
     }
     missing_copy_count = sum(
-        max(int(entry.required_quantity or 0) - available_quantities.get(entry.card_id, 0), 0)
+        max(int(entry.required_quantity or 0) - finish_quantities.get(entry.id, {}).get('available_quantity', available_quantities.get(entry.card_id, 0)), 0)
         for entry in entries
     )
     status = "under" if current_card_count < target_size else "over" if current_card_count > target_size else "complete"
-    validation = validate_deck(deck, available_quantities, standard_legal_fingerprints) if include_insights else None
+    validation = validate_deck(deck, available_quantities, standard_legal_fingerprints, finish_quantities) if include_insights else None
     copy_limit_check = next(
         (check for check in (validation or {}).get("checks", []) if check["code"] == "copy_limit"),
         None,
@@ -178,7 +191,7 @@ def _deck_response(
             item = allocated_entry.collection_item
             if not item:
                 continue
-            allocated_prints.setdefault(allocated_entry.card_id, []).append({
+            allocated_prints.setdefault((allocated_entry.card_id, allocated_entry.required_variant), []).append({
                 "collection_item_id": item.id,
                 "quantity": int(allocated_entry.required_quantity or 0),
                 "condition": item.condition,
@@ -213,18 +226,19 @@ def _deck_response(
             {
                 "id": entry.id,
                 "card_id": entry.card_id,
+                "variant": entry.required_variant,
                 "required_quantity": entry.required_quantity,
-                "owned_quantity": int(owned_quantities.get(entry.card_id, 0)),
+                "owned_quantity": finish_quantities.get(entry.id, {}).get('owned_quantity', int(owned_quantities.get(entry.card_id, 0))),
                 "shortage": max(
-                    int(entry.required_quantity or 0) - available_quantities.get(entry.card_id, 0),
+                    int(entry.required_quantity or 0) - finish_quantities.get(entry.id, {}).get('available_quantity', available_quantities.get(entry.card_id, 0)),
                     0,
                 ),
                 "reserved_elsewhere": allocation.get(entry.card_id, {}).get("reserved_in_other_decks", 0),
                 "reserved_in_this_deck": allocation.get(entry.card_id, {}).get("reserved_in_this_deck", 0),
-                "allocated_quantity": allocation.get(entry.card_id, {}).get("reserved_in_this_deck", 0),
-                "available_quantity": available_quantities.get(entry.card_id, 0),
-                "display_variant": display_variants.get(entry.card_id),
-                "allocated_prints": allocated_prints.get(entry.card_id, []),
+                "allocated_quantity": sum(row['quantity'] for row in allocated_prints.get((entry.card_id, entry.required_variant), [])),
+                "available_quantity": finish_quantities.get(entry.id, {}).get('available_quantity', available_quantities.get(entry.card_id, 0)),
+                "display_variant": {'variant': entry.required_variant} if entry.required_variant else display_variants.get(entry.card_id),
+                "allocated_prints": allocated_prints.get((entry.card_id, entry.required_variant), []),
                 "card": entry.card,
             }
             for entry in entries
@@ -259,6 +273,7 @@ def get_decks(current_user: User = Depends(get_current_user), db: Session = Depe
     )
     return [
         _deck_response(
+            db,
             deck,
             owned,
             allocation=allocations[deck.id],
@@ -286,7 +301,7 @@ def create_deck(payload: DeckCreate, current_user: User = Depends(get_current_us
     db.add(deck)
     db.commit()
     db.refresh(deck)
-    return _deck_response(deck, standard_legal_fingerprints=set())
+    return _deck_response(db, deck, standard_legal_fingerprints=set())
 
 
 @router.get("/compare")
@@ -306,8 +321,8 @@ def compare_owned_decks(
     allocating_lists = _allocating_lists(db, current_user.id)
     fingerprints = _standard_legal_fingerprints(db, _deck_fingerprints(left, right))
     allocations = allocations_for_decks(allocating_lists, owned, (left.id, right.id))
-    left_response = _deck_response(left, owned, fingerprints, allocations[left.id])
-    right_response = _deck_response(right, owned, fingerprints, allocations[right.id])
+    left_response = _deck_response(db, left, owned, fingerprints, allocations[left.id])
+    right_response = _deck_response(db, right, owned, fingerprints, allocations[right.id])
     left_data = left_response.model_dump() if hasattr(left_response, "model_dump") else left_response.dict()
     right_data = right_response.model_dump() if hasattr(right_response, "model_dump") else right_response.dict()
     return compare_decks(
@@ -342,6 +357,7 @@ def duplicate_deck(deck_id: int, current_user: User = Depends(get_current_user),
         BinderCard(
             binder_id=duplicate.id,
             card_id=entry.card_id,
+            required_variant=entry.required_variant,
             required_quantity=entry.required_quantity,
             added_at=now,
         )
@@ -350,7 +366,7 @@ def duplicate_deck(deck_id: int, current_user: User = Depends(get_current_user),
     db.commit()
     duplicate = _deck_or_404(db, duplicate.id, current_user.id, with_entries=True)
     owned = _owned_quantities(db, current_user.id, [entry.card_id for entry in duplicate.entries])
-    return _deck_response(duplicate, owned, _standard_legal_fingerprints(db, _deck_fingerprints(duplicate)))
+    return _deck_response(db, duplicate, owned, _standard_legal_fingerprints(db, _deck_fingerprints(duplicate)))
 
 
 @router.post("/{deck_id}/convert-to-real", response_model=DeckResponse)
@@ -388,7 +404,8 @@ def convert_deck_to_real(
             CollectionItem.card_id.in_(card_ids),
             CollectionItem.quantity > 0,
         ).order_by(CollectionItem.id.asc()).with_for_update(of=CollectionItem).all()
-    for entry in entries:
+    for entry in sorted(entries, key=lambda row: row.required_variant is None):
+        # Reserve scarce exact finishes before any-finish entries.
         allocated = _set_entry_allocations(db, deck, entry, entry.required_quantity, current_user.id)
         if allocated < int(entry.required_quantity or 0):
             db.rollback()
@@ -441,6 +458,7 @@ def get_deck(deck_id: int, current_user: User = Depends(get_current_user), db: S
         ).all()
     ) if deck.entries else []
     return _deck_response(
+        db,
         deck,
         owned,
         _standard_legal_fingerprints(db, _deck_fingerprints(deck)),
@@ -477,9 +495,12 @@ def _set_entry_allocations(
         CollectionItem.card_id == entry.card_id,
         CollectionItem.quantity > 0,
     ).order_by(CollectionItem.id.asc()).with_for_update(of=CollectionItem).all()
+    if entry.required_variant:
+        owned_items = [item for item in owned_items if normalize_collection_variant(item.variant) == entry.required_variant]
     existing = db.query(BinderCard).filter(
         BinderCard.binder_id == deck.id,
         BinderCard.card_id == entry.card_id,
+        BinderCard.required_variant == entry.required_variant,
         BinderCard.collection_item_id.isnot(None),
     ).order_by(BinderCard.id.asc()).with_for_update(of=BinderCard).all()
     current = sum(int(item.required_quantity or 0) for item in existing)
@@ -501,6 +522,7 @@ def _set_entry_allocations(
                     binder_id=deck.id,
                     card_id=item.card_id,
                     collection_item_id=item.id,
+                    required_variant=entry.required_variant,
                     required_quantity=assigned,
                     added_at=datetime.datetime.utcnow(),
                 )
@@ -524,6 +546,7 @@ def _set_entry_allocations(
             if remaining == 0:
                 break
         current = target
+    db.flush()
     return current
 
 
@@ -584,6 +607,7 @@ def add_deck_entry(
         BinderCard.binder_id == deck.id,
         BinderCard.card_id == payload.card_id,
         BinderCard.collection_item_id.is_(None),
+        BinderCard.required_variant == payload.variant,
     ).first()
     if entry:
         entry.required_quantity = min(int(entry.required_quantity or 0) + payload.required_quantity, 99)
@@ -596,6 +620,7 @@ def add_deck_entry(
         entry = BinderCard(
             binder_id=deck.id,
             card_id=card.id,
+            required_variant=payload.variant,
             required_quantity=min(payload.required_quantity, 99),
             added_at=datetime.datetime.utcnow(),
         )
@@ -640,6 +665,7 @@ def update_deck_entry(
     allocations = db.query(BinderCard).filter(
         BinderCard.binder_id == deck.id,
         BinderCard.card_id == entry.card_id,
+        BinderCard.required_variant == entry.required_variant,
         BinderCard.collection_item_id.isnot(None),
     ).order_by(BinderCard.id.asc()).with_for_update(of=BinderCard).all()
     allocated = sum(int(item.required_quantity or 0) for item in allocations)
@@ -679,6 +705,7 @@ def delete_deck_entry(
     allocations = db.query(BinderCard).filter(
         BinderCard.binder_id == deck.id,
         BinderCard.card_id == entry.card_id,
+        BinderCard.required_variant == entry.required_variant,
         BinderCard.collection_item_id.isnot(None),
     ).order_by(BinderCard.id.asc()).with_for_update(of=BinderCard).all()
     for allocation in allocations:

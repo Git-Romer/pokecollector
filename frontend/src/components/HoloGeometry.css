@@ -16,6 +16,13 @@
   object-fit: contain;
 }
 
+/* Full card faces must meet their frame. Contain exposes the dark backing
+   above/below scans when the surface and decoded-image ratios differ slightly.
+   Cover preserves proportions; compact thumbnails retain their contain fit. */
+.unified-card-frame:not(.unified-card-frame-thumbnail) .pc-holo-card[data-holo-artwork] > .unified-card-image > img {
+  object-fit: cover;
+}
+
 /* First-party website wrappers consume the same layout stylesheet. */
 .collection-holo-surface,
 .approved-card-surface,

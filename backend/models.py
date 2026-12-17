@@ -537,6 +537,7 @@ class BinderCard(Base):
     card_id = Column(String, ForeignKey("cards.id"), nullable=False)
     collection_item_id = Column(Integer, ForeignKey("collection.id"), nullable=True)
     required_quantity = Column(Integer, default=1, nullable=False)
+    required_variant = Column(String, nullable=True)
     added_at = Column(DateTime, default=func.now())
 
     binder = relationship("Binder", back_populates="binder_cards")

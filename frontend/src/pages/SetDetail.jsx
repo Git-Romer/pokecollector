@@ -89,6 +89,7 @@ function SetDetailContent({ setId }) {
   const [selectedItems, setSelectedItems] = useState(new Map())
   const [reviewOpen, setReviewOpen] = useState(false)
   const [listTarget, setListTarget] = useState(null)
+  const [listDraft, setListDraft] = useState([])
 
   const exitSelectMode = () => {
     setSelectMode(false)
@@ -373,14 +374,14 @@ function SetDetailContent({ setId }) {
           />
         )} />
 
-      {listTarget && <SetSelectionListReview cards={Array.from(selectedItems.values())} set={set} target={listTarget} t={t}
+      {listTarget && <SetSelectionListReview cards={Array.from(selectedItems.values())} set={set} target={listTarget} initialItems={listDraft} t={t}
         onClose={() => { setListTarget(null); setReviewOpen(true) }} onFinished={finishListSelection} />}
 
-      {reviewOpen && <BulkCollectionAddReview onSelectTarget={async (target, key) => {
+      {(reviewOpen || listTarget) && <BulkCollectionAddReview isOpen={reviewOpen} onSelectTarget={async (target, key, items) => {
         if (target === 'wishlist') {
           const result = await addSetSelection(set.id, { target: 'wishlist', items: Array.from(selectedItems.values(), card => ({ card_id: card.id })) }, key)
           finishListSelection(result)
-        } else { setReviewOpen(false); setListTarget(target) }
+        } else { setListDraft(items || []); setReviewOpen(false); setListTarget(target) }
       }} cards={Array.from(selectedItems.values())} lang={setLang} t={t}
         onClose={() => setReviewOpen(false)} onFinished={exitSelectMode}
         onResult={result => {

@@ -61,21 +61,19 @@ export default function CardListGallery({
             key={entry.binder_card_id || entry.id || card.id}
             item={collectionItem}
             card={displayCard}
-            price={price > 0 ? formatPrice(price) : null}
+            price={entry.finish_requirements?.length > 1 ? null : price > 0 ? formatPrice(price) : null}
             variantEffectSource={entry.display_variant || variant || card}
-            showStateIndicators={!planned}
+            showStateIndicators
             dimWhenUnowned={planned}
-            stateIndicatorProps={!planned ? {
-              card: withCollectionItemState(displayCard, stateItem),
+            completionFraction={planned ? ownedQuantity / requiredQuantity : undefined}
+            stateIndicatorProps={{
+              card: planned ? displayCard : withCollectionItemState(displayCard, stateItem),
+              requiredVariants: planned || entry.finish_requirements?.length > 1 ? (entry.finish_requirements || [entry]).filter(row => row.variant).map(row => ({ variant: row.variant, quantity: row.required_quantity || 1 })) : undefined,
               alwaysShowQuantity: true,
               showWishlist: false,
-            } : undefined}
+            }}
             captionAccessory={planned ? (
-              <CardRequirementProgress
-                ownedQuantity={ownedQuantity}
-                requiredQuantity={requiredQuantity}
-                progressLabel={progressLabel}
-              />
+              <CardRequirementProgress ownedQuantity={ownedQuantity} requiredQuantity={requiredQuantity} progressLabel={progressLabel} />
             ) : undefined}
             onClick={selection?.active ? undefined : () => onOpen?.(entry, index)}
             onSelect={selection?.active ? () => selection.toggle(entry) : undefined}

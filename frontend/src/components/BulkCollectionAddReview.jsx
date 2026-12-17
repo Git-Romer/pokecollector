@@ -8,7 +8,7 @@ import { createBulkCollectionDraft, bulkCollectionItems } from '../utils/bulkCol
 
 // Reuses the collection API's per-item commit contract. Never replay a batch
 // after a partial result or an uncertain transport failure.
-export default function BulkCollectionAddReview({ cards, lang, t, onClose, onFinished, onResult, onSelectTarget }) {
+export default function BulkCollectionAddReview({ cards, lang, t, onClose, onFinished, onResult, onSelectTarget, isOpen = true }) {
   const [draft, setDraft] = useState(() => createBulkCollectionDraft(cards))
   const [pending, setPending] = useState(false)
   const [outcome, setOutcome] = useState(null)
@@ -45,7 +45,7 @@ export default function BulkCollectionAddReview({ cards, lang, t, onClose, onFin
   const selectTarget = async target => {
     if (pending || wishlistSubmitting.current || wishlistUncertain) return
     setMenuOpen(false)
-    if (target !== 'wishlist') { onSelectTarget(target); return }
+    if (target !== 'wishlist') { onSelectTarget(target, undefined, items); return }
     wishlistSubmitting.current = true
     setPending(true)
     setWishlistError(null)
@@ -80,7 +80,7 @@ export default function BulkCollectionAddReview({ cards, lang, t, onClose, onFin
     }
   }
 
-  return <Modal isOpen onClose={pending ? undefined : outcome ? onFinished : onClose} title={t('setBulkAdd.review')} size="lg">
+  return <Modal isOpen={isOpen} onClose={pending ? undefined : outcome ? onFinished : onClose} title={t('setBulkAdd.review')} size="lg">
     <div className="space-y-4 p-4 sm:p-5">
       {outcome ? <div role="alert" className="space-y-3">
         <p>{t(outcome.partial ? 'setBulkAdd.partial' : 'setBulkAdd.uncertain')}</p>

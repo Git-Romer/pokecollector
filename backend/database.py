@@ -261,6 +261,9 @@ def _run_migrations(conn):
            ON binders(user_id, auto_owned_set_id)
            WHERE auto_owned_set_id IS NOT NULL""",
         "ALTER TABLE binder_cards ADD COLUMN IF NOT EXISTS required_quantity INTEGER DEFAULT 1",
+        # Optional planned-finish tracking is additive. Existing lists keep
+        # card-only requirements; no owned copies or allocations are changed.
+        "ALTER TABLE binder_cards ADD COLUMN IF NOT EXISTS required_variant VARCHAR",
         # v47: Store gameplay data for playable-equivalent print matching.
         "ALTER TABLE cards ADD COLUMN IF NOT EXISTS stage VARCHAR",
         "ALTER TABLE cards ADD COLUMN IF NOT EXISTS evolve_from VARCHAR",
