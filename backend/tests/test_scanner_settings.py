@@ -21,6 +21,8 @@ try:
         _scanner_configuration,
         test_scanner_configuration as run_scanner_configuration_test,
         update_scanner_configuration,
+        get_setting,
+        set_setting,
         update_settings,
     )
     from database import Base
@@ -864,6 +866,265 @@ class ScannerConfigurationTests(unittest.TestCase):
         self.assertNotIn("openai_api_key", result)
         self.assertNotIn("gemini-secret", repr(result))
         self.assertNotIn("openai-secret", repr(result))
+
+    def test_anthropic_is_offered_only_when_enabled(self):
+        with patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("ANTHROPIC_SCANNER_ENABLED", None)
+            config = _scanner_configuration(self.db, self.user.id)
+        self.assertNotIn("anthropic", [item["id"] for item in config["providers"]])
+
+        env = {
+            "ANTHROPIC_SCANNER_ENABLED": "true",
+            "ANTHROPIC_ALLOWED_MODELS": "claude-opus-5-5",
+        }
+        with patch.dict(os.environ, env):
+            os.environ.pop("ANTHROPIC_MODEL", None)
+            config = _scanner_configuration(self.db, self.user.id)
+        anthropic = next(
+            item for item in config["providers"] if item["id"] == "anthropic"
+        )
+        self.assertEqual(anthropic["label"], "Anthropic Claude")
+        self.assertTrue(anthropic["requires_api_key"])
+        self.assertFalse(anthropic["api_key_configured"])
+        self.assertEqual(anthropic["endpoint_type"], "hosted")
+        self.assertEqual(anthropic["models"], ["claude-haiku-5-5", "claude-opus-5-5"])
+        self.assertEqual(anthropic["default_model"], "claude-haiku-5-5")
+        self.assertTrue(anthropic["key_help_url"].startswith("https://"))
+        # Enabling a provider does not select it for anyone.
+        self.assertEqual(config["provider"], "gemini")
+
+    def test_a_custom_openai_endpoint_does_not_make_anthropic_custom(self):
+        env = {
+            "ANTHROPIC_SCANNER_ENABLED": "true",
+            "OPENAI_SCANNER_ENABLED": "true",
+            "OPENAI_BASE_URL": "http://model-host:11434/v1",
+        }
+        with patch.dict(os.environ, env):
+            config = _scanner_configuration(self.db, self.user.id)
+        types = {item["id"]: item["endpoint_type"] for item in config["providers"]}
+        self.assertEqual(
+            types, {"gemini": "hosted", "openai": "custom", "anthropic": "hosted"}
+        )
+
+    def test_admin_summary_lists_anthropic_without_secrets(self):
+        self.db.add(UserSetting(
+            user_id=self.user.id, key="anthropic_api_key", value="sk-ant-stored-secret"
+        ))
+        self.db.commit()
+        env = {
+            "ANTHROPIC_SCANNER_ENABLED": "true",
+            "ANTHROPIC_MODEL": "claude-haiku-5-5",
+            "ANTHROPIC_ALLOWED_MODELS": "claude-opus-5-5",
+        }
+        with patch.dict(os.environ, env):
+            config = _scanner_configuration(self.db, self.user.id, is_admin=True)
+        summary = next(
+            item for item in config["administrator"]["providers"]
+            if item["id"] == "anthropic"
+        )
+        self.assertEqual(summary, {
+            "id": "anthropic",
+            "label": "Anthropic Claude",
+            "enabled": True,
+            "endpoint_type": "hosted",
+            "endpoint": "Anthropic Messages API",
+            "models": ["claude-haiku-5-5", "claude-opus-5-5"],
+            "requires_api_key": True,
+        })
+        self.assertNotIn("sk-ant-stored-secret", repr(config))
+        configured = next(
+            item for item in config["providers"] if item["id"] == "anthropic"
+        )
+        self.assertTrue(configured["api_key_configured"])
+
+        with patch.dict(os.environ, {"ANTHROPIC_SCANNER_ENABLED": "false"}):
+            disabled = _scanner_configuration(self.db, self.user.id, is_admin=True)
+        summary = next(
+            item for item in disabled["administrator"]["providers"]
+            if item["id"] == "anthropic"
+        )
+        self.assertFalse(summary["enabled"])
+
+    def test_anthropic_key_and_model_are_tested_and_saved_atomically(self):
+        env = {
+            "ANTHROPIC_SCANNER_ENABLED": "true",
+            "ANTHROPIC_MODEL": "claude-haiku-5-5",
+            "ANTHROPIC_ALLOWED_MODELS": "claude-opus-5-5",
+        }
+        request = ScannerConfigurationUpdate(
+            provider="anthropic",
+            model="claude-opus-5-5",
+            api_key="sk-ant-x",
+            save_on_success=True,
+        )
+        generate = AsyncMock(return_value=("MAGENTA-GREEN", None))
+        with patch.dict(os.environ, env), patch.object(
+            ScanProvider, "generate_text", new=generate
+        ):
+            result = asyncio.run(
+                run_scanner_configuration_test(request, self.db, self.user)
+            )
+            config = _scanner_configuration(self.db, self.user.id)
+            provider = get_provider(self.db, self.user.id)
+            mode = scanner_capability_mode(
+                self.db, self.user.id, "anthropic", "claude-opus-5-5"
+            )
+        # The key under test is the one sent to the provider.
+        self.assertEqual(generate.await_args.args[1], "sk-ant-x")
+        rows = self._rows()
+        self.assertEqual(rows["scanner_provider"], "anthropic")
+        self.assertEqual(rows["scanner_model_anthropic"], "claude-opus-5-5")
+        self.assertEqual(rows["scanner_custom_model_anthropic"], "")
+        self.assertEqual(rows["anthropic_api_key"], "sk-ant-x")
+        self.assertNotIn("openai_api_key", rows)
+        self.assertNotIn("gemini_api_key", rows)
+        self.assertNotIn("sk-ant-x", repr(result))
+        self.assertEqual(
+            result,
+            {"status": "ready", "saved": True, "visual_verification": True},
+        )
+        proof = json.loads(rows["scanner_capability_anthropic"])
+        self.assertEqual(proof["model"], "claude-opus-5-5")
+        self.assertEqual(proof["mode"], "full")
+        self.assertNotIn("api.anthropic.com", rows["scanner_capability_anthropic"])
+        self.assertEqual(mode, SCANNER_CAPABILITY_FULL)
+        self.assertEqual(config["provider"], "anthropic")
+        self.assertEqual(config["status"], "ready")
+        self.assertEqual(config["visual_verification"], "automatic")
+        self.assertEqual(provider.name, "anthropic")
+        self.assertEqual(provider.model(), "claude-opus-5-5")
+
+    def test_anthropic_proof_is_bound_to_the_tested_model(self):
+        env = {
+            "ANTHROPIC_SCANNER_ENABLED": "true",
+            "ANTHROPIC_MODEL": "claude-haiku-5-5",
+            "ANTHROPIC_ALLOWED_MODELS": "claude-opus-5-5",
+        }
+        request = ScannerConfigurationUpdate(
+            provider="anthropic",
+            model="claude-opus-5-5",
+            api_key="sk-ant-x",
+            save_on_success=True,
+        )
+        with patch.dict(os.environ, env), patch.object(
+            ScanProvider,
+            "generate_text",
+            new=AsyncMock(return_value=("MAGENTA-GREEN", None)),
+        ):
+            asyncio.run(run_scanner_configuration_test(request, self.db, self.user))
+            self.assertIsNone(scanner_capability_mode(
+                self.db, self.user.id, "anthropic", "claude-haiku-5-5"
+            ))
+
+    def test_anthropic_key_is_required(self):
+        request = ScannerConfigurationUpdate(
+            provider="anthropic",
+            model="claude-haiku-5-5",
+            save_on_success=True,
+        )
+        generate = AsyncMock()
+        with patch.dict(os.environ, {"ANTHROPIC_SCANNER_ENABLED": "true"}), patch.object(
+            ScanProvider, "generate_text", new=generate
+        ), self.assertRaises(HTTPException) as caught:
+            asyncio.run(run_scanner_configuration_test(request, self.db, self.user))
+        self.assertEqual(caught.exception.status_code, 422)
+        self.assertEqual(
+            caught.exception.detail, "An API key is required for this provider."
+        )
+        self.assertEqual(self._rows(), {})
+        generate.assert_not_awaited()
+
+    def test_anthropic_cannot_be_chosen_while_disabled(self):
+        request = ScannerConfigurationUpdate(
+            provider="anthropic",
+            model="claude-haiku-5-5",
+            api_key="sk-ant-x",
+            save_on_success=True,
+        )
+        with patch.dict(os.environ, {"ANTHROPIC_SCANNER_ENABLED": "false"}), \
+                self.assertRaises(HTTPException) as caught:
+            asyncio.run(run_scanner_configuration_test(request, self.db, self.user))
+        self.assertEqual(caught.exception.status_code, 422)
+        self.assertEqual(self._rows(), {})
+
+    def test_anthropic_cannot_be_saved_in_degraded_mode(self):
+        # Claude accepts several images per request. Limited mode exists for
+        # OpenAI-compatible servers that cannot, so a failed two-image test
+        # here is a failed test, not a reason to save with less accuracy.
+        request = ScannerConfigurationUpdate(
+            provider="anthropic",
+            model="claude-haiku-5-5",
+            api_key="sk-ant-x",
+            save_on_success=True,
+            accept_degraded_visual_verification=True,
+        )
+        generate = AsyncMock(side_effect=[
+            ("GREEN-MAGENTA", None),
+            ("MAGENTA", None),
+        ])
+        with patch.dict(os.environ, {"ANTHROPIC_SCANNER_ENABLED": "true"}), patch.object(
+            ScanProvider, "generate_text", new=generate
+        ), self.assertRaises(HTTPException) as caught:
+            asyncio.run(run_scanner_configuration_test(request, self.db, self.user))
+        self.assertEqual(caught.exception.status_code, 502)
+        self.assertEqual(self._rows(), {})
+
+    def test_a_rejected_anthropic_key_saves_nothing(self):
+        rejected = ProviderRequestRejectedError(
+            detail="The Anthropic API key was rejected. Please check it in Settings.",
+            reason="authentication",
+        )
+        request = ScannerConfigurationUpdate(
+            provider="anthropic",
+            model="claude-haiku-5-5",
+            api_key="sk-ant-invalid",
+            save_on_success=True,
+        )
+        generate = AsyncMock(side_effect=rejected)
+        with patch.dict(os.environ, {"ANTHROPIC_SCANNER_ENABLED": "true"}), patch.object(
+            ScanProvider, "generate_text", new=generate
+        ), self.assertRaises(ProviderRequestRejectedError) as caught:
+            asyncio.run(run_scanner_configuration_test(request, self.db, self.user))
+        self.assertIs(caught.exception, rejected)
+        self.assertEqual(generate.await_count, 1)
+        self.assertEqual(self._rows(), {})
+
+    def test_disabling_anthropic_after_selection_requires_a_retest(self):
+        self.db.add_all([
+            UserSetting(user_id=self.user.id, key="scanner_provider", value="anthropic"),
+            UserSetting(user_id=self.user.id, key="anthropic_api_key", value="sk-ant-x"),
+            UserSetting(user_id=self.user.id, key="gemini_api_key", value="gemini-key"),
+        ])
+        self.db.commit()
+        with patch.dict(os.environ, {"ANTHROPIC_SCANNER_ENABLED": "false"}):
+            config = _scanner_configuration(self.db, self.user.id)
+            # Settings shows an available choice so the user can recover, but
+            # a scan never falls through to Gemini on its own.
+            with self.assertRaises(HTTPException) as caught:
+                get_provider(self.db, self.user.id)
+        self.assertEqual(config["provider"], "gemini")
+        self.assertEqual(config["status"], "retest_required")
+        self.assertEqual(caught.exception.status_code, 409)
+
+    def test_legacy_settings_contract_never_returns_the_anthropic_key(self):
+        self.db.add(UserSetting(
+            user_id=self.user.id, key="anthropic_api_key", value="anthropic-secret"
+        ))
+        self.db.commit()
+        result = _get_user_settings(self.db, self.user.id)
+        self.assertNotIn("anthropic_api_key", result)
+        self.assertNotIn("anthropic-secret", repr(result))
+
+        with self.assertRaises(HTTPException) as read:
+            get_setting("anthropic_api_key", self.db, self.user)
+        self.assertEqual(read.exception.status_code, 409)
+        with self.assertRaises(HTTPException) as written:
+            set_setting("anthropic_api_key", {"value": "other"}, self.db, self.user)
+        self.assertEqual(written.exception.status_code, 409)
+        with self.assertRaises(HTTPException) as bulk:
+            update_settings({"anthropic_api_key": "other"}, self.db, self.user)
+        self.assertEqual(bulk.exception.status_code, 409)
+        self.assertEqual(self._rows()["anthropic_api_key"], "anthropic-secret")
 
     def test_gemini_fallback_is_opt_in_and_scoped_to_one_user(self):
         other = User(
