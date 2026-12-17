@@ -9,10 +9,15 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   version-check:
     if: github.event.deleted != true
+    concurrency:
+      group: version-${{ github.event_name }}-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.event.pull_request.head.ref || github.ref_name }}-${{ github.event.pull_request.base.ref || github.event.repository.default_branch }}-${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && github.run_id || 'candidate' }}
+      # Every merged main commit keeps its own group; only candidates coalesce.
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -42,6 +47,7 @@ jobs:
           REF_NAME: ${{ github.ref_name }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           BEFORE_SHA: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           args=(--check-tags)
@@ -56,10 +62,10 @@ jobs:
             args+=(--base refs/remotes/origin/policy-base)
           fi
           node --version
-          node scripts/check-version.mjs "${args[@]}"
+          node scripts/ci-validation.mjs version -- node scripts/check-version.mjs "${args[@]}"
 
       - name: Test version policy and scoped Weblate automation
-        run: node --test scripts/version.test.mjs scripts/weblate-version.test.mjs scripts/version-workflows.test.mjs
+        run: node --test scripts/version.test.mjs scripts/weblate-version.test.mjs scripts/version-workflows.test.mjs scripts/ci-validation.test.mjs
 
       - name: Check compose port mappings
         run: node scripts/check-compose-ports.mjs

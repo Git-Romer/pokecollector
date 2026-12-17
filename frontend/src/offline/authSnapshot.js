@@ -43,7 +43,9 @@ export function readAuthSnapshot({ token, now = Date.now, storage = getStorage()
     const snap = JSON.parse(raw)
     if (!snap || snap.v !== 1) return null
     if (!snap.user || typeof snap.user.id !== 'number') return null
-    if (snap.user.must_change_password) return null
+    // A forced password change only applies after a password login, which is
+    // multi-user mode. Single-user auto-authentication must still open offline.
+    if (snap.multiUser && snap.user.must_change_password) return null
     if (typeof snap.savedAt !== 'number') return null
     const age = now() - snap.savedAt
     if (age > SNAPSHOT_MAX_AGE_MS) return null

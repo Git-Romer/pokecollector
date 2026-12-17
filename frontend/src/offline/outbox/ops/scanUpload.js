@@ -15,6 +15,10 @@ export const scanUpload = {
       form.append('files', new Blob([photo.bytes], { type: photo.type }), photo.name)
     }
     form.append('individual_positions', JSON.stringify(item.payload?.individualPositions ?? []))
+    // The Card List chosen when the batch was staged. It travels with the queued
+    // item so a replay files the cards into the same list as an immediate send;
+    // allocation itself still happens later, on resolve-and-add.
+    if (item.payload?.binderId != null) form.append('binder_id', String(item.payload.binderId))
     return { url: '/api/cards/recognize/jobs', method: 'POST', headers: {}, body: form }
   },
 

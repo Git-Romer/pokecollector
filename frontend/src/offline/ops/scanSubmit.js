@@ -55,6 +55,7 @@ function withCap(promise, capMs) {
 export async function submitScanBatch({
   files,
   individualPositions = [],
+  binderId = null,
   outbox,
   reachability = 'unknown',
   sendCapMs = SEND_CAP_MS,
@@ -75,7 +76,11 @@ export async function submitScanBatch({
       for (const file of chunk.files) {
         photos.push({ name: file.name, type: file.type, size: file.size, bytes: await file.arrayBuffer() })
       }
-      const item = await outbox.enqueue({ type: 'scan.upload', payload: { individualPositions: positions }, photos })
+      const item = await outbox.enqueue({
+        type: 'scan.upload',
+        payload: { individualPositions: positions, binderId },
+        photos,
+      })
       itemIds.push(item.id)
     } catch (error) {
       error.savedPhotoCount = chunk.start

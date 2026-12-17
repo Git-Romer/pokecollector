@@ -390,9 +390,13 @@ test('compact artwork prioritizes visible rows in a large list', async ({ page }
   const cardBackResponse = await page.request.get('/cardback.jpg')
   const cardBack = await cardBackResponse.body()
   let imageRequests = 0
+  let hiddenImageRequests = 0
 
   await page.route('**/api/images/card/**', async route => {
-    imageRequests += 1
+    const path = new URL(route.request().url()).pathname
+    // Measure this stress list, not unrelated artwork elsewhere in the gallery.
+    if (path.startsWith('/api/images/card/lazy-card-')) imageRequests += 1
+    if (path.startsWith('/api/images/card/lazy-hidden-card-')) hiddenImageRequests += 1
     await route.fulfill({ status: 200, contentType: 'image/jpeg', body: cardBack })
   })
 
@@ -408,6 +412,8 @@ test('compact artwork prioritizes visible rows in a large list', async ({ page }
   ))).toBe(true)
   await expect(firstArtwork.locator('.unified-card-skeleton')).toHaveCount(0)
   await expect(page.getByTestId('lazy-card-stress-hidden').locator('img')).toHaveCount(0)
+  expect(hiddenImageRequests).toBe(0)
+  expect(imageRequests).toBeGreaterThan(0)
   expect(imageRequests).toBeLessThan(40)
 
   const lastArtwork = stress.locator('.unified-card-compact-artwork').last()
@@ -415,6 +421,7 @@ test('compact artwork prioritizes visible rows in a large list', async ({ page }
   await expect.poll(async () => lastArtwork.locator('img').evaluate(image => (
     image.complete && image.naturalWidth > 0
   ))).toBe(true)
+  expect(hiddenImageRequests).toBe(0)
   expect(imageRequests).toBeLessThanOrEqual(80)
 })
 

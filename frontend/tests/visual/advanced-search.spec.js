@@ -255,41 +255,72 @@ test('restores Card Search filters from direct links and reloads without overflo
   expect(overflow).toEqual([])
 })
 
-test('keeps Collection filters dynamic, compact, and debounced', async ({ page }) => {
+test('keeps Collection filter drafts isolated and applied rule searches debounced', async ({ page }) => {
   const requests = await installApi(page)
   await page.goto('/collection')
-  await expect(page.getByRole('button', { name: 'Rule Text Result', exact: true })).toBeVisible()
-
-  await page.getByRole('button', { name: 'Filter', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Normal filters' })).toBeVisible()
-  const advanced = page.getByRole('button', { name: 'Advanced filters' })
-  await expect(advanced).toHaveAttribute('aria-expanded', 'false')
-  await expect(page.locator('#collection-filter-rule-text')).toHaveCount(0)
-
+  const result = page.getByRole('button', { name: 'Rule Text Result', exact: true })
+  // Allow the cold development-server route to compile before interaction checks.
+  await expect(result).toBeVisible({ timeout: 20_000 })
+  const trigger = page.getByRole('button', { name: 'Filters', exact: true })
+  const panel = page.getByRole('dialog', { name: 'Filters', exact: true })
+  const apply = panel.getByRole('button', { name: 'Apply filters', exact: true })
+  await trigger.click()
   await page.locator('#collection-filter-rarity').selectOption('Common')
+  await expect(page).not.toHaveURL(/rarity=Common/)
+  await apply.click()
   await expect(page).toHaveURL(/rarity=Common/)
-  await expect(page.getByRole('button', { name: 'Rule Text Result', exact: true })).toHaveCount(0)
+  await expect(result).toHaveCount(0)
+  await trigger.click()
   await page.locator('#collection-filter-rarity').selectOption('')
-  await advanced.click()
   const initialRequests = requests.collection.length
   const ruleText = page.locator('#collection-filter-rule-text')
   await ruleText.fill('   ')
+  await apply.click()
+  await expect(result).toBeVisible()
   await page.waitForTimeout(350)
   expect(requests.collection).toHaveLength(initialRequests)
   await expect(page).not.toHaveURL(/rule_text=/)
-
+  await trigger.click()
   await ruleText.fill('draw 3 cards')
   await expect(ruleText).toBeFocused()
+  await expect(page).not.toHaveURL(/rule_text=/)
+  await apply.click()
   await expect(page).toHaveURL(/rule_text=draw(?:\+|%20)3(?:\+|%20)cards/)
   await expect.poll(() => requests.collection.at(-1)).toBe('draw 3 cards')
-  await expect(page.getByRole('button', { name: 'Rule Text Result', exact: true })).toBeVisible()
+  await expect(result).toBeVisible()
   expect(requests.collection.filter(Boolean).every(value => value === 'draw 3 cards')).toBe(true)
-
+  await trigger.click()
   await ruleText.fill('fail request')
-  await expect(page.getByRole('button', { name: 'Rule Text Result', exact: true })).toBeVisible()
+  await apply.click()
+  await expect(result).toBeVisible()
   await expect(page.getByRole('alert')).toContainText('Please try again')
   await expect(page).toHaveURL(/rule_text=fail(?:\+|%20)request/)
   expect(await page.locator('main').evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true)
+})
+
+test('delayed dialog opening focus does not interrupt filter input', async ({ page }) => {
+  await installApi(page)
+  await page.goto('/collection')
+  await expect(page.getByRole('button', { name: 'Rule Text Result', exact: true })).toBeVisible({ timeout: 20_000 })
+  // Hold the opening frame so input can arrive before initial dialog focus.
+  await page.evaluate(() => {
+    const original = window.requestAnimationFrame
+    window.pendingDialogFrames = []
+    window.requestAnimationFrame = callback => {
+      window.pendingDialogFrames.push(callback)
+      return -window.pendingDialogFrames.length
+    }
+    window.restoreDialogFrames = () => { window.requestAnimationFrame = original }
+  })
+  await page.getByRole('button', { name: 'Filters', exact: true }).evaluate(button => button.click())
+  await expect.poll(() => page.evaluate(() => window.pendingDialogFrames.length)).toBeGreaterThan(0)
+  await page.evaluate(() => window.restoreDialogFrames())
+  const ruleText = page.locator('#collection-filter-rule-text')
+  await ruleText.fill('draw 3 cards')
+  await expect(ruleText).toBeFocused()
+  await page.evaluate(() => window.pendingDialogFrames.splice(0).forEach(callback => callback(performance.now())))
+  await expect(ruleText).toBeFocused()
+  await expect(ruleText).toHaveValue('draw 3 cards')
 })
 
 test('generic card dialogs reuse the complete shared price details', async ({ page }) => {

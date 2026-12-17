@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import asyncio
 import datetime
 import json
+import logging
+from concurrent.futures import ThreadPoolExecutor
 from typing import List
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Request, UploadFile
@@ -14,8 +17,13 @@ from sqlalchemy.orm import Session
 
 from api.auth import get_current_user
 from database import get_db
-from models import ScanJob, ScanJobItem, User
+from models import Binder, BinderCard, CollectionItem, ScanJob, ScanJobItem, User
 from schemas import CollectionItemCreate, CollectionItemResponse
+from services.binder_allocations import (
+    collection_item_allocated_quantity,
+    lock_user_card_allocations,
+    stored_binder_quantity,
+)
 from services.idempotency import (
     SCOPE_SCAN_ENQUEUE,
     begin_idempotent,
@@ -25,8 +33,9 @@ from services.idempotency import (
     has_idempotency_key,
     replay_response,
 )
-from services.scan_candidate_images import fetch_and_cache_candidate_image
+from services.scan_candidate_images import candidate_prewarm_scope, fetch_and_cache_candidate_image
 from services.scan_queue import (
+    MAX_CONCURRENT_SCAN_PROCESSING,
     drain_scan_queue,
     job_progress,
     resolve_scan_item,
@@ -41,6 +50,37 @@ from services.scan_storage import (
 )
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
+
+# Request-triggered queue drains run on their own threads and event loops, like
+# the scheduler's every-minute drain. Recognition does synchronous database
+# and CPU work between its awaits (candidate search, ranking, cache writes);
+# on the request loop each scan stalled every other request while it ran.
+# The processing bound is process-wide (scan_queue's semaphore), so the two
+# loops still share it.
+_drain_executor = ThreadPoolExecutor(
+    max_workers=MAX_CONCURRENT_SCAN_PROCESSING, thread_name_prefix="scan-drain"
+)
+
+
+def _run_drain(drain, max_items: int) -> None:
+    async def run():
+        async with candidate_prewarm_scope():
+            await drain(max_items=max_items)
+
+    try:
+        asyncio.run(run())
+    except Exception:
+        logger.exception("Scan queue processing failed")
+
+
+def _kick_drain(max_items: int) -> None:
+    """Start draining off the request loop; returns at once."""
+    # Resolved now, on the request's thread, so a test's patch applies.
+    _drain_executor.submit(_run_drain, drain_scan_queue, max_items)
+
+# Card List types that hold exact owned copies and can be fed by a scan.
+ALLOCATABLE_SCAN_BINDER_TYPES = frozenset({"collection", "physical_deck"})
 
 
 class ResolveScanItemRequest(BaseModel):
@@ -54,6 +94,142 @@ class ResolveAndAddScanItemRequest(CollectionItemCreate):
 class ResolveAndAddScanItemResponse(BaseModel):
     item: dict
     collection_item: CollectionItemResponse
+    binder_allocation: dict | None = None
+
+
+def _binder_type(binder: Binder) -> str:
+    # Legacy rows predate the column default and represent physical Binders.
+    return binder.binder_type or "collection"
+
+
+def _binder_payload(binder: Binder) -> dict:
+    return {"id": binder.id, "name": binder.name, "binder_type": _binder_type(binder)}
+
+
+def _job_payload(db: Session, job: ScanJob) -> dict:
+    """Progress payload with the optional destination Card List attached."""
+    binder = None
+    if job.binder_id is not None:
+        binder_row = db.query(Binder).filter(Binder.id == job.binder_id).first()
+        if binder_row is not None:
+            binder = _binder_payload(binder_row)
+    return {**job_progress(db, job), "binder": binder}
+
+
+def _get_scan_destination(db: Session, user: User, binder_id: int) -> Binder:
+    """Validate the optional destination Card List chosen at enqueue time."""
+    binder = (
+        db.query(Binder)
+        .filter(Binder.id == binder_id, Binder.user_id == user.id)
+        .first()
+    )
+    if binder is None:
+        raise HTTPException(status_code=404, detail="Card list not found.")
+    if _binder_type(binder) not in ALLOCATABLE_SCAN_BINDER_TYPES:
+        raise HTTPException(
+            status_code=422,
+            detail="Scanned cards can only be filed into a Binder or Real Deck.",
+        )
+    return binder
+
+
+def _allocate_scan_item_to_binder(
+    db: Session,
+    user: User,
+    binder_id: int | None,
+    collection_item: CollectionItem,
+    requested: int,
+) -> dict | None:
+    """Best-effort allocation of the copies just added into the job's list.
+
+    Runs inside the caller's transaction, so the collection add still commits
+    when the list was deleted or has no free copies. Capacity is capped by the
+    item's remaining unallocated quantity and by the binder-card 1..99 range.
+    """
+    if binder_id is None:
+        return None
+
+    binder = (
+        db.query(Binder)
+        .filter(Binder.id == binder_id, Binder.user_id == user.id)
+        .first()
+    )
+    allocation = {
+        "binder_id": binder_id,
+        "binder_name": None,
+        "requested": requested,
+        "allocated": 0,
+        "reason": "list_unavailable",
+    }
+    if binder is None or _binder_type(binder) not in ALLOCATABLE_SCAN_BINDER_TYPES:
+        return allocation
+
+    allocation["binder_name"] = binder.name
+    already_allocated = collection_item_allocated_quantity(db, user.id, collection_item.id)
+    available = max(int(collection_item.quantity or 0) - already_allocated, 0)
+    existing = db.query(BinderCard).filter(
+        BinderCard.binder_id == binder.id,
+        BinderCard.collection_item_id == collection_item.id,
+    ).first()
+    current_quantity = stored_binder_quantity(existing.required_quantity) if existing else 0
+    deck_allocated = sum(
+        stored_binder_quantity(row.required_quantity)
+        for row in db.query(BinderCard).filter(
+            BinderCard.binder_id == binder.id,
+            BinderCard.card_id == collection_item.card_id,
+            BinderCard.collection_item_id.isnot(None),
+        ).all()
+    ) if _binder_type(binder) == "physical_deck" else 0
+    capacity = 99 - current_quantity
+    if _binder_type(binder) == "physical_deck":
+        capacity = min(capacity, 99 - deck_allocated)
+    allocated = max(min(requested, available, capacity), 0)
+
+    if allocated > 0:
+        if existing is not None:
+            existing.required_quantity = current_quantity + allocated
+        else:
+            db.add(
+                BinderCard(
+                    binder_id=binder.id,
+                    card_id=collection_item.card_id,
+                    collection_item_id=collection_item.id,
+                    required_quantity=allocated,
+                    added_at=datetime.datetime.utcnow(),
+                )
+            )
+        # A Real Deck keeps its planned requirement in step with the exact
+        # copies it now owns, so it never reports unallocated demand.
+        if _binder_type(binder) == "physical_deck":
+            plan_entry = db.query(BinderCard).filter(
+                BinderCard.binder_id == binder.id,
+                BinderCard.card_id == collection_item.card_id,
+                BinderCard.collection_item_id.is_(None),
+            ).first()
+            if plan_entry is not None:
+                plan_entry.required_quantity = max(
+                    stored_binder_quantity(plan_entry.required_quantity),
+                    min(deck_allocated + allocated, 99),
+                )
+            else:
+                db.add(
+                    BinderCard(
+                        binder_id=binder.id,
+                        card_id=collection_item.card_id,
+                        collection_item_id=None,
+                        required_quantity=min(allocated, 99),
+                        added_at=datetime.datetime.utcnow(),
+                    )
+                )
+
+    allocation["allocated"] = allocated
+    if allocated >= requested:
+        allocation["reason"] = None
+    elif allocated > 0:
+        allocation["reason"] = "partial"
+    else:
+        allocation["reason"] = "no_unallocated_copies"
+    return allocation
 
 
 def _get_own_job(db: Session, job_id: int, current_user: User) -> ScanJob:
@@ -134,6 +310,7 @@ async def enqueue_scan_job(
     background_tasks: BackgroundTasks,
     files: List[UploadFile] = File(...),
     individual_positions: str | None = Form(None),
+    binder_id: str | None = Form(None),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
     request: Request = None,
@@ -147,6 +324,19 @@ async def enqueue_scan_job(
 
     headers = request.headers if request is not None else None
     check_expected_user(current_user, headers)
+
+    # The optional destination Card List is parsed up front but validated just
+    # below and after the idempotent replay. A queued upload replayed after the
+    # list was deleted must still return its original job instead of failing on
+    # a destination that no longer exists.
+    destination_id: int | None = None
+    raw_binder_id = (binder_id or "").strip()
+    if raw_binder_id:
+        try:
+            destination_id = int(raw_binder_id)
+        except ValueError:
+            raise HTTPException(status_code=422, detail="Invalid card list.")
+
     idem = None
     if has_idempotency_key(headers):
         # Keyed path: validate the selection, fingerprint the photos, and replay
@@ -157,7 +347,9 @@ async def enqueue_scan_job(
         idem = begin_idempotent(
             db, current_user, headers,
             scope=SCOPE_SCAN_ENQUEUE,
-            fingerprint=fingerprint_scan(SCOPE_SCAN_ENQUEUE, requested_individual, digests),
+            fingerprint=fingerprint_scan(
+                SCOPE_SCAN_ENQUEUE, requested_individual, digests, binder_id=destination_id,
+            ),
         )
         if idem.replay is not None:
             return replay_response(idem.replay)
@@ -173,6 +365,11 @@ async def enqueue_scan_job(
         )
     if idem is None:
         requested_individual = _requested_individual_positions(individual_positions, len(files))
+
+    # A rejected list leaves no trace: nothing has been persisted yet, and no
+    # job row exists until create_scan_job runs below.
+    if destination_id is not None:
+        _get_scan_destination(db, current_user, destination_id)
 
     # A composite asks the model to read several cards out of one image, which
     # needs the same multi-image capability visual verification does. A model
@@ -191,7 +388,7 @@ async def enqueue_scan_job(
     before_commit = None
     if idem is not None and idem.active:
         def before_commit(job):
-            idem.record(db, 200, jsonable_encoder(job_progress(db, job)))
+            idem.record(db, 200, jsonable_encoder(_job_payload(db, job)))
 
     try:
         job = await create_scan_job(
@@ -199,13 +396,14 @@ async def enqueue_scan_job(
             current_user.id,
             files,
             batch_modes=batch_modes,
+            binder_id=destination_id,
             before_commit=before_commit,
         )
     except ScanUploadError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 
-    background_tasks.add_task(drain_scan_queue, max_items=len(files))
-    return job_progress(db, job)
+    background_tasks.add_task(_kick_drain, max_items=len(files))
+    return _job_payload(db, job)
 
 
 @router.get("/recognize/jobs")
@@ -226,7 +424,7 @@ def list_scan_jobs(
         .limit(50)
         .all()
     )
-    return {"jobs": [job_progress(db, job) for job in jobs]}
+    return {"jobs": [_job_payload(db, job) for job in jobs]}
 
 
 @router.get("/recognize/jobs/{job_id}")
@@ -251,7 +449,10 @@ def get_scan_job(
         .order_by(ScanJobItem.position.asc())
         .all()
     )
-    return {**job_progress(db, job), "items": [_item_payload(item) for item in items]}
+    return {
+        **_job_payload(db, job),
+        "items": [_item_payload(item) for item in items],
+    }
 
 
 @router.get("/recognize/jobs/{job_id}/items/{item_id}/image")
@@ -270,6 +471,8 @@ def get_scan_job_item_image(
         raise HTTPException(status_code=404, detail="Scan photo not found.")
     if not path.is_file():
         raise HTTPException(status_code=404, detail="Scan photo not found.")
+    # The file streams after this returns; its connection goes back first.
+    db.close()
     return FileResponse(path, media_type="image/jpeg", filename="scan.jpg")
 
 
@@ -304,6 +507,7 @@ async def get_scan_candidate_image(
         raise HTTPException(status_code=404, detail="Candidate image not found.")
 
     result = await fetch_and_cache_candidate_image(db, url)
+    db.close()
     if result is None:
         raise HTTPException(status_code=502, detail="Could not load the candidate image.")
     data, content_type = result
@@ -397,6 +601,11 @@ def resolve_and_add_scan_job_item(
         tcg_card_id, _ = pokemon_api.strip_lang_suffix(collection_data.card_id)
         ensure_card_exists(db, f"{tcg_card_id}_{item_lang}", lang=item_lang)
 
+    # Serialize before reading collection quantities, not merely before the
+    # flush: distinct scans can otherwise overwrite each other's increments.
+    # Keep the user lock ahead of scan and collection rows, matching list edits.
+    with db.no_autoflush:
+        lock_user_card_allocations(db, current_user.id)
     item = _get_own_item(db, job_id, item_id, current_user, for_update=True)
     # Revalidate under the row lock: another tab may have resolved it between
     # the harmless precheck and this transaction.
@@ -407,6 +616,24 @@ def resolve_and_add_scan_job_item(
         current_user,
         collection_data,
         ensure_catalogue_card=False,
+    )
+    db.flush()
+    collection_item = (
+        db.query(CollectionItem)
+        .filter(
+            CollectionItem.id == collection_item.id,
+            CollectionItem.user_id == current_user.id,
+        )
+        .with_for_update()
+        .populate_existing()
+        .one()
+    )
+    binder_allocation = _allocate_scan_item_to_binder(
+        db,
+        current_user,
+        item.job.binder_id,
+        collection_item,
+        int(collection_data.quantity or 1),
     )
     relative_path = item.image_path
     item.resolved = True
@@ -420,6 +647,7 @@ def resolve_and_add_scan_job_item(
     return {
         "item": _item_payload(item),
         "collection_item": _annotate_collection_item(db, current_user, collection_item),
+        "binder_allocation": binder_allocation,
     }
 
 
@@ -436,7 +664,7 @@ async def retry_scan_job_item(
         retry_scan_item(db, item)
     except (ValueError, ScanUploadError) as exc:
         raise HTTPException(status_code=409, detail=str(exc))
-    background_tasks.add_task(drain_scan_queue, max_items=1)
+    background_tasks.add_task(_kick_drain, max_items=1)
     return _item_payload(item)
 
 

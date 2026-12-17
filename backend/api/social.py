@@ -193,6 +193,10 @@ def _card_payload(card: Card | None):
         return None
     payload = _card_to_dict(card)
     custom_image_url = payload.pop("custom_image_url", None)
+    # The viewer is not the owner of this card, so no per-user override fields
+    # may travel with a shared or public payload.
+    payload.pop("custom_image_url_override", None)
+    payload.pop("custom_image_proxy_url", None)
     payload["has_custom_image_fallback"] = bool(
         custom_image_url and not (card.images_small or card.images_large)
     )
@@ -344,7 +348,6 @@ def _load_user_stats(db: Session, user_ids: list[int] | None = None, price_field
                 sets_completed += 1
 
         total_value = valuation.total_value
-        total_cost = valuation.active_cost_basis
         pnl = valuation.total_pnl
         pnl_pct = (pnl / valuation.performance_cost_basis) * 100 if valuation.performance_cost_basis > 0 else None
 
@@ -358,7 +361,6 @@ def _load_user_stats(db: Session, user_ids: list[int] | None = None, price_field
             "total_value": round(total_value, 2),
             "most_valuable_card": most_valuable,
             "sets_completed": sets_completed,
-            "total_invested": round(total_cost, 2),
             "pnl": round(pnl, 2),
             "pnl_pct": round(pnl_pct, 2) if pnl_pct is not None else None,
             "set_diversity": len(owned_set_ids),

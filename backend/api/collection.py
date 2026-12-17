@@ -1,6 +1,6 @@
 from schemas import BulkRemoveRequest, BulkRemoveResponse, ReleaseAssignmentsRequest
 from services.collection_removal_conflicts import removal_conflicts, release_confirmed_assignments, owned_items
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Query, Request, Response
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, UploadFile, File, Query, Request, Response
 from fastapi.encoders import jsonable_encoder
 from sqlalchemy import func, or_
 from sqlalchemy.orm import Session, joinedload, selectinload
@@ -17,8 +17,10 @@ from schemas import (
     PrintingDetailTagCreate, PrintingDetailTagUpdate, PrintingDetailTagResponse,
 )
 from services import pokemon_api
+from services.card_artwork import warm_card_artwork
 from services.card_fallbacks import apply_cross_language_fallbacks, build_missing_language_card
 from services.card_upsert import update_existing_card
+from services.card_image_overrides import decorate_cards_with_overrides
 from services.card_numbers import card_number_matches
 from services.collection_photos import MAX_UPLOAD_BYTES, InvalidPhoto, normalize_photo
 from services.card_visibility import visible_any_card_filter, visible_card_filter
@@ -149,6 +151,7 @@ def _annotate_collection_items(db: Session, current_user: User, items: list[Coll
         item.available_quantity = max(int(item.quantity or 0) - allocated, 0)
     _annotate_standard_legality(items, _collection_standard_legal_fingerprints(db))
     _annotate_scan_photos(db, current_user, items)
+    decorate_cards_with_overrides(db, current_user.id, [item.card for item in items])
     return annotate_product_sources(db, current_user, items)
 
 
@@ -355,6 +358,39 @@ def _add_collection_item(db: Session, current_user: User, item: CollectionItemCr
     return status
 
 
+def _schedule_card_artwork_warm(
+    background: BackgroundTasks | None,
+    db: Session,
+    card_ids,
+) -> None:
+    """Queue best-effort artwork warming for catalogue cards.
+
+    Scheduling must never change the response: a lookup or task-queue failure
+    is logged and dropped. Custom cards are skipped here; the warmer also
+    refuses them. When no BackgroundTasks instance is supplied (direct calls
+    from tests or other code), nothing is scheduled.
+    """
+    if background is None or not card_ids:
+        return
+    try:
+        candidate_ids = {
+            card_id for card_id in card_ids
+            if card_id and not str(card_id).startswith("custom-")
+        }
+        if not candidate_ids:
+            return
+        catalogue_ids = {
+            row[0] for row in db.query(Card.id).filter(
+                Card.id.in_(candidate_ids),
+                or_(Card.is_custom.is_(None), Card.is_custom.is_(False)),
+            ).all()
+        }
+        for card_id in sorted(catalogue_ids):
+            background.add_task(warm_card_artwork, card_id)
+    except Exception:
+        logger.warning("Could not schedule card artwork warming", exc_info=True)
+
+
 def _get_api_sets_by_code(include_digital: bool = False) -> dict[str, List[dict]]:
     global _SET_CODE_API_CACHE
     cache_key = "include_digital" if include_digital else "physical_only"
@@ -531,7 +567,21 @@ def get_user_collection(
         # binders and template browser.
         visible_card_filter(db, user_id, "all"),
     )
-    return _annotate_standard_legality(query.all(), _collection_standard_legal_fingerprints(db))
+    items = _annotate_standard_legality(query.all(), _collection_standard_legal_fingerprints(db))
+    # Personal artwork always belongs to the viewer, not the collection owner.
+    decorate_cards_with_overrides(db, current_user.id, [item.card for item in items])
+    if user_id == current_user.id:
+        return items
+    # Sharing another trainer's collection shares its card contents. What the
+    # owner paid for a card, and which products it came from, stay private.
+    # Build redacted responses instead of mutating the ORM rows: a later flush
+    # would otherwise write the redaction back into the owner's data.
+    return [
+        CollectionItemResponse.model_validate(item).model_copy(
+            update={"purchase_price": None, "product_sources": []}
+        )
+        for item in items
+    ]
 
 
 @router.get("/", response_model=List[CollectionItemResponse])
@@ -602,6 +652,46 @@ def get_collection_by_species(
     return result
 
 
+@router.get("/unfiled-summary")
+def get_collection_unfiled_summary(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Copies in collection rows with no allocation to a physical Card List.
+
+    Matches the collection filter's "Not in a physical list" option: a row is
+    filed when at least one of its copies is assigned to a binder or Real Deck.
+    Planned binders and decks reserve nothing, so they never count as filing.
+    """
+    filed = (
+        db.query(BinderCard.id)
+        .join(Binder, Binder.id == BinderCard.binder_id)
+        .filter(
+            BinderCard.collection_item_id == CollectionItem.id,
+            Binder.user_id == current_user.id,
+            or_(
+                Binder.binder_type.in_(("collection", "physical_deck")),
+                Binder.binder_type.is_(None),
+            ),
+        )
+        .exists()
+    )
+    items, copies = (
+        db.query(
+            func.count(CollectionItem.id),
+            func.coalesce(func.sum(CollectionItem.quantity), 0),
+        )
+        .join(Card, Card.id == CollectionItem.card_id)
+        .filter(
+            CollectionItem.user_id == current_user.id,
+            visible_any_card_filter(db, current_user.id, "all"),
+            ~filed,
+        )
+        .one()
+    )
+    return {"items": int(items or 0), "copies": int(copies or 0)}
+
+
 @router.get("/offline-manifest", response_model=CollectionOfflineManifestResponse)
 def get_collection_offline_manifest(
     response: Response,
@@ -610,8 +700,8 @@ def get_collection_offline_manifest(
 ):
     """Full owner-scoped snapshot and original artwork URLs for device downloads.
 
-    No ownership or private photo bytes are stored in HTTP caches. Artwork uses
-    the existing public image proxy; missing artwork is explicitly identified.
+    Private originals use the authenticated image proxy and account-scoped device
+    storage, never shared HTTP caches. Missing artwork is explicitly identified.
     This read-only endpoint does not download anything onto the server or device.
     """
     items = get_collection(current_user=current_user, db=db, sort_by="added_at", order="desc", rule_text=None)
@@ -619,10 +709,14 @@ def get_collection_offline_manifest(
     missing = set()
     for item in items:
         card = item.card
-        # The public image proxy deliberately marks custom artwork private/no-store.
-        # Its large endpoint can also fall back to a thumbnail. Neither is a public
-        # original, so show an explicit placeholder instead of reporting it as saved.
-        if card and not card.is_custom and card.images_large:
+        personal_url = getattr(card, 'custom_image_url_override', None)
+        personal_proxy = getattr(card, 'custom_image_proxy_url', None)
+        if card and not (card.images_small or card.images_large) and personal_url and personal_proxy:
+            image_urls.add(personal_proxy)
+            continue
+        # Include owned private artwork without exposing its upstream URL. The image
+        # endpoint still authorizes each download. A thumbnail alone is not an original.
+        if card and (card.images_large or (card.custom_image_url and not card.images_small)):
             revision = hashlib.sha256(json.dumps(
                 [card.images_large, card.images_small, card.custom_image_url],
                 separators=(',', ':'),
@@ -647,6 +741,7 @@ def add_to_collection(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
     request: Request = None,
+    background: BackgroundTasks = None,
 ):
     """Add a card to the collection, grouping only identical physical-copy details."""
     idem = begin_idempotent(
@@ -660,6 +755,7 @@ def add_to_collection(
     if not idem.active:  # unchanged legacy behaviour
         db.commit()
         db.refresh(db_item)
+        _schedule_card_artwork_warm(background, db, [db_item.card_id])
         return _annotate_collection_item(db, current_user, db_item)
     db.flush()
     body = jsonable_encoder(
@@ -667,6 +763,7 @@ def add_to_collection(
     )
     idem.record(db, 200, body)
     db.commit()
+    _schedule_card_artwork_warm(background, db, [db_item.card_id])
     return body
 
 
@@ -675,6 +772,7 @@ def bulk_add_to_collection(
     request: BulkCollectionAddRequest,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
+    background: BackgroundTasks = None,
 ):
     """Add multiple cards to the collection in a single request.
 
@@ -687,11 +785,14 @@ def bulk_add_to_collection(
     updated = 0
     failed = 0
     errors: List[str] = []
+    warmed_card_ids: set[str] = set()
 
     for item in request.items:
         try:
             status, _row = _upsert_collection_item(db, current_user, item)
+            card_id = _row.card_id
             db.commit()
+            warmed_card_ids.add(card_id)
             if status == "added":
                 added += 1
             else:
@@ -705,6 +806,7 @@ def bulk_add_to_collection(
             failed += 1
             errors.append(f"{item.card_id}: {str(exc)}")
 
+    _schedule_card_artwork_warm(background, db, warmed_card_ids)
     return BulkCollectionAddResponse(added=added, updated=updated, failed=failed, errors=errors)
 
 
@@ -713,6 +815,7 @@ async def import_collection_csv(
     file: UploadFile = File(...),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
+    background: BackgroundTasks = None,
 ):
     """Import collection rows from a strict CSV format.
 
@@ -746,6 +849,7 @@ async def import_collection_csv(
     failed = 0
     errors: List[str] = []
     row_count = 0
+    warmed_card_ids: set[str] = set()
     validated_items: dict[tuple, CollectionItemCreate] = {}
 
     for row_number, row in enumerate(reader, start=2):
@@ -793,6 +897,7 @@ async def import_collection_csv(
     for item in validated_items.values():
         try:
             status = _add_collection_item(db, current_user, item, commit=False)
+            warmed_card_ids.add(item.card_id)
             if status == "added":
                 added += 1
             else:
@@ -810,6 +915,7 @@ async def import_collection_csv(
             return BulkCollectionAddResponse(added=0, updated=0, failed=failed, errors=errors)
 
     db.commit()
+    _schedule_card_artwork_warm(background, db, warmed_card_ids)
     return BulkCollectionAddResponse(added=added, updated=updated, failed=failed, errors=errors)
 
 
