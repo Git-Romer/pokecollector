@@ -16,8 +16,9 @@ the latest target branch, and reuse of an existing `v<version>` release tag.
 Direct default-branch pushes compare against the previous commit; an existing
 tag is accepted there only when it resolves to the exact checked commit.
 The workflow has read-only repository permissions and does not write versions.
-Overlapping push/PR checks for the same source branch and target cancel older
-candidate jobs; each default-branch commit is still checked independently.
+Overlapping checks for the same event type, source branch and target cancel older
+candidate jobs. Push and PR checks use separate groups so neither cancels a
+separate required check on the same commit. Each default-branch commit is still checked independently.
 PR validation coalesces updates for 15 seconds and verifies the live PR head
 before and after the check. A replaced head retires its obsolete result; the
 replacement head still needs its own passing check. API errors and same-head

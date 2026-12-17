@@ -17,6 +17,8 @@ test('the version workflow checks all pushes and PR updates without path filters
   assert.doesNotMatch(source, /github.event.action != 'edited'/)
   assert.match(source, /github.run_id \|\| 'candidate'/)
   assert.match(source, /concurrency:/)
+  // Push and PR checks can both be required on one SHA. Neither may cancel the other.
+  assert.match(source, /group: version-\$\{\{ github.event_name \}\}-/)
   assert.match(source, /github.event.pull_request.head.repo.full_name/)
   assert.match(source, /ci-validation.mjs version -- node scripts\/check-version.mjs/)
   assert.match(source, /pull-requests: read/)
