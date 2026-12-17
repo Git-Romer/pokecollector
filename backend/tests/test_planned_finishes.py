@@ -97,6 +97,19 @@ class PlannedFinishTests(unittest.TestCase):
         self.assertEqual([row.quantity for row in rows], [3, 3])
         self.assertTrue(all(row.required_variant is None for row in self.db.query(BinderCard)))
 
+    def test_conversion_merges_legacy_and_exact_allocations_of_one_owned_row(self):
+        from api.binders import convert_wishlist_binder_to_collection
+        item = CollectionItem(card_id=self.card.id, user_id=self.user.id, quantity=3, variant='Normal', lang='en')
+        self.db.add(item)
+        for variant in (None, 'Normal'):
+            self.db.add(BinderCard(binder_id=self.binder.id, card_id=self.card.id, required_quantity=1, required_variant=variant))
+        self.db.commit()
+        result = convert_wishlist_binder_to_collection(self.binder.id, current_user=self.user, db=self.db)
+        row = self.db.query(BinderCard).one()
+        self.assertEqual((row.collection_item_id, row.required_quantity, row.required_variant), (item.id, 2, None))
+        self.assertEqual(result['allocated_copies'], 2)
+        self.assertEqual(item.quantity, 3)
+
     def test_adding_later_preserves_separate_finish_requirements(self):
         for variant in ['Normal', 'Reverse Holo']:
             add_card_to_binder(self.binder.id, self.card.id, variant=variant, current_user=self.user, db=self.db)

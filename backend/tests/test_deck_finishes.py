@@ -97,6 +97,32 @@ class DeckFinishTests(unittest.TestCase):
         self.assertEqual(remaining[0].allocated_quantity, 1)
         self.assertEqual({row.variant for row in remaining[0].allocated_prints}, {'Reverse Holo'})
 
+    def test_exact_and_legacy_can_allocate_copies_from_the_same_owned_row(self):
+        deck = self._create()
+        self._own(self.card.id, 3, 'Normal')
+        self.add(deck, None)
+        self.add(deck, 'Normal', 2)
+        result = convert_deck_to_real(deck.id, self.user, self.db)
+        self.assertEqual({row.variant: row.allocated_quantity for row in result.entries}, {None: 1, 'Normal': 2})
+        normal = next(row for row in result.entries if row.variant == 'Normal')
+        result = delete_deck_entry(deck.id, normal.id, self.user, self.db)
+        self.assertEqual(result.entries[0].allocated_quantity, 1)
+        self.assertIsNone(result.entries[0].variant)
+
+    def test_allocation_identity_still_rejects_duplicate_generic_and_exact_rows(self):
+        from sqlalchemy.exc import IntegrityError
+        deck = self._create()
+        item = self._own(self.card.id, 4, 'Normal')
+        for variant in (None, 'Normal'):
+            self.db.add(BinderCard(binder_id=deck.id, card_id=self.card.id,
+                collection_item_id=item.id, required_quantity=1, required_variant=variant))
+            self.db.commit()
+            with self.assertRaises(IntegrityError):
+                with self.db.begin_nested():
+                    self.db.add(BinderCard(binder_id=deck.id, card_id=self.card.id,
+                        collection_item_id=item.id, required_quantity=1, required_variant=variant))
+                    self.db.flush()
+
     def test_conversion_and_edit_delete_only_affect_the_selected_finish(self):
         deck = self._create()
         self._own(self.card.id, 3, 'Normal')

@@ -772,6 +772,7 @@ def convert_wishlist_binder_to_collection(
         )
 
     assignments = {}
+    assigned_by_item = {}
     entries_by_card: dict[tuple[str, str | None], list[BinderCard]] = {}
     for entry in entries:
         entries_by_card.setdefault((entry.card_id, entry.required_variant), []).append(entry)
@@ -784,10 +785,11 @@ def convert_wishlist_binder_to_collection(
             if card_entries[0].required_variant and normalize_collection_variant(item.variant) != card_entries[0].required_variant:
                 continue
             available = remaining_by_item.get(item.id, 0)
-            assigned = min(remaining, available, 99)
+            assigned = min(remaining, available, 99 - assigned_by_item.get(item.id, 0))
             if assigned <= 0:
                 continue
             planned.append((item, assigned))
+            assigned_by_item[item.id] = assigned_by_item.get(item.id, 0) + assigned
             remaining_by_item[item.id] = available - assigned
             remaining -= assigned
             if remaining == 0:
@@ -809,26 +811,30 @@ def convert_wishlist_binder_to_collection(
         )
 
     allocated_copies = 0
+    converted_by_item = {}
     for card_id, card_entries in entries_by_card.items():
         planned = assignments[card_id]
         entry = card_entries[0]
-        first_item, first_quantity = planned[0]
-        entry.card_id = first_item.card_id
-        entry.collection_item_id = first_item.id
-        entry.required_quantity = first_quantity
-        entry.required_variant = None
-        allocated_copies += first_quantity
+        entry_reused = False
+        for item, quantity in planned:
+            converted = converted_by_item.get(item.id)
+            if converted is not None:
+                converted.required_quantity += quantity
+            else:
+                converted = entry if not entry_reused else BinderCard(
+                    binder_id=binder.id, added_at=entry.added_at or datetime.datetime.utcnow())
+                entry_reused = True
+                converted.card_id = item.card_id
+                converted.collection_item_id = item.id
+                converted.required_quantity = quantity
+                converted.required_variant = None
+                db.add(converted)
+                converted_by_item[item.id] = converted
+            allocated_copies += quantity
+        if not entry_reused:
+            db.delete(entry)
         for duplicate in card_entries[1:]:
             db.delete(duplicate)
-        for item, quantity in planned[1:]:
-            db.add(BinderCard(
-                binder_id=binder.id,
-                card_id=item.card_id,
-                collection_item_id=item.id,
-                required_quantity=quantity,
-                added_at=entry.added_at or datetime.datetime.utcnow(),
-            ))
-            allocated_copies += quantity
 
     binder.binder_type = "collection"
     binder.is_public = False
