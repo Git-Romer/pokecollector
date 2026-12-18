@@ -186,12 +186,19 @@ for (const holoProfile of ['swholo', 'cosmos']) for (const width of [1100, 390])
     })
     await image.decode()
   })
+  // Locator screenshots round fractional CSS bounds outward before rasterizing.
+  // At 2x density that adds background pixels below a 454.03125px face.
+  // Capture only complete CSS pixels inside the face, still sampling its edges.
+  const face = await art.boundingBox()
+  const edgeClip = { x: Math.ceil(face.x), y: Math.ceil(face.y),
+    width: Math.floor(face.x + face.width) - Math.ceil(face.x),
+    height: Math.floor(face.y + face.height) - Math.ceil(face.y) }
   const edges = await page.evaluate(async png => {
     const image = new Image(); image.src = `data:image/png;base64,${png}`; await image.decode()
     const canvas = document.createElement('canvas'); canvas.width = image.width; canvas.height = image.height
     const context = canvas.getContext('2d'); context.drawImage(image, 0, 0)
     return [1, image.height - 2].map(y => [...context.getImageData(Math.floor(image.width / 2), y, 1, 1).data])
-  }, (await art.screenshot()).toString('base64'))
+  }, (await page.screenshot({ clip: edgeClip })).toString('base64'))
   const edgeGeometry = await art.evaluate(node => {
     const rect = element => {
       const box = element.getBoundingClientRect()
