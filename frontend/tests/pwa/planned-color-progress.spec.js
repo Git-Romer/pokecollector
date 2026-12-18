@@ -176,7 +176,14 @@ for (const holoProfile of ['swholo', 'cosmos']) for (const width of [1100, 390])
     node.querySelector('.unified-card-progress-grayscale').style.display = 'none'
     const image = node.querySelector('img')
     image.style.visibility = 'visible'
-    image.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="825"><rect width="600" height="825" fill="white"/></svg>')
+    // Wait for this source's load event before decoding. WebKit updates an
+    // existing image's request asynchronously; an immediate decode() can still
+    // belong to the previous request and reject with "Aborted by source change".
+    await new Promise((resolve, reject) => {
+      image.addEventListener('load', resolve, { once: true })
+      image.addEventListener('error', () => reject(new Error('Letterbox fixture failed to load')), { once: true })
+      image.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="825"><rect width="600" height="825" fill="white"/></svg>')
+    })
     await image.decode()
   })
   const edges = await page.evaluate(async png => {
