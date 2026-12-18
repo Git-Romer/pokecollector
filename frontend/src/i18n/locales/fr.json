@@ -1585,6 +1585,15 @@
     "realDeckCopiesUnavailable": "Il n'y a pas assez d'exemplaires disponibles. Un autre deck physique ou un classeur de collection les utilise peut-être déjà.",
     "required": "Requis",
     "ownedLabel": "Possédée",
-    "missingLabel": "Manquante"
+    "missingLabel": "Manquante",
+    "equivalentPrintsHelp": "Les impressions équivalentes comptent comme une seule et même carte jouable. Choisissez l'impression que vous souhaitez utiliser dans ce paquet.",
+    "notOwned": "Non possédée",
+    "validationTitle": "Validation du paquet",
+    "validationValid": "Paquet validé",
+    "validationErrors": "{count} erreurs de validation",
+    "format": "Format",
+    "formatCasual": "Occasionnel",
+    "formatStandard": "Standard",
+    "formatExpanded": "Étendu"
   }
 }
