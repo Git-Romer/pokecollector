@@ -17,6 +17,7 @@ import DeckAnalyticsPanel from '../components/decks/DeckAnalyticsPanel'
 import BinderCsvImportModal from '../components/binders/BinderCsvImportModal'
 import CardListPicker from '../components/card-lists/CardListPicker'
 import CardListGallery from '../components/card-lists/CardListGallery'
+import { groupPlannedEntries } from '../components/card-lists/groupPlannedEntries'
 import { deckProgress, nextDeckCardIndex, previousDeckCardIndex, sortDeckEntries } from '../utils/deckProgress'
 
 function invalidateDeck(queryClient, deckId) {
@@ -95,6 +96,7 @@ export default function DeckEditor() {
           const response = await addDeckEntry(deckId, {
             card_id: item.id,
             required_quantity: item.quantity,
+            variant: item.variant,
           })
           succeededIds.push(item.id)
           updatedDeck = response.data
@@ -210,7 +212,8 @@ export default function DeckEditor() {
           open={pickerOpen}
           title={t('decks.addCards')}
           collection={collection}
-          existingCardIds={entries.map(entry => entry.card_id || entry.card?.id)}
+          existingCardIds={[]}
+          chooseFinish
           selectionMode="card"
           allowCatalog={!isRealDeck}
           limitOwnedQuantity={isRealDeck}
@@ -231,10 +234,10 @@ export default function DeckEditor() {
             <div className="card py-14 text-center text-sm text-text-muted">{t('decks.emptyDeck')}</div>
           ) : (
             <CardListGallery
-              entries={entries}
+              entries={bulkRemoval.active ? entries : groupPlannedEntries(entries)}
               selection={bulkRemoval}
               mode={isRealDeck ? 'physical' : 'planned'}
-              onOpen={(_entry, index) => setViewerIndex(index)}
+              onOpen={entry => setViewerIndex(entries.findIndex(row => row.id === entry.id))}
               t={t}
               label={label}
               formatPrice={formatPrice}
@@ -247,6 +250,7 @@ export default function DeckEditor() {
       <DeckCardViewer
         entries={entries}
         activeIndex={viewerIndex}
+        onSelectEntry={entry => setViewerIndex(entries.findIndex(row => row.id === entry.id))}
         onClose={() => setViewerIndex(null)}
         onPrevious={previousCard}
         onNext={nextCard}

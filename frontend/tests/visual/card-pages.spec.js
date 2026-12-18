@@ -496,7 +496,7 @@ for (const binderType of ['collection', 'wishlist']) {
     await page.getByTestId('card-list-gallery').getByRole('button', { name: 'Visual card 1', exact: true }).click()
     const dialog = page.getByRole('dialog')
     await expect(dialog).toBeVisible()
-    const quantity = dialog.getByText(binderType === 'collection' ? 'Copies in this binder' : 'Required in binder', { exact: true }).locator('..')
+    const quantity = dialog.getByText(binderType === 'collection' ? 'Copies in this binder' : 'Any finish · Required in binder', { exact: true }).locator('..')
     await quantity.getByRole('button').first().click()
     await expect.poll(() => updates).toEqual([1])
     await expect(quantity.getByRole('button').first()).toBeDisabled()
@@ -615,7 +615,10 @@ test('deck editor dims a card when no required copy is owned', async ({ page }) 
   await page.route('**/api/decks/1', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(missingDeck) }))
   await page.goto('/decks/1')
   const missingCard = page.locator('.unified-card-frame').filter({ has: page.getByRole('button', { name: /Open Pikachu with a deliberately long aligned card name/ }) })
-  await expect(missingCard.locator('.unified-card-missing-overlay')).toBeVisible()
+  await expect(missingCard.locator('[data-completion-fraction]')).toHaveAttribute('data-completion-fraction', '0')
+  const grayscale = missingCard.locator('.unified-card-progress-grayscale')
+  await expect(grayscale).toBeVisible()
+  await expect(grayscale).toHaveCSS('--card-missing-boundary', '100%')
 })
 
 test('deck editor renders quantity-weighted analytics on desktop and mobile', async ({ page }) => {
@@ -1583,11 +1586,10 @@ test('Deck editor filters the owned-card browser and requires an explicit add ac
 
   await page.getByLabel('Filter by card type').selectOption('Trainer')
   const deckTrainer = page.getByRole('button', { name: 'Select Pikachu with a deliberately long aligned card name' })
-  await expect(deckTrainer).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Select Visual card 1' })).toHaveCount(0)
-  await page.getByRole('button', { name: 'Show unavailable' }).click()
+  // Planned decks allow adding another finish or more copies of an existing card.
   await expect(deckTrainer).toBeVisible()
-  await expect(deckTrainer).toBeDisabled()
+  await expect(deckTrainer).toBeEnabled()
+  await expect(page.getByRole('button', { name: 'Select Visual card 1', exact: true })).toHaveCount(0)
 
   await page.getByLabel('Filter by card type').selectOption('Pokemon')
   await page.getByRole('button', { name: 'Select Visual card 4' }).click()
@@ -1595,7 +1597,7 @@ test('Deck editor filters the owned-card browser and requires an explicit add ac
   const addRequest = page.waitForRequest(request => request.method() === 'POST' && request.url().endsWith('/api/decks/1/entries'))
   await page.getByRole('button', { name: 'Add (1)' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Add' }).click()
-  expect((await addRequest).postDataJSON()).toEqual({ card_id: 'visual-card-4', required_quantity: 1 })
+  expect((await addRequest).postDataJSON()).toEqual({ card_id: 'visual-card-4', required_quantity: 1, variant: 'Normal' })
 })
 
 test('Deck picker preserves card proportions for a large scrollable collection', async ({ page }) => {

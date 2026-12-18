@@ -6,12 +6,20 @@ import { resolveCardImageUrl } from '../utils/imageUrl'
 import { Plus, Check, Search } from 'lucide-react'
 import BinderIcon from './card-lists/BinderIcon'
 import { addSetSelection, getBinders, getBinderCards, getCollection } from '../api/client'
-import { setSelectionPayload } from '../utils/setSelection'
+import { setSelectionPayload, availableSelection } from '../utils/setSelection'
 
-export default function SetSelectionListReview({ cards, set, target, t, onClose, onFinished }) {
+export default function SetSelectionListReview({ cards, set, target, initialItems = [], t, onClose, onFinished }) {
   const [destinationId, setDestinationId] = useState('choose')
   const [search, setSearch] = useState(() => '')
   const [binderType, setBinderType] = useState('wishlist')
+  const [finishes] = useState(() => {
+    const selected = {}
+    for (const item of initialItems) {
+      const finishes = selected[item.card_id] ||= {}
+      finishes[item.variant] = (Number(finishes[item.variant]) || 0) + item.quantity
+    }
+    return selected
+  })
   const [name, setName] = useState(set.name || '')
   const [copies, setCopies] = useState({})
   const [pending, setPending] = useState(false)
@@ -32,7 +40,8 @@ export default function SetSelectionListReview({ cards, set, target, t, onClose,
     queryKey: ['set-selection-binder', destination.id], queryFn: () => getBinderCards(destination.id).then(r => r.data), enabled: physical && Boolean(destination.id),
   })
   const alreadyAssigned = new Set((binderContents?.cards || []).map(entry => entry.collection_item_id))
-  const payload = setSelectionPayload(cards, target, destination, copies)
+  const available = availableSelection(cards, finishes, copies, collection, binderContents?.cards || [])
+  const payload = setSelectionPayload(physical ? available.cards : cards, target, destination, copies, physical ? available.finishes : finishes)
   const submit = async () => {
     if (!payload || submitting.current || uncertain) return
     submitting.current = true
@@ -82,21 +91,37 @@ export default function SetSelectionListReview({ cards, set, target, t, onClose,
             <div className="grid gap-2 sm:grid-cols-2" role="group" aria-label={t('setSelection.type')}>
               {['wishlist', 'collection'].map(type => <button key={type} type="button" aria-pressed={binderType === type} className={choiceStyle(binderType === type)} onClick={() => { setBinderType(type); setCopies({}); setError(null) }}><span className="flex items-center justify-between gap-2"><span className="font-medium text-sm">{t(type === 'wishlist' ? 'setSelection.plannedShort' : 'setSelection.physicalShort')}</span>{binderType === type && <Check size={16} className="text-brand-red shrink-0" />}</span><span className="mt-1 block text-xs text-text-secondary leading-relaxed">{t(type === 'wishlist' ? 'setSelection.plannedHelp' : 'setSelection.physicalHelp')}</span></button>)}
             </div>
+
           </div>}
         </>}
+        {target === 'binder' && !physical && <div className="space-y-2" aria-label={t('setSelection.reviewedCopies')}>
+          <p className="text-xs text-text-secondary">{t('setSelection.reviewedHelp')}</p>
+          {cards.map(card => <div key={card.id} className="text-sm"><strong>{card.name}</strong>{Object.entries(finishes[card.id] || {}).filter(([, quantity]) => Number(quantity) > 0).map(([variant, quantity]) => <p key={variant}>{quantity} × {variant}</p>)}</div>)}
+        </div>}
         {physical ? <>
           <div><h3 className="font-semibold text-sm">{t('setSelection.chooseCopies')}</h3><p className="mt-1 text-xs text-text-secondary">{t('setSelection.ownedInstructions')}</p></div>
           {(loadingCopies || (destination.id && loadingContents)) && <p role="status">{t('common.loading')}</p>}
           {(copyError || contentsError) && <p role="alert">{t('setSelection.loadFailed')}</p>}
-          <div className="max-h-[40dvh] overflow-y-auto space-y-3 pr-1">
+          <div className="space-y-3">
             {cards.map(card => <div key={card.id} className="rounded-xl border border-border p-3">
               <div className="flex gap-3"><div className="w-12 shrink-0"><CardImage src={resolveCardImageUrl(card)} alt="" compactError className="aspect-[63/88] w-full object-contain rounded" /></div><div className="min-w-0 flex-1"><p className="text-sm font-medium break-words">{card.name}</p><p className="text-xs text-text-muted">#{card.number}</p>
                 <div className="mt-2 space-y-2" role="group" aria-label={`${t('setSelection.copy')}: ${card.name}`}>
-                  {collection.filter(item => item.card_id === card.id).map(item => <button key={item.id} type="button" aria-pressed={Number(copies[card.id]) === item.id} disabled={item.available_quantity < 1 && !alreadyAssigned.has(item.id)} className={choiceStyle(Number(copies[card.id]) === item.id) + ' disabled:opacity-40 disabled:cursor-not-allowed'} onClick={() => setCopies(previous => ({ ...previous, [card.id]: item.id }))}>
-                    <span className="flex items-center justify-between gap-2"><span className="text-xs font-medium">{[item.variant, item.condition, item.lang?.toUpperCase()].filter(Boolean).join(' · ')}</span>{Number(copies[card.id]) === item.id && <Check size={16} className="text-brand-red shrink-0" />}</span><span className="block text-xs text-text-muted mt-1">{alreadyAssigned.has(item.id) ? t('setSelection.alreadyPresent') : `${item.available_quantity} ${t('setSelection.available')}`}</span>
-                  </button>)}
+                  {Object.entries(finishes[card.id] || { '': 1 }).filter(([, quantity]) => Number(quantity) > 0).map(([variant, quantity]) => <div key={variant} className="space-y-2">
+                    <p className="text-sm font-semibold">{variant || card.name}</p>
+                    {(() => { const row = available.rows.find(row => row.card_id === card.id && row.variant === variant); return row && !loadingCopies && !(destination.id && loadingContents) && <dl className="grid grid-cols-2 gap-2 rounded-lg bg-bg-elevated/50 p-2 text-xs" aria-label={`${variant}: ${card.name}`}>
+                      {['requested', 'already', 'adding', 'missing'].map(field => <div key={field}><dt className="text-text-secondary">{t(`setSelection.count_${field}`)}</dt><dd className={`mt-0.5 text-base font-semibold tabular-nums ${field === 'adding' ? 'text-green-600 dark:text-green-400' : field === 'missing' && row.missing ? 'text-amber-600 dark:text-amber-400' : 'text-text-primary'}`}>{row[field]}</dd></div>)}
+                    </dl> })()}
+                    {collection.filter(item => item.card_id === card.id && (!variant || item.variant === variant)).map(item => {
+                      const selected = variant ? copies[card.id]?.[variant] === item.id : copies[card.id] === item.id
+                      const assigned = (binderContents?.cards || []).find(entry => entry.collection_item_id === item.id)
+                      const enough = !assigned && item.available_quantity > 0 && (available.rows.find(row => row.card_id === card.id && row.variant === variant)?.already || 0) < Number(quantity)
+                      return <button key={item.id} type="button" aria-pressed={selected} disabled={!enough} className={choiceStyle(selected) + ' disabled:opacity-40 disabled:cursor-not-allowed'} onClick={() => setCopies(previous => ({ ...previous, [card.id]: variant ? { ...(previous[card.id] || {}), [variant]: selected ? undefined : item.id } : selected ? undefined : item.id }))}>
+                        <span className="flex items-center justify-between gap-2"><span className="text-xs font-medium">{[item.variant, item.condition, item.lang?.toUpperCase()].filter(Boolean).join(' · ')}</span>{selected && <Check size={16} className="text-brand-red shrink-0" />}</span><span className="block text-xs text-text-muted mt-1">{alreadyAssigned.has(item.id) ? t('setSelection.existingCopy').replace('{count}', assigned.required_quantity) : t('setSelection.freeCopy').replace('{count}', item.available_quantity)}</span>
+                      </button>
+                    })}
+                    {!loadingCopies && !collection.some(item => item.card_id === card.id && (!variant || item.variant === variant)) && <p className="text-xs text-brand-red">{t('setSelection.noOwnedCopy')}</p>}
+                  </div>)}
                 </div>
-                {!loadingCopies && !collection.some(item => item.card_id === card.id) && <p className="text-xs text-brand-red mt-2">{t('setSelection.noOwnedCopy')}</p>}
               </div></div>
             </div>)}
           </div>
@@ -105,8 +130,9 @@ export default function SetSelectionListReview({ cards, set, target, t, onClose,
       {error && <div role="alert" className="text-sm text-brand-red space-y-1"><p>{t(uncertain ? 'setSelection.uncertain' : 'setSelection.failed')}</p><ul>{error.blockers?.map((blocker, index) => <li key={index}>{cards.find(card => card.id === blocker.card_id)?.name || blocker.card_id || blocker.binder_id || set.name}: {t(`setSelection.${blocker.reason}`)}</li>)}</ul></div>}
       </div>
       <div className="shrink-0 border-t border-border p-4 sm:px-5 space-y-3">
-        <p className="text-xs text-text-muted">{t('setSelection.instructions')}</p>
-        <div className="flex flex-wrap justify-end gap-2"><button type="button" className="btn-ghost" disabled={pending} onClick={onClose}>{t('common.cancel')}</button><button type="button" className="btn-primary" disabled={!canSubmit} onClick={submit}>{pending ? t('card.adding') : target === 'wishlist' ? t('setSelection.toWishlist') : destinationId === 'new' ? t('setSelection.createAndAdd') : t('setSelection.addToBinder')}</button></div>
+        {physical && !loadingCopies && !(destination.id && loadingContents) && <p role="status" className="text-sm text-text-secondary">{t('setSelection.assignmentSummary').replace('{adding}', available.total).replace('{missing}', available.rows.reduce((sum, row) => sum + row.missing, 0))}</p>}
+        {!physical && <p className="text-xs text-text-muted">{t('setSelection.instructions')}</p>}
+        <div className="flex flex-wrap justify-end gap-2"><button type="button" className="btn-ghost" disabled={pending} onClick={onClose}>{t('common.back')}</button><button type="button" className="btn-primary" disabled={!canSubmit} onClick={submit}>{pending ? t('card.adding') : physical ? t('setSelection.addCount').replace('{count}', available.total) : target === 'wishlist' ? t('setSelection.toWishlist') : destinationId === 'new' ? t('setSelection.createAndAdd') : t('setSelection.addToBinder')}</button></div>
       </div>
     </div>
   </Modal>

@@ -32,6 +32,11 @@ export default defineConfig({
       testIgnore: /(service-worker|push|large-image|collection-download)\.spec\.js/,
     },
     {
+      name: 'chromium-retina',
+      use: { ...devices['Desktop Chrome'], deviceScaleFactor: 2, serviceWorkers: 'block' },
+      testMatch: /planned-color-progress\.spec\.js/,
+    },
+    {
       name: 'webkit-page',
       use: { ...devices['Desktop Safari'], serviceWorkers: 'block' },
       testIgnore: /(service-worker|push|large-image|collection-download)\.spec\.js/,

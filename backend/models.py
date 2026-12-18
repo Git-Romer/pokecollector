@@ -537,6 +537,7 @@ class BinderCard(Base):
     card_id = Column(String, ForeignKey("cards.id"), nullable=False)
     collection_item_id = Column(Integer, ForeignKey("collection.id"), nullable=True)
     required_quantity = Column(Integer, default=1, nullable=False)
+    required_variant = Column(String, nullable=True)
     added_at = Column(DateTime, default=func.now())
 
     binder = relationship("Binder", back_populates="binder_cards")
@@ -545,7 +546,8 @@ class BinderCard(Base):
 
     __table_args__ = (
         CheckConstraint("required_quantity >= 1 AND required_quantity <= 99", name="ck_binder_card_quantity_range"),
-        UniqueConstraint("binder_id", "collection_item_id", name="uq_binder_collection_item"),
+        Index("uq_binder_collection_item_finish", "binder_id", "collection_item_id",
+              func.coalesce(required_variant, ""), unique=True),
         Index("ix_binder_cards_collection_item_id", "collection_item_id"),
         Index(
             "ix_binder_cards_plan_lookup",

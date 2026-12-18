@@ -42,6 +42,8 @@ import {
 
 The components accept the existing card data and action props. They automatically provide the shared visual states when given values such as `selected`, `dimWhenUnowned`, `unavailableReason`, `onClick`, or `onSelect`.
 
+Planned binder and deck galleries opt into `completionFraction` (fulfilled copies divided by required copies). The shared artwork frame clamps this fraction to 0–1 and leaves the unfulfilled upper portion greyscale, so colour fills from the bottom. Once the image is ready, the feathered boundary animates from grey to the target over 800 ms; quantity changes continue smoothly from the current visual value in either direction. Reduced-motion preferences settle immediately. The persistent mask shrinks its feather at zero/full completion so no colour/grey remains at the wrong endpoint. Finish badges remain readable in colour, and numeric progress stays visible and updates immediately. Without a finite fraction, existing `dimWhenUnowned` behaviour is unchanged; catalogue screens and physical/public lists do not opt in.
+
 Card artwork inspection outside the scanner uses the shared
 `ImageZoomOverlay.jsx`. It opens from the established artwork affordance and
 supports pointer-centered zoom, drag/touch pan, and keyboard dismissal without

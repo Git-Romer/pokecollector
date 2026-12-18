@@ -381,6 +381,7 @@ class DeckUpdate(BaseModel):
 class DeckEntryCreate(BaseModel):
     card_id: str
     required_quantity: int = Field(default=1, ge=1, le=99)
+    variant: CollectionVariant | None = None
 
 
 class DeckEntryUpdate(BaseModel):
@@ -399,6 +400,7 @@ class DeckAllocatedPrintResponse(BaseModel):
 class DeckEntryResponse(BaseModel):
     id: int
     card_id: str
+    variant: CollectionVariant | None = None
     required_quantity: int
     owned_quantity: int = 0
     shortage: int = 0

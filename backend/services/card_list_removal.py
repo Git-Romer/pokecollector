@@ -31,17 +31,18 @@ def remove_card_list_entries(db: Session, user_id: int, list_id: int, item_ids: 
                 'One or more entries were not found in this list. Nothing was removed.',
                 unavailable_blockers(item_ids, [entry.id for entry in entries], 'list_entry', list_id=list_id)))
         copies = sum(max(int(entry.required_quantity or 1), 1) for entry in entries)
-        card_ids = {entry.card_id for entry in entries}
+        requirements = {(entry.card_id, entry.required_variant) for entry in entries}
         for entry in entries:
             db.delete(entry)
         db.flush()
         if target.binder_type == 'physical_deck':
-            for card_id in sorted(card_ids):
+            for card_id, variant in sorted(requirements, key=lambda pair: (pair[0], pair[1] or '')):
                 remaining = sum(max(int(quantity or 1), 1) for quantity, in db.query(BinderCard.required_quantity).filter(
                     BinderCard.binder_id == list_id, BinderCard.card_id == card_id,
                     BinderCard.collection_item_id.is_(None),
+                    BinderCard.required_variant == variant,
                 ).all())
-                trim_deck_allocations(db, list_id, card_id, remaining)
+                trim_deck_allocations(db, list_id, card_id, remaining, variant)
         target.updated_at = datetime.datetime.utcnow()
         db.commit()
         return {'removed_ids': item_ids, 'removed_entries': len(item_ids), 'removed_copies': copies}

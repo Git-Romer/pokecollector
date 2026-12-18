@@ -65,6 +65,37 @@ class SetSelectionTests(unittest.TestCase):
         req = SetSelectionRequest(target='binder', binder_id=result['binder_id'], items=req.model_dump()['items'])
         self.assertEqual(add_set_selection(self.db, self.user, 'sv1_en', req)['skipped'], 1)
 
+    def test_two_finishes_of_one_owned_card_can_be_selected_together(self):
+        owned = [CollectionItem(card_id='sv1-1_en', user_id=self.user.id, quantity=1,
+                                variant=variant, condition='NM', lang='en')
+                 for variant in ['Normal', 'Reverse Holo']]
+        self.db.add_all(owned)
+        self.db.commit()
+        req = SetSelectionRequest(target='binder', new_binder={'name': 'Both finishes', 'binder_type': 'collection'},
+                                  items=[{'card_id': item.card_id, 'collection_item_id': item.id} for item in owned])
+        result = add_set_selection(self.db, self.user, 'sv1_en', req)
+        self.assertEqual(result['added'], 2)
+        self.assertEqual({entry.collection_item_id for entry in self.db.query(BinderCard)}, {item.id for item in owned})
+        self.assertEqual([item.quantity for item in owned], [1, 1])
+
+    def test_planned_binder_can_require_two_distinct_finishes(self):
+        req = SetSelectionRequest(target='binder', new_binder={
+            'name': 'Finish plan', 'binder_type': 'wishlist',
+        }, items=[{'card_id': 'sv1-1_en', 'variant': variant} for variant in ['Normal', 'Reverse Holo']])
+        result = add_set_selection(self.db, self.user, 'sv1_en', req)
+        self.assertEqual(result['added'], 2)
+        self.assertEqual({row.required_variant for row in self.db.query(BinderCard)}, {'Normal', 'Reverse Holo'})
+        self.assertEqual(self.db.query(CollectionItem).count(), 0)
+
+    def test_planned_finish_quantities_survive_review(self):
+        req = SetSelectionRequest(target='binder', new_binder={
+            'name': 'Quantities', 'binder_type': 'wishlist',
+        }, items=[{'card_id': 'sv1-1_en', 'variant': 'Normal', 'quantity': 2},
+                  {'card_id': 'sv1-1_en', 'variant': 'Reverse Holo', 'quantity': 3}])
+        add_set_selection(self.db, self.user, 'sv1_en', req)
+        self.assertEqual({row.required_variant: row.required_quantity for row in self.db.query(BinderCard)},
+                         {'Normal': 2, 'Reverse Holo': 3})
+
     def test_allocated_copy_blocks_entire_batch(self):
         from fastapi import HTTPException
         old = Binder(name='Other', binder_type='collection', user_id=self.user.id)

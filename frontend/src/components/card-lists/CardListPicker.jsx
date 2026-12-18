@@ -8,6 +8,7 @@ import { resolveCardImageUrl } from '../../utils/imageUrl'
 import { cardNumberMatches } from '../../utils/cardNumbers'
 import { normalizeSearchText, textIncludes } from '../../utils/textSearch'
 import { printingDetailNames } from '../../utils/printingDetails'
+import { getDefaultVariant } from '../../utils/cardVariants'
 import {
   binderPickerItemsWithQuantities,
   binderPickerQuantitiesAreValid,
@@ -87,6 +88,7 @@ export default function CardListPicker({
   maxQuantityById = {},
   selectionMode = 'card',
   allowCatalog = false,
+  chooseFinish = false,
   limitOwnedQuantity = false,
   maximumQuantityField,
   unavailableReason,
@@ -109,6 +111,7 @@ export default function CardListPicker({
   const [selectedItems, setSelectedItems] = useState({})
   const [quantityItems, setQuantityItems] = useState([])
   const [quantities, setQuantities] = useState({})
+  const [plannedVariants, setPlannedVariants] = useState({})
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
   const [showUnavailable, setShowUnavailable] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -206,7 +209,9 @@ export default function CardListPicker({
     setQuantityItems(items)
   }
   const submitQuantities = async () => {
-    const items = binderPickerItemsWithQuantities(quantityItems, quantities)
+    const items = binderPickerItemsWithQuantities(quantityItems, quantities).map(item => (
+      chooseFinish ? { ...item, variant: plannedVariants[item.id] || getDefaultVariant(item.card) } : item
+    ))
     if (!binderPickerQuantitiesAreValid(items)) return
     setSubmitting(true)
     try {
@@ -326,6 +331,9 @@ export default function CardListPicker({
         t={t}
         items={quantityItems}
         quantities={quantities}
+        chooseFinish={chooseFinish}
+        variants={plannedVariants}
+        onVariantChange={(id, value) => setPlannedVariants(current => ({ ...current, [id]: value }))}
         onQuantityChange={(id, value) => setQuantities(current => ({ ...current, [id]: value }))}
         onClose={() => setQuantityItems([])}
         onSubmit={submitQuantities}

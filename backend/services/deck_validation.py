@@ -43,7 +43,7 @@ def _check(code, status, severity, message, details=None):
     }
 
 
-def validate_deck(deck, owned_quantities=None, standard_legal_fingerprints=None) -> dict:
+def validate_deck(deck, owned_quantities=None, standard_legal_fingerprints=None, entry_quantities=None) -> dict:
     """Validate a loaded deck without changing its entries or collection rows."""
     entries = list(deck.entries)
     owned_quantities = owned_quantities or {}
@@ -78,7 +78,7 @@ def validate_deck(deck, owned_quantities=None, standard_legal_fingerprints=None)
 
     shortages = []
     for entry in entries:
-        owned = int(owned_quantities.get(entry.card_id, 0))
+        owned = int((entry_quantities or {}).get(entry.id, {}).get('available_quantity', owned_quantities.get(entry.card_id, 0)))
         missing = max(int(entry.required_quantity or 0) - owned, 0)
         if missing:
             shortages.append({"entry_id": entry.id, "card_id": entry.card_id, "name": entry.card.name if entry.card else entry.card_id, "required": entry.required_quantity, "owned": owned, "missing": missing})

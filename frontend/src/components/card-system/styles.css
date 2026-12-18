@@ -105,6 +105,23 @@
     border-radius: var(--pc-card-frame-radius-comparison);
   }
   .unified-card-frame-comparison .unified-card-art { border-radius: var(--pc-card-art-radius-comparison); }
+  /* Rounded overflow clipping can discard the backdrop mask in Chromium.
+     Clip the combined artwork stack instead, preserving the soft colour fade. */
+  .unified-card-art:has(> .unified-card-progress-grayscale) {
+    overflow: visible;
+    clip-path: inset(0 round var(--card-radius, var(--pc-card-art-radius)));
+  }
+  .unified-card-progress-grayscale {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    pointer-events: none;
+    -webkit-backdrop-filter: grayscale(1);
+    backdrop-filter: grayscale(1);
+    /* Feather symmetrically around the true completion boundary. */
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(var(--card-missing-boundary) - var(--card-progress-feather, 6%)), transparent calc(var(--card-missing-boundary) + var(--card-progress-feather, 6%)));
+    mask-image: linear-gradient(to bottom, #000 calc(var(--card-missing-boundary) - var(--card-progress-feather, 6%)), transparent calc(var(--card-missing-boundary) + var(--card-progress-feather, 6%)));
+  }
   .unified-card-missing-overlay {
     position: absolute;
     inset: 0;

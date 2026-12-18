@@ -82,6 +82,29 @@ describe('CompactCardArtwork', () => {
 })
 
 describe('CardArtworkFrame', () => {
+  it.each([0, 0.5, -1, 1, 2])('starts opt-in completion %s grey with a persistent animation mask', completionFraction => {
+    const markup = renderToStaticMarkup(createElement(CardArtworkFrame, {
+      card: { id: 'sv8-001', name: 'Pikachu' },
+      completionFraction,
+      dimmed: true,
+    }))
+    expect(markup).not.toContain('unified-card-missing-overlay')
+    expect(markup).toContain('unified-card-progress-grayscale')
+    expect(markup).toContain('--card-missing-boundary:100%')
+    expect(markup).toContain('--card-progress-feather:0%')
+  })
+
+  it.each([undefined, NaN, Infinity])('preserves binary dimming without valid completion (%s)', completionFraction => {
+    const markup = renderToStaticMarkup(createElement(CardArtworkFrame, {
+      card: { id: 'sv8-001', name: 'Pikachu' },
+      completionFraction,
+      dimmed: true,
+    }))
+    expect(markup).toContain('unified-card-missing-overlay')
+    expect(markup).not.toContain('unified-card-progress-grayscale')
+    expect(markup).not.toContain('data-completion-fraction')
+  })
+
   it('renders selected state with a font-independent check icon', () => {
     const markup = renderToStaticMarkup(createElement(CardArtworkFrame, {
       card: { id: 'sv8-001', name: 'Pikachu' },

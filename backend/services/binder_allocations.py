@@ -93,18 +93,25 @@ def collection_item_allocated_quantity(
     ).get(collection_item_id, 0)
 
 
+_ALL_FINISHES = object()
+
+
 def trim_deck_allocations(
     db: Session,
     binder_id: int,
     card_id: str,
     required_quantity: int,
+    required_variant=_ALL_FINISHES,
 ) -> None:
-    """Keep exact Deck allocations at or below the matching plan quantity."""
-    allocations = db.query(BinderCard).filter(
+    """Trim one requirement's allocations, or the whole card when unspecified."""
+    query = db.query(BinderCard).filter(
         BinderCard.binder_id == binder_id,
         BinderCard.card_id == card_id,
         BinderCard.collection_item_id.isnot(None),
-    ).order_by(BinderCard.id.asc()).with_for_update(of=BinderCard).all()
+    )
+    if required_variant is not _ALL_FINISHES:
+        query = query.filter(BinderCard.required_variant == required_variant)
+    allocations = query.order_by(BinderCard.id.asc()).with_for_update(of=BinderCard).all()
     remaining = max(
         sum(stored_binder_quantity(row.required_quantity) for row in allocations)
         - max(int(required_quantity or 0), 0),

@@ -19,12 +19,31 @@
 }
 /* The verified renderer owns the foil; suppress the old automatic shine sweep. */
 .pc-holo-card[data-holo-artwork]::after { display: none; animation: none; }
-/* The artwork rotates, not its layout host. A painted host leaves a stationary
-   rectangle/glow behind the tilted card. Keep its spacing, remove only paint. */
+/* Keep frame and artwork in one padded, painted rotating box, rather than a
+   separately composited negative-inset pseudo-element that can leave a seam. */
 .unified-card-frame:has([data-holo-artwork][data-holo-mode]) {
+  padding: 0;
   background: transparent;
   box-shadow: none;
   transform: none;
+}
+.unified-card-frame:has([data-holo-artwork][data-holo-mode]) [data-holo-rotator] {
+  padding: var(--pc-card-frame-padding);
+  border-radius: var(--pc-card-frame-radius);
+  background: var(--card-frame-gradient, #717a89);
+  box-shadow: 0 8px 22px rgba(0,0,0,0.4);
+}
+.unified-card-frame-thumbnail:has([data-holo-mode]) [data-holo-rotator] {
+  padding: var(--pc-card-frame-padding-compact);
+  border-radius: var(--pc-card-frame-radius-compact);
+}
+.unified-card-frame-comparison:has([data-holo-mode]) [data-holo-rotator] {
+  padding: var(--pc-card-frame-padding-comparison);
+  border-radius: var(--pc-card-frame-radius-comparison);
+}
+.unified-card-frame-interactive:has([data-holo-artwork][data-holo-mode]):is(:hover, :focus-within) [data-holo-rotator] {
+  background: var(--card-frame-hover-gradient, #c6ccd7);
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.45), 0 0 23px rgba(166,174,190,0.34), 0 12px 28px rgba(0,0,0,0.48);
 }
 .unified-card-frame:has([data-holo-artwork][data-holo-mode]) .unified-card-primary-action:focus-visible {
   outline: 2px solid var(--color-text-primary, white);
@@ -36,6 +55,14 @@
   border-radius: inherit; pointer-events: none;
 }
 .pc-holo-card__glare { z-index: 4; }
+/* Desaturate the final image + foil blend as well as the backdrop sample.
+   Some compositors omit accelerated shine/glare from backdrop-filter capture.
+   A neutral saturation layer preserves luminance and motion, shares the existing
+   animated mask, and stays below the coloured finish badges. */
+.pc-holo-card[data-holo-artwork][data-completion-fraction] > .unified-card-progress-grayscale {
+  background: #808080;
+  mix-blend-mode: saturation;
+}
 /* Pointer smoothing is driven by the same rAF clock as the shader; do not
    repeatedly restart a CSS transform transition from a frame callback. */
 [data-holo-rotator] { transition: none; transform-origin: center; }

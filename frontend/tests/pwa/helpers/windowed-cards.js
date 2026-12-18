@@ -8,7 +8,7 @@ export function expectNoCardPageErrors(page) {
   expect(fixtureErrors.get(page) ?? []).toEqual([])
 }
 
-export async function collectionFixture(page, { holo = false, readySelector = '.unified-card-caption', routePath = '/collection', extraResponses = () => ({}), artworkRoute = null } = {}) {
+export async function collectionFixture(page, { holo = false, holoProfile = 'swholo', readySelector = '.unified-card-caption', routePath = '/collection', extraResponses = () => ({}), artworkRoute = null } = {}) {
   const user = { id: 1, username: 'Fixture owner', role: 'admin', must_change_password: false }
   await page.addInitScript(user => {
     localStorage.setItem('token', 'window-fixture')
@@ -50,7 +50,7 @@ export async function collectionFixture(page, { holo = false, readySelector = '.
     const png = readFileSync(new URL('../../../public/holo-effects/textures/geometric.png', import.meta.url))
     const sha256 = createHash('sha256').update(png).digest('hex')
     const version = 'r1-00000000-0000-4000-8000-000000000001'
-    const design = { cardId: 'window-0', language: 'en', finish: 'holo', foilProfile: 'swholo', baseImageSha256: 'a'.repeat(64), revision: 1, version }
+    const design = { cardId: 'window-0', language: 'en', finish: 'holo', foilProfile: holoProfile, baseImageSha256: 'a'.repeat(64), revision: 1, version }
     const asset = role => ({ bytes: png.length, mime: 'image/png', sha256, path: `/api/holo/versions/${version}/assets/${role}` })
     await page.route('**/api/holo/**', route => {
       const path = new URL(route.request().url()).pathname

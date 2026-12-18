@@ -261,6 +261,9 @@ def _run_migrations(conn):
            ON binders(user_id, auto_owned_set_id)
            WHERE auto_owned_set_id IS NOT NULL""",
         "ALTER TABLE binder_cards ADD COLUMN IF NOT EXISTS required_quantity INTEGER DEFAULT 1",
+        # Optional planned-finish tracking is additive. Existing lists keep
+        # card-only requirements; no owned copies or allocations are changed.
+        "ALTER TABLE binder_cards ADD COLUMN IF NOT EXISTS required_variant VARCHAR",
         # v47: Store gameplay data for playable-equivalent print matching.
         "ALTER TABLE cards ADD COLUMN IF NOT EXISTS stage VARCHAR",
         "ALTER TABLE cards ADD COLUMN IF NOT EXISTS evolve_from VARCHAR",
@@ -307,12 +310,11 @@ def _run_migrations(conn):
         "ALTER TABLE binder_cards DROP CONSTRAINT IF EXISTS uq_binder_card",
         """DO $$
         BEGIN
-            IF NOT EXISTS (
-                SELECT 1 FROM pg_constraint
-                WHERE conname = 'uq_binder_collection_item'
-            ) THEN
-                ALTER TABLE binder_cards ADD CONSTRAINT uq_binder_collection_item UNIQUE (binder_id, collection_item_id);
-            END IF;
+            -- One owned row may supply both exact-finish and legacy requirements.
+            -- Build the replacement first; keep NULL requirements unique too.
+            CREATE UNIQUE INDEX IF NOT EXISTS uq_binder_collection_item_finish
+                ON binder_cards (binder_id, collection_item_id, COALESCE(required_variant, ''));
+            ALTER TABLE binder_cards DROP CONSTRAINT IF EXISTS uq_binder_collection_item;
         END$$""",
         # v50: Product card ledger for dynamic product valuation and durable sold-card history.
         """CREATE TABLE IF NOT EXISTS product_cards (
