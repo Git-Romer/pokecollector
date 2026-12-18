@@ -192,8 +192,21 @@ for (const holoProfile of ['swholo', 'cosmos']) for (const width of [1100, 390])
     const context = canvas.getContext('2d'); context.drawImage(image, 0, 0)
     return [1, image.height - 2].map(y => [...context.getImageData(Math.floor(image.width / 2), y, 1, 1).data])
   }, (await art.screenshot()).toString('base64'))
+  const edgeGeometry = await art.evaluate(node => {
+    const rect = element => {
+      const box = element.getBoundingClientRect()
+      const style = getComputedStyle(element)
+      return { x: box.x, y: box.y, width: box.width, height: box.height,
+        position: style.position, fit: style.objectFit, visibility: style.visibility,
+        opacity: style.opacity, transform: style.transform }
+    }
+    return { artwork: rect(node), wrapper: rect(node.querySelector('.unified-card-image')),
+      images: [...node.querySelectorAll('img')].map(image => ({ ...rect(image),
+        naturalWidth: image.naturalWidth, naturalHeight: image.naturalHeight,
+        whiteFixture: image.currentSrc.startsWith('data:image/svg+xml,') })) }
+  })
   for (const [r, g, b] of edges) {
-    expect(Math.min(r, g, b), 'no dark letterbox between artwork and frame').toBeGreaterThan(240)
+    expect(Math.min(r, g, b), `no dark letterbox between artwork and frame: ${JSON.stringify({ edges, edgeGeometry })}`).toBeGreaterThan(240)
   }
   expectNoCardPageErrors(page)
 })
