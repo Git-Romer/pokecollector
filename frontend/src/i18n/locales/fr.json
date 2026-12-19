@@ -1617,6 +1617,16 @@
     "analyticsMax": "Max",
     "analyticsMissingHp": "HP manquant",
     "analyticsMissingRetreat": "Retraite manquante",
-    "analyticsBasicEnergy": "Basique"
+    "analyticsBasicEnergy": "Basique",
+    "analyticsSpecialEnergy": "Spécial",
+    "analyticsOtherUnknown": "Autre / inconnu",
+    "analyticsUnknown": "Inconnu",
+    "analyticsStageBasic": "Basique",
+    "analyticsStageOne": "Étape 1",
+    "analyticsStageTwo": "Étape 2",
+    "analyticsTrainerItem": "Article",
+    "analyticsTrainerSupporter": "Supporter",
+    "analyticsTrainerStadium": "Stade",
+    "analyticsTrainerTool": "Outil Pokémon"
   }
 }
