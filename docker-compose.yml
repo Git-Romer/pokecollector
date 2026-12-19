@@ -34,7 +34,7 @@ services:
       - app
 
   backend:
-    image: ghcr.io/git-romer/pokecollector-backend:${POKECOLLECTOR_VERSION:-1.67.1}
+    image: ghcr.io/git-romer/pokecollector-backend:${POKECOLLECTOR_VERSION:-1.67.2}
     container_name: pokemon-backend
     restart: unless-stopped
     environment: &backend-environment
@@ -103,7 +103,7 @@ services:
       - app
 
   update-check:
-    image: ghcr.io/git-romer/pokecollector-backend:${POKECOLLECTOR_VERSION:-1.67.1}
+    image: ghcr.io/git-romer/pokecollector-backend:${POKECOLLECTOR_VERSION:-1.67.2}
     restart: "no"
     command: ["python", "-m", "services.update_preflight"]
     environment: *backend-environment
@@ -119,7 +119,7 @@ services:
       - "host.docker.internal:host-gateway"
 
   frontend:
-    image: ghcr.io/git-romer/pokecollector-frontend:${POKECOLLECTOR_VERSION:-1.67.1}
+    image: ghcr.io/git-romer/pokecollector-frontend:${POKECOLLECTOR_VERSION:-1.67.2}
     container_name: pokemon-frontend
     restart: unless-stopped
     depends_on:
