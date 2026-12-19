@@ -168,6 +168,7 @@ def _public_deck_payload(db: Session, deck, show_values: bool) -> dict:
         raise _not_found("Deck not found")
     required = {entry.card_id: int(entry.required_quantity or 0) for entry in deck.entries}
     full = _deck_response(
+        db,
         deck,
         required,
         _standard_legal_fingerprints(db, _deck_fingerprints(deck)),
