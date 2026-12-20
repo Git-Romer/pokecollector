@@ -119,7 +119,7 @@ The editor provides:
 - owned, available, reserved, and shortage counts per entry;
 - composition totals for Pokémon, Trainer, Energy, and other cards;
 - deck-size validation, at least one Basic Pokémon, and the four-copy limit by
-  card name (Basic Energy is exempt);
+  card name (Basic Energy is exempt, including German cards marked Energie / Basis);
 - Standard legality checks using regulation/printing equivalence metadata;
   Expanded and Unlimited legality are reported as unavailable rather than
   guessed;
