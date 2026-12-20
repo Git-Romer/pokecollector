@@ -1627,6 +1627,26 @@
     "analyticsTrainerItem": "Article",
     "analyticsTrainerSupporter": "Supporter",
     "analyticsTrainerStadium": "Stade",
-    "analyticsTrainerTool": "Outil Pokémon"
+    "analyticsTrainerTool": "Outil Pokémon",
+    "analyticsTypeGrass": "Herbe",
+    "analyticsTypeFire": "Feu",
+    "analyticsTypeWater": "Eau",
+    "analyticsTypeLightning": "Foudre",
+    "analyticsTypePsychic": "Psychique",
+    "analyticsTypeFighting": "Combat",
+    "analyticsTypeDarkness": "Ténèbres",
+    "analyticsTypeMetal": "Métal",
+    "analyticsTypeDragon": "Dragon",
+    "analyticsTypeColorless": "Incolore",
+    "analyticsTypeFairy": "Féérique",
+    "analyticsNoData": "Aucune donnée disponible.",
+    "analyticsFixedDamage": "Attaques à dégâts fixes",
+    "analyticsFixedAttacks": "Attaques fixes",
+    "analyticsVariableAttacks": "Attaques variables",
+    "analyticsNonDamageAttacks": "Attaques non dommageables",
+    "analyticsUnknownAttacks": "Attaques inconnues",
+    "analyticsAttackKinds": "Types d'attaque",
+    "analyticsAttackCosts": "Coûts énergétiques d'attaque",
+    "analyticsAttacksHelp": "Affiche les attaques disponibles pour vos Pokémon. Le décompte inclut chaque exemplaire prévu ; quatre exemplaires d'une carte comptent donc quatre fois."
   }
 }
