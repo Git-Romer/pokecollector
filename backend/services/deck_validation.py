@@ -22,11 +22,11 @@ def is_basic_pokemon(card) -> bool:
 
 def is_basic_energy(card) -> bool:
     """Identify Basic Energy from TCGdex gameplay metadata, including older prints."""
-    if _normalized(getattr(card, "supertype", None)) != "energy":
+    if _normalized(getattr(card, "supertype", None)) not in {"energy", "energie"}:
         return False
     subtypes = {_normalized(subtype) for subtype in (getattr(card, "subtypes", None) or [])}
     energy_type = _normalized(getattr(card, "energy_type", None))
-    if "special" in subtypes or energy_type == "special":
+    if {"special", "spezial"}.intersection(subtypes) or energy_type in {"special", "spezial"}:
         return False
     return bool({"basic", "basis"}.intersection(subtypes)) or _normalized(
         getattr(card, "stage", None)

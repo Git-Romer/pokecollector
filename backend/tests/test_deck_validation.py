@@ -42,6 +42,15 @@ class DeckValidationTests(unittest.TestCase):
         result = validate_deck(deck(20, [basic, energy]), {"basic-de": 1, "energy-de": 19})
         self.assertTrue(result["valid"])
 
+    def test_german_energy_copy_limit_exempts_only_basic_energy(self):
+        entries = [
+            entry(1, "sve-003", 30, card("Wasser-Energie", "Energie", ["Basis"], energy_type="Basis")),
+            entry(2, "sv02-191", 5, card("Leucht-Energie", "Energie", ["Spezial"], energy_type="Spezial")),
+        ]
+        result = validate_deck(deck(35, entries))
+        copy_check = next(check for check in result["checks"] if check["code"] == "copy_limit")
+        self.assertEqual(copy_check["details"]["violations"], [{"name": "Leucht-Energie", "quantity": 5}])
+
     def test_copy_limits_aggregate_printings_and_exempt_basic_energy(self):
         basic = entry(1, "basic", 1, card("Pikachu", "Pokemon", ["Basic"]))
         first = entry(2, "ball-a", 2, card("Ultra Ball"))
