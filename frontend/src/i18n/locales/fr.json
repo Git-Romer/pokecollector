@@ -1647,6 +1647,8 @@
     "analyticsUnknownAttacks": "Attaques inconnues",
     "analyticsAttackKinds": "Types d'attaque",
     "analyticsAttackCosts": "Coûts énergétiques d'attaque",
-    "analyticsAttacksHelp": "Affiche les attaques disponibles pour vos Pokémon. Le décompte inclut chaque exemplaire prévu ; quatre exemplaires d'une carte comptent donc quatre fois."
+    "analyticsAttacksHelp": "Affiche les attaques disponibles pour vos Pokémon. Le décompte inclut chaque exemplaire prévu ; quatre exemplaires d'une carte comptent donc quatre fois.",
+    "analyticsAttackKindsHelp": "Les attaques fixes affichent un nombre, par exemple 30. Les attaques variables contiennent un +, une × ou une autre condition. Les attaques non offensives n'ont aucune valeur de dégâts.",
+    "analyticsAttackCostsHelp": "Indique le nombre de symboles d'Énergie requis pour les attaques. Cela ne signifie pas que le paquet contient suffisamment d'Énergie pour les utiliser."
   }
 }
