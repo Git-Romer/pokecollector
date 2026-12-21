@@ -1678,6 +1678,11 @@
     "analyticsExtraDraws": "Tirages supplémentaires",
     "analyticsPrizeCount": "Nombre de prix",
     "analyticsKeyCard": "Carte d'accès",
-    "analyticsSelectCard": "Sélectionnez une carte"
+    "analyticsSelectCard": "Sélectionnez une carte",
+    "analyticsBasicPokemon": "Pokémon de base",
+    "analyticsCardsSeen": "Chances après tous les tirages sélectionnés",
+    "analyticsAccessCards": "Accès aux cartes importantes",
+    "analyticsNoAccessCards": "Aucun effet de dessin, de recherche, de commutation ou de récupération pris en charge n'a été détecté.",
+    "analyticsCopies": "exemplaires"
   }
 }
