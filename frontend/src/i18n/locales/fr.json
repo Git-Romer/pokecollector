@@ -1683,6 +1683,7 @@
     "analyticsCardsSeen": "Chances après tous les tirages sélectionnés",
     "analyticsAccessCards": "Accès aux cartes importantes",
     "analyticsNoAccessCards": "Aucun effet de dessin, de recherche, de commutation ou de récupération pris en charge n'a été détecté.",
-    "analyticsCopies": "exemplaires"
+    "analyticsCopies": "exemplaires",
+    "analyticsPrizeRisk": "Carte clé parmi les cartes de prix"
   }
 }
