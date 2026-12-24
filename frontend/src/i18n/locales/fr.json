@@ -1684,6 +1684,14 @@
     "analyticsAccessCards": "Accès aux cartes importantes",
     "analyticsNoAccessCards": "Aucun effet de dessin, de recherche, de commutation ou de récupération pris en charge n'a été détecté.",
     "analyticsCopies": "exemplaires",
-    "analyticsPrizeRisk": "Carte clé parmi les cartes de prix"
+    "analyticsPrizeRisk": "Carte clé parmi les cartes-cadeau",
+    "analyticsAtLeastOnePrized": "Au moins un exemplaire est une carte-cadeau",
+    "analyticsAllCopiesPrized": "Chaque exemplaire est une carte-cadeau",
+    "analyticsExpectedPrized": "Nombre moyen d'exemplaires parmi les cartes-cadeau",
+    "validationDeckSizePass": "Le paquet contient {current} cartes.",
+    "validationDeckSizeFail": "Le paquet contient {current} de cartes {target}.",
+    "validationBasicPokemonPass": "Le paquet contient un Pokémon de base.",
+    "validationBasicPokemonFail": "Le paquet a besoin d'au moins un Pokémon de base.",
+    "validationCopyLimitPass": "Les limites de copie sont valides."
   }
 }
