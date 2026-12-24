@@ -1692,6 +1692,7 @@
     "validationDeckSizeFail": "Le paquet contient {current} de cartes {target}.",
     "validationBasicPokemonPass": "Le paquet contient un Pokémon de base.",
     "validationBasicPokemonFail": "Le paquet a besoin d'au moins un Pokémon de base.",
-    "validationCopyLimitPass": "Les limites de copie sont valides."
+    "validationCopyLimitPass": "Les limites de copie sont valides.",
+    "validationCopyLimitFail": "Une ou plusieurs cartes dépassent la limite de quatre exemplaires."
   }
 }
