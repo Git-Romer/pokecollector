@@ -77,7 +77,7 @@ def get_pricing_warnings(
 # (e.g. the 30th anniversary set "30C"). The set is resolved by an exact,
 # case-insensitive match on abbreviation/id; a code that matches no set falls
 # back to the name search, so a card named "151 025" stays reachable.
-_CODE_NUMBER_RE = re.compile(r'^([A-Za-z0-9]+)\s+(\d+)$')
+_CODE_NUMBER_RE = re.compile(r'^([A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)\s+(\d+)$')
 
 
 def _card_to_dict(card: Card, current_user_id: int | None = None, image_override=None) -> dict:
@@ -792,7 +792,7 @@ def search_cards(
         raise HTTPException(status_code=400, detail="ownership must be 'owned' or 'missing'")
 
     try:
-        # ── Code + number pattern: "MEP 022", "SSP 136", "sv08 032", "30C 001" ─
+        # ── Code + number pattern: "MEP 022", "SSP 136", "sv08 032", "30C 001", "M-P 119" ─
         if search_term:
             m = _CODE_NUMBER_RE.match(search_term)
             if m:

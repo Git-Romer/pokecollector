@@ -18,7 +18,7 @@ export async function searchPublicCards(query, language, { signal } = {}) {
   const text = String(query || '').trim()
   if (!text) return []
   const prefix = '/' + language
-  const codeNumber = text.match(/^([A-Za-z0-9]+)\s+(\d+)$/)
+  const codeNumber = text.match(/^([A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)\s+(\d+)$/)
   if (codeNumber) {
     const code = codeNumber[1].toLowerCase()
     const [direct, official] = await Promise.all([
