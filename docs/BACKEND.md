@@ -124,8 +124,8 @@ carries an `owned_count` alongside `total_count`. Text filters are
 accent-insensitive. `rule_text`
 searches card effects plus attack/ability names and effects. Card numbers use
 the same leading-zero and alphanumeric matching as exact lookup, and `q` also
-recognizes code-number pairs such as `PFL 001` or `30C 001`. Set codes may start
-with a digit. A code that matches no set falls back to the name search, so card
+recognizes code-number pairs such as `PFL 001`, `30C 001` or `M-P 119`. Set codes
+may start with a digit and may contain single hyphens between their parts. A code that matches no set falls back to the name search, so card
 names that look like a code-number pair (`151 025`) stay reachable.
 
 `GET /api/cards/artist-checklist` takes `artist`, `artist_match`, `lang`,

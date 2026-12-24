@@ -74,4 +74,11 @@ describe('CardSearch set code and number detection', () => {
     expect(CARD_CODE_NUMBER_RE.test('30C 001')).toBe(true)
     expect(CARD_CODE_NUMBER_RE.test('30c 1')).toBe(true)
   })
+
+  it('accepts hyphenated set codes such as the Japanese promo sets', () => {
+    expect(CARD_CODE_NUMBER_RE.exec('M-P 119')?.slice(1)).toEqual(['M-P', '119'])
+    expect(CARD_CODE_NUMBER_RE.test('SV-P 001')).toBe(true)
+    expect(CARD_CODE_NUMBER_RE.test('M- 119')).toBe(false)
+    expect(CARD_CODE_NUMBER_RE.test('-P 119')).toBe(false)
+  })
 })

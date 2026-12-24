@@ -104,6 +104,30 @@ class CardSearchQueryParameterTests(unittest.TestCase):
                 lang="ja",
                 is_custom=False,
             ),
+            Set(
+                id="M-P_ja",
+                tcg_set_id="M-P",
+                name="メガ プロモカード",
+                lang="ja",
+            ),
+            Card(
+                id="M-P-119_ja",
+                tcg_card_id="M-P-119",
+                name="モクロー",
+                set_id="M-P",
+                number="119",
+                lang="ja",
+                is_custom=False,
+            ),
+            Card(
+                id="named-ho-oh-5_en",
+                tcg_card_id="named-ho-oh-5",
+                name="Ho-Oh 5",
+                set_id="named",
+                number="5",
+                lang="en",
+                is_custom=False,
+            ),
             # Cards whose names look like a code-number pair. They must stay
             # reachable through the name search when the code matches no set.
             Card(
@@ -159,6 +183,16 @@ class CardSearchQueryParameterTests(unittest.TestCase):
         # anniversary set carries a digit-first official abbreviation.
         self.assertEqual(self._search_ids(q="30C 001", lang="ja"), ["30th-001_ja"])
         self.assertEqual(self._search_ids(q="30c 1", lang="ja"), ["30th-001_ja"])
+
+    def test_q_routes_to_hyphenated_set_code_search(self):
+        # Japanese promo sets such as M-P, SV-P and S-P have a hyphen in their id.
+        self.assertEqual(self._search_ids(q="M-P 119", lang="ja"), ["M-P-119_ja"])
+        self.assertEqual(self._search_ids(q="m-p 0119", lang="all"), ["M-P-119_ja"])
+        self.assertEqual(self._search_ids(q="M-P 999", lang="ja"), [])
+
+    def test_unknown_hyphenated_code_falls_back_to_card_name_search(self):
+        with patch("api.cards.pokemon_api.get_all_sets", return_value=[]):
+            self.assertEqual(self._search_ids(q="Ho-Oh 5", lang="en"), ["named-ho-oh-5_en"])
 
     def test_resolved_set_code_does_not_fall_back_to_card_name_search(self):
         # The set code resolved, so only that set may answer the query. The

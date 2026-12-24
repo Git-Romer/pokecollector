@@ -29,6 +29,14 @@ describe('card list picker utilities', () => {
     expect(filterCollectionCards(items, { set: 'sv1', language: 'en' }).map(item => item.card.id)).toEqual(['pika', 'energy'])
   })
 
+  it('finds hyphenated set codes in the owned-card picker', () => {
+    const items = [
+      { quantity: 1, card: { id: 'M-P-119_ja', name: 'モクロー', number: '119', lang: 'ja', set_id: 'M-P', set_ref: { id: 'M-P_ja', tcg_set_id: 'M-P', name: 'メガ プロモカード' } } },
+      { quantity: 1, card: { id: 'M4-119_ja', name: 'Other', number: '119', lang: 'ja', set_id: 'M4', set_ref: { id: 'M4_ja', tcg_set_id: 'M4', name: 'Other set' } } },
+    ]
+    expect(filterCollectionCards(items, { search: 'm-p 119' }).map(item => item.card.id)).toEqual(['M-P-119_ja'])
+  })
+
   it('finds digit-first and mixed set codes in the owned-card picker', () => {
     const items = [
       { quantity: 1, card: { id: '30th-001_de', name: 'Owei', number: '001', lang: 'de', set_id: '30th', set_ref: { id: '30th_de', tcg_set_id: '30th', abbreviation: '30C', name: 'Anniversary' } } },
