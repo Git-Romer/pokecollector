@@ -12,24 +12,26 @@ from sqlalchemy import case, func
 
 from services.text_search import accent_insensitive_in
 
-# Most common to rarest. Eras are interleaved by their nearest equivalent, and
-# Pokémon TCG Pocket symbols sit beside the printed rarity they correspond to.
+# Most common to rarest, by published pack odds where rarities share a set.
+# Eras are interleaved by their nearest equivalent. Pokémon TCG Pocket ranks by
+# symbol, so Four Diamond stays below One Star although One Star is pulled more.
 RARITY_ORDER = (
     "Common", "One Diamond",
     "Uncommon", "Two Diamond",
-    "Rare", "Three Diamond",
+    "Rare", "Three Diamond", "Pikachu Rare",
     "Promo", "Classic Collection",
-    "Holo Rare", "Rare PRIME", "Rare Holo LV.X", "LEGEND",
-    "Holo Rare V", "Holo Rare VSTAR", "Holo Rare VMAX",
+    "Holo Rare", "Rare PRIME", "Rare Holo LV.X", "LEGEND", "Shiny rare",
+    "Holo Rare V", "Shiny rare V", "Shiny rare VMAX", "Holo Rare VSTAR", "Holo Rare VMAX",
     "Double rare", "Four Diamond", "Triple Rare",
-    "ACE SPEC Rare", "Amazing Rare", "Radiant Rare", "Pikachu Rare",
-    "Rare Shining", "Shiny rare", "One Shiny", "Shiny rare V", "Shiny rare VMAX",
+    "Amazing Rare", "Radiant Rare",
+    "Rare Shining",
     "Character Rare", "Character Super Rare", "Full Art Trainer",
-    "Ultra Rare", "One Star", "Mega Attack Rare", "Shiny Ultra Rare", "Two Shiny",
-    "Illustration rare", "Two Star",
+    "One Star", "One Shiny",
+    "Shiny Ultra Rare", "Illustration rare", "Ultra Rare",
+    "ACE SPEC Rare", "Mega Attack Rare", "Two Star", "Two Shiny",
     "Secret Rare", "Special illustration rare", "Three Star",
-    "Hyper rare", "Mega Hyper Rare", "Black White Rare",
-    "Futuristic Rare", "RGB Rare", "Crown",
+    "Hyper rare", "Futuristic Rare", "Mega Hyper Rare", "Black White Rare",
+    "RGB Rare", "Crown",
 )
 
 # Other names found in the catalogue, matched by comparing the same card across

@@ -63,18 +63,18 @@ class RarityTests(unittest.TestCase):
         self.assertEqual(self._names(rarity="Rare Secret"), ["secret"])
 
     def test_search_sorts_common_to_rare_with_unranked_last(self):
-        ranked = ["common", "uncommon", "rare", "holo", "oldholo", "double", "ultra", "illustration", "secret", "special"]
+        ranked = ["common", "uncommon", "rare", "holo", "oldholo", "double", "illustration", "ultra", "secret", "special"]
         unranked = ["blank", "empty", "none", "odd"]
         self.assertEqual(self._names(sort_by="rarity"), ranked + unranked)
         descending = self._names(sort_by="rarity", sort_order="desc")
-        self.assertEqual(descending[:3], ["special", "secret", "illustration"])
+        self.assertEqual(descending[:3], ["special", "secret", "ultra"])
         self.assertEqual(descending[-5:], ["common", *unranked])
 
     def test_available_rarities_follow_the_language(self):
         english = list_card_rarities(lang="en", db=self.db, current_user=self.user)
         self.assertEqual(english, [
-            "Common", "Uncommon", "Rare", "Holo Rare", "Double rare", "Ultra Rare",
-            "Illustration rare", "Secret Rare", "Special illustration rare", "Made Up",
+            "Common", "Uncommon", "Rare", "Holo Rare", "Double rare", "Illustration rare",
+            "Ultra Rare", "Secret Rare", "Special illustration rare", "Made Up",
         ])
         german = list_card_rarities(lang="de", db=self.db, current_user=self.user)
         self.assertEqual(german, ["Common", "Rare", "Ultra Rare"])
@@ -100,6 +100,18 @@ class RarityTests(unittest.TestCase):
         self.db.commit()
         stats = get_rarity_stats(price_field="price_trend", db=self.db, current_user=self.user)
         self.assertEqual({row["rarity"]: row["count"] for row in stats}, {"Common": 2, "Unknown": 2})
+
+    def test_order_follows_published_pack_odds_and_pocket_symbols(self):
+        for same_product in (
+            ("Holo Rare", "Holo Rare V", "Shiny rare V", "Holo Rare VMAX", "Ultra Rare", "Secret Rare"),
+            ("Rare", "Double rare", "Illustration rare", "Ultra Rare", "ACE SPEC Rare", "Special illustration rare", "Hyper rare"),
+            ("Shiny rare", "Double rare", "Shiny Ultra Rare", "Ultra Rare", "Special illustration rare"),
+            ("Ultra Rare", "Mega Attack Rare", "Special illustration rare", "Mega Hyper Rare"),
+            ("Pikachu Rare", "Double rare", "Special illustration rare", "Futuristic Rare", "RGB Rare"),
+            ("One Diamond", "Two Diamond", "Three Diamond", "Four Diamond", "One Star", "One Shiny",
+             "Two Star", "Two Shiny", "Three Star", "Crown"),
+        ):
+            self.assertEqual(sorted(same_product, key=rarity_rank), list(same_product))
 
     def test_names_are_unambiguous_and_ranked(self):
         others = [name.lower() for names in _OTHER_NAMES.values() for name in names]
