@@ -8,6 +8,7 @@ from sqlalchemy.orm import joinedload
 from models import User, Binder, BinderCard, Card, Set as CardSet, Setting, WishlistItem
 from services.card_numbers import natural_card_number_key
 from services.card_values import effective_market_price
+from services.rarities import rarity_order_by, sort_rarities
 
 HANDLE_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$")
 
@@ -293,11 +294,16 @@ def public_wishlist_items(
 
     total = int(query.with_entities(func.count(WishlistItem.id)).scalar() or 0)
 
-    if sort in {"date_added", "name", "rarity"}:
+    if sort == "rarity":
+        items = query.order_by(
+            *rarity_order_by(Card.rarity, order == "desc"), func.lower(Card.name), WishlistItem.id,
+        ).offset((page - 1) * page_size).limit(page_size).all()
+        return items, total
+
+    if sort in {"date_added", "name"}:
         columns = {
             "date_added": (WishlistItem.created_at, WishlistItem.id),
             "name": (func.lower(Card.name), WishlistItem.id),
-            "rarity": (func.lower(Card.rarity), func.lower(Card.name), WishlistItem.id),
         }[sort]
         ordered = [column.desc() if order == "desc" else column.asc() for column in columns]
         items = query.order_by(*ordered).offset((page - 1) * page_size).limit(page_size).all()
@@ -336,7 +342,7 @@ def public_wishlist_facets(db, user: User) -> dict:
             {"id": set_id, "name": name}
             for set_id, name in sorted(sets.items(), key=lambda item: (item[1] or "").casefold())
         ],
-        "rarities": sorted({rarity for (rarity,) in rarity_rows if rarity}, key=str.casefold),
+        "rarities": sort_rarities({rarity for (rarity,) in rarity_rows if rarity}),
     }
 
 

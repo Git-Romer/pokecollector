@@ -133,6 +133,16 @@ def accent_insensitive_contains(db: Session, column, value: str | None):
     return _portable_unaccent_expr(column).like(f"%{_escape_like(normalized)}%", escape="\\")
 
 
+def accent_insensitive_in(db: Session, column, values):
+    """Build a SQL predicate matching any of these whole values."""
+    if _postgres_unaccent_available(db):
+        def fold(expr):
+            return func.unaccent(func.lower(expr))
+    else:
+        fold = _portable_unaccent_expr
+    return fold(column).in_([fold(literal(value)) for value in values])
+
+
 def json_array_text_matches(db: Session, column, fields: tuple[str, ...], value: str):
     """Build a dialect-aware predicate for text fields in a JSON array."""
     dialect = db.get_bind().dialect.name

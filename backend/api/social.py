@@ -13,6 +13,7 @@ from services.card_visibility import visible_card_filter
 from services.digital_sets import digital_sets_enabled
 from services.public_profile_feature import public_profiles_enabled
 from services.portfolio_valuation import calculate_portfolio_valuation
+from services.rarities import canonical_rarity
 
 router = APIRouter()
 
@@ -338,7 +339,7 @@ def _load_user_stats(db: Session, user_ids: list[int] | None = None, price_field
             if row.set_id:
                 owned_by_set[(row.set_id, row.lang)].add(row.card_id)
                 owned_set_ids.add(row.set_id)
-            if row.rarity and "illustration rare" in row.rarity.lower():
+            if "illustration rare" in (canonical_rarity(row.rarity) or "").lower():
                 has_illustration_rare = True
 
         sets_completed = 0

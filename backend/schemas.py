@@ -1,7 +1,8 @@
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, computed_field, field_validator
 from typing import Optional, List, Any, Literal, Dict, Annotated
 from datetime import datetime, date
 from services.collection_variants import CollectionVariant
+from services.rarities import rarity_rank
 
 
 class PricingWarningsRequest(BaseModel):
@@ -130,6 +131,12 @@ class CardBase(BaseModel):
     variants_reverse: Optional[bool] = None
     variants_holo: Optional[bool] = None
     variants_first_edition: Optional[bool] = None
+
+    @computed_field
+    @property
+    def rarity_rank(self) -> Optional[int]:
+        """Common-to-rare position for client sorting; null when unknown."""
+        return rarity_rank(self.rarity)
 
     class Config:
         from_attributes = True

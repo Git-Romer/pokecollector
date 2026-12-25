@@ -5,7 +5,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query'
 import { Search, X, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, SortAsc, Hash, PenLine, SlidersHorizontal, Camera, Plus, ScanLine, Tags, ListChecks } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { searchCards, getSets, getCustomCards, bulkAddToCollection, getScanJobs } from '../api/client'
+import { getCardRarities, searchCards, getSets, getCustomCards, bulkAddToCollection, getScanJobs } from '../api/client'
 import { CardItem, CustomCardModal, CardModal } from '../components/CardItem'
 import { useSettings } from '../contexts/SettingsContext'
 import Sheet from '../components/ui/Sheet'
@@ -39,7 +39,6 @@ export const CARD_CODE_NUMBER_RE = /^([A-Za-z0-9]+)\s+(\d+)$/
 const TYPES = ['Fire', 'Water', 'Grass', 'Lightning', 'Psychic', 'Fighting', 'Darkness', 'Metal', 'Dragon', 'Colorless', 'Fairy', 'Stellar']
 const CATEGORIES = ['Pokemon', 'Trainer', 'Energy']
 const SUBTYPES = ['Basic', 'Stage1', 'Stage2', 'Supporter', 'Item', 'Stadium', 'Tool', 'Technical Machine', 'Special']
-const RARITIES = ['Common', 'Uncommon', 'Rare', 'Rare Holo', 'Rare Ultra', 'Rare Secret', 'Illustration Rare', 'Special Illustration Rare', 'Hyper Rare', 'Double Rare', 'ACE SPEC Rare', 'Promo', 'Amazing Rare']
 const CARD_SEARCH_FILTER_DEFINITIONS = {
   category: { param: 'category', default: '' },
   type: { param: 'type', default: '' },
@@ -54,7 +53,7 @@ const CARD_SEARCH_FILTER_DEFINITIONS = {
 }
 const CARD_SEARCH_TEXT_DEBOUNCE_MS = 300
 
-function FilterForm({ filters, setFilter, allSeries, setsForSeries, showAdvanced, setShowAdvanced, t }) {
+function FilterForm({ filters, setFilter, rarities, allSeries, setsForSeries, showAdvanced, setShowAdvanced, t }) {
   return (
     <div className="space-y-4">
       <h3 className="text-sm font-semibold text-text-primary">{t('common.normalFilters')}</h3>
@@ -77,7 +76,7 @@ function FilterForm({ filters, setFilter, allSeries, setsForSeries, showAdvanced
           <label htmlFor="card-search-rarity" className="text-xs text-text-muted mb-1 block">{t('common.rarity')}</label>
           <select id="card-search-rarity" className="select" value={filters.rarity} onChange={(e) => setFilter('rarity', e.target.value)}>
             <option value="">{t('common.allRarities')}</option>
-            {RARITIES.map(r => <option key={r} value={r}>{r}</option>)}
+            {rarities.map(r => <option key={r} value={r}>{r}</option>)}
           </select>
         </div>
         <div>
@@ -240,7 +239,7 @@ export default function CardSearch() {
         category: enumValue('category', CATEGORIES),
         type: enumValue('type', TYPES),
         subtype: enumValue('subtype', SUBTYPES),
-        rarity: enumValue('rarity', RARITIES),
+        rarity: read('rarity'),
         series: selectedSeries,
         set_id: setIsValid ? selectedSet : '',
         artist: read('artist'),
@@ -266,7 +265,6 @@ export default function CardSearch() {
       category: CATEGORIES.includes(state.category) ? state.category : '',
       type: TYPES.includes(state.type) ? state.type : '',
       subtype: SUBTYPES.includes(state.subtype) ? state.subtype : '',
-      rarity: RARITIES.includes(state.rarity) ? state.rarity : '',
       set_id: setIsValid ? state.set_id : '',
       hp_min: state.hp_min ? hpValue(state.hp_min) : '',
       hp_max: state.hp_max ? hpValue(state.hp_max) : '',
@@ -281,6 +279,17 @@ export default function CardSearch() {
     normalizeState: normalizePanelFilters,
     resetParams: ['page'],
   })
+  const { data: catalogueRarities } = useQuery({
+    queryKey: ['card-rarities', langFilter],
+    queryFn: () => getCardRarities({ lang: langFilter }).then(r => r.data),
+    staleTime: 5 * 60 * 1000,
+  })
+  const rarities = useMemo(() => {
+    const known = Array.isArray(catalogueRarities) ? catalogueRarities : []
+    // Keep a rarity from a saved link or another language selected and visible.
+    const selected = dynamicFilters.rarity
+    return selected && !known.includes(selected) ? [...known, selected] : known
+  }, [catalogueRarities, dynamicFilters.rarity])
   const setsForSeries = useMemo(() => {
     if (!dynamicFilters.series) return allSets
     return allSets.filter(set => set.series === dynamicFilters.series)
@@ -465,6 +474,7 @@ export default function CardSearch() {
   const filterFormProps = {
     filters: dynamicFilters,
     setFilter: setDynamicFilter,
+    rarities,
     allSeries,
     setsForSeries,
     showAdvanced: showAdvancedFilters,

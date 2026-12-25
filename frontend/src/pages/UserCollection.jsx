@@ -11,6 +11,7 @@ import { CardModal } from '../components/CardItem'
 import { getEffectiveCardPrice } from '../utils/prices'
 import { TCGDEX_LANGUAGES, tcgdexLanguageLabel } from '../utils/tcgdexLanguages'
 import { textIncludes } from '../utils/textSearch'
+import { compareRarity } from '../utils/rarity'
 import { CardDisplay, CardLegend, withCollectionItemState } from '../components/card-system'
 import { useDynamicFilterUrlState } from '../hooks/useDynamicFilterUrlState'
 import PrintingDetailBadges from '../components/PrintingDetailBadges'
@@ -86,12 +87,12 @@ export default function UserCollection() {
     })
 
     result.sort((a, b) => {
+      if (sortBy === 'rarity') return compareRarity(a.card, b.card, sortOrder)
       let valA, valB
       switch (sortBy) {
         case 'name': valA = a.card?.name || ''; valB = b.card?.name || ''; break
         case 'price': valA = getEffectiveCardPrice(a.card, a.variant, pricePrimaryField); valB = getEffectiveCardPrice(b.card, b.variant, pricePrimaryField); break
         case 'quantity': valA = a.quantity; valB = b.quantity; break
-        case 'rarity': valA = a.card?.rarity || ''; valB = b.card?.rarity || ''; break
         default: valA = a.card?.name || ''; valB = b.card?.name || ''
       }
       if (typeof valA === 'string') {
