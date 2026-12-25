@@ -140,6 +140,7 @@ export const getProfile = () => api.get('/profile/').then(r => r.data)
 export const updateProfile = (data) => api.put('/profile/', data).then(r => r.data)
 
 // Cards
+export const getCardRarities = (params) => api.get('/cards/rarities', { params })
 export const searchCards = (params) => api.get('/cards/search', { params })
 export const getArtistChecklist = (params) => api.get('/cards/artist-checklist', { params })
 export const getArtistsIndex = (params) => api.get('/cards/artists', { params })

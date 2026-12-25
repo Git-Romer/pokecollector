@@ -7,6 +7,7 @@ from services.card_values import effective_market_price, normalize_price_field
 from services.card_visibility import visible_any_card_filter, visible_set_filter
 from services.card_image_overrides import decorate_cards_with_overrides
 from services.analytics import aggregate_species_duplicates, sort_top_movers
+from services.rarities import canonical_rarity
 from services.portfolio_valuation import (
     calculate_portfolio_valuation,
     portfolio_snapshot_fields,
@@ -198,7 +199,7 @@ def get_rarity_stats(
 
     for item in items:
         if item.card:
-            rarity = item.card.rarity or "Unknown"
+            rarity = canonical_rarity(item.card.rarity) or "Unknown"
             rarity_counts[rarity] = rarity_counts.get(rarity, 0) + item.quantity
             rarity_values[rarity] = rarity_values.get(rarity, 0) + (
                 _get_item_price(item, price_field) * item.quantity

@@ -110,6 +110,7 @@ async function installApi(page, language = 'en') {
       '/api/settings/tcgdex-filter-languages': ['en'],
       '/api/sets/': [{ id: 'search-set_en', name: 'Search Set', series: 'Review' }],
       '/api/cards/custom': [],
+      '/api/cards/rarities': ['Common', 'Uncommon', 'Holo Rare', 'Ultra Rare'],
       '/api/cards/recognize/jobs': { jobs: [] },
       '/api/wishlist/': [],
       '/api/collection/printing-detail-tags': [],
@@ -206,8 +207,17 @@ test('updates Card Search filters and URL dynamically without reloading', async 
   })
   await page.goto('/search')
 
-  await page.locator('#card-search-sort-by').selectOption('name')
+  // Release date starts with the newest; the direction stays with that sort.
+  const sort = page.locator('#card-search-sort-by')
+  await sort.selectOption({ label: 'Release Date' })
+  await expect(page).toHaveURL(/sort_by=release_date/)
+  await expect(page).toHaveURL(/sort_order=desc/)
+  await page.getByRole('button', { name: 'Sort ascending', exact: true }).click()
+  await expect(page).not.toHaveURL(/sort_order=desc/)
+  await page.getByRole('button', { name: 'Sort descending', exact: true }).click()
+  await sort.selectOption('name')
   await expect(page).toHaveURL(/sort_by=name/)
+  await expect(page).not.toHaveURL(/sort_order=desc/)
 
   await page.getByRole('button', { name: 'Filters' }).click()
   await expect(page.getByRole('heading', { name: 'Normal filters' })).toBeVisible()
@@ -227,9 +237,11 @@ test('updates Card Search filters and URL dynamically without reloading', async 
   await expect(page.getByRole('dialog')).toBeVisible()
   expect(documentRequests).toBe(1)
 
-  await page.getByLabel('Rarity').selectOption('Rare Holo')
-  await expect(page).toHaveURL(/rarity=Rare(?:\+|%20)Holo/)
-  await expect(page.getByLabel('Rarity')).toHaveValue('Rare Holo')
+  // The choices are the catalogue's own rarities, from common to rare.
+  await expect(page.getByLabel('Rarity').locator('option')).toHaveText(['All Rarities', 'Common', 'Uncommon', 'Holo Rare', 'Ultra Rare'])
+  await page.getByLabel('Rarity').selectOption('Holo Rare')
+  await expect(page).toHaveURL(/rarity=Holo(?:\+|%20)Rare/)
+  await expect(page.getByLabel('Rarity')).toHaveValue('Holo Rare')
 })
 
 test('restores Card Search filters from direct links and reloads without overflow', async ({ page }) => {

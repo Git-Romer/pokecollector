@@ -75,6 +75,27 @@ class CardRuleTextSearchTests(unittest.TestCase):
     def test_rule_text_no_match_and_null_json_values_are_safe(self):
         self.assertEqual(self._search_ids(rule_text="does not exist"), [])
 
+    def test_release_date_sort_orders_by_set_date_then_card_number(self):
+        def card(card_id, set_id, number, lang="en"):
+            return Card(id=card_id, name="Dated", set_id=set_id, number=number, lang=lang, is_custom=False)
+        self.db.add_all([
+            Set(id="old_en", tcg_set_id="old", name="Old", lang="en", release_date="1999-01-09"),
+            Set(id="new_en", tcg_set_id="new", name="New", lang="en", release_date="2026-03-27"),
+            # The same set released earlier in another language.
+            Set(id="new_ja", tcg_set_id="new", name="New", lang="ja", release_date="1990-01-01"),
+            Set(id="undated_en", tcg_set_id="undated", name="Undated", lang="en", release_date=""),
+            card("new-10_en", "new", "10"), card("new-2_en", "new", "2"), card("old-1_en", "old", "1"),
+            card("undated-1_en", "undated", "1"), card("orphan-1_en", "orphan", "1"),
+        ])
+        self.db.commit()
+        undated = ["orphan-1_en", "undated-1_en"]
+        newest = self._search_ids(q="Dated", sort_by="release_date", sort_order="desc")
+        self.assertEqual(newest, ["new-2_en", "new-10_en", "old-1_en", *undated])
+        oldest = self._search_ids(q="Dated", sort_by="release_date", sort_order="asc")
+        self.assertEqual(oldest, ["old-1_en", "new-2_en", "new-10_en", *undated])
+        pages = [self._search_ids(q="Dated", sort_by="release_date", sort_order="desc", page=page, page_size=2) for page in (1, 2, 3)]
+        self.assertEqual(sum(pages, []), newest)
+
     def test_rule_text_omitted_preserves_unfiltered_search(self):
         self.assertEqual(len(self._search_ids()), 10)
 

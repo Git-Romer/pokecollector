@@ -37,6 +37,7 @@ from services.pokedex_forms import get_entry as get_pokedex_entry
 from services.card_numbers import card_number_filter, natural_card_number_key
 from services.collection_variants import CANONICAL_VARIANTS
 from services.tcgdex_languages import english_fallback_languages, has_lang_suffix, is_supported_tcgdex_language, normalize_tcgdex_language, strip_lang_suffix
+from services.rarities import canonical_rarity, rarity_matches, rarity_order_by, sort_rarities
 from services.text_search import accent_insensitive_contains, json_array_text_matches, normalize_search_term
 from services.card_state import card_state_summaries
 from services.card_image_overrides import (
@@ -854,8 +855,9 @@ def search_cards(
                 accent_insensitive_contains(db, cast(Card.subtypes, String), subtype),
             ))
 
+        rarity = normalize_search_term(rarity)
         if rarity:
-            query = query.filter(accent_insensitive_contains(db, Card.rarity, rarity))
+            query = query.filter(rarity_matches(db, Card.rarity, rarity))
 
         if artist:
             query = query.filter(accent_insensitive_contains(db, Card.artist, artist))
@@ -906,8 +908,6 @@ def search_cards(
             col = Card.name
         elif sort_by == "number":
             col = Card.number
-        elif sort_by == "rarity":
-            col = Card.rarity
         elif sort_by == "price_low":
             col = Card.price_low
         elif sort_by == "price_market":
@@ -915,7 +915,30 @@ def search_cards(
         else:
             col = Card.name
 
-        if sort_order == "desc":
+        if sort_by == "release_date":
+            # Cards carry no date of their own; use the set's, in the card's
+            # language. Grouped so a duplicate set row cannot repeat a card.
+            released = db.query(
+                Set.tcg_set_id.label("set_id"), Set.lang.label("lang"),
+                func.max(func.nullif(Set.release_date, "")).label("released"),
+            ).group_by(Set.tcg_set_id, Set.lang).subquery()
+            col = released.c.released
+            # Many cards share a date, so the rest of the order is fixed: set by
+            # set, in card-number order. Undated sets always come last.
+            query = query.outerjoin(
+                released, and_(released.c.set_id == Card.set_id, released.c.lang == Card.lang),
+            ).order_by(
+                col.is_(None), col.desc() if sort_order == "desc" else col.asc(),
+                Card.set_id, Card.lang, func.length(Card.number), Card.number, Card.id,
+            )
+        elif sort_by == "rarity":
+            # Whole pages share a rarity, so keep a fixed order inside each one.
+            query = query.order_by(
+                *rarity_order_by(Card.rarity, sort_order == "desc"),
+                func.lower(Card.name), Card.set_id, Card.lang,
+                func.length(Card.number), Card.number, Card.id,
+            )
+        elif sort_order == "desc":
             query = query.order_by(col.desc())
         else:
             query = query.order_by(col.asc())
@@ -972,6 +995,21 @@ def search_cards(
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/rarities", response_model=List[str])
+def list_card_rarities(
+    lang: Optional[str] = Query(None, description="Language filter: supported TCGdex language code or 'all'"),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Rarities present in the searchable catalogue, from common to rare."""
+    requested_lang = normalize_tcgdex_language(lang or get_tcgdex_display_language(db, current_user.id))
+    search_lang = requested_lang if is_supported_tcgdex_language(requested_lang) else "all"
+    rows = db.query(Card.rarity).filter(
+        Card.is_custom == False, visible_card_filter(db, current_user.id, search_lang),
+    ).distinct().all()
+    return sort_rarities({name for (stored,) in rows if (name := canonical_rarity(stored))})
 
 
 @router.get("/artist-checklist")
