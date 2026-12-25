@@ -206,8 +206,17 @@ test('updates Card Search filters and URL dynamically without reloading', async 
   })
   await page.goto('/search')
 
-  await page.locator('#card-search-sort-by').selectOption('name')
+  // Release date starts with the newest; the direction stays with that sort.
+  const sort = page.locator('#card-search-sort-by')
+  await sort.selectOption({ label: 'Release Date' })
+  await expect(page).toHaveURL(/sort_by=release_date/)
+  await expect(page).toHaveURL(/sort_order=desc/)
+  await page.getByRole('button', { name: 'Sort ascending', exact: true }).click()
+  await expect(page).not.toHaveURL(/sort_order=desc/)
+  await page.getByRole('button', { name: 'Sort descending', exact: true }).click()
+  await sort.selectOption('name')
   await expect(page).toHaveURL(/sort_by=name/)
+  await expect(page).not.toHaveURL(/sort_order=desc/)
 
   await page.getByRole('button', { name: 'Filters' }).click()
   await expect(page.getByRole('heading', { name: 'Normal filters' })).toBeVisible()

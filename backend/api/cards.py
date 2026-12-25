@@ -915,7 +915,23 @@ def search_cards(
         else:
             col = Card.name
 
-        if sort_order == "desc":
+        if sort_by == "release_date":
+            # Cards carry no date of their own; use the set's, in the card's
+            # language. Grouped so a duplicate set row cannot repeat a card.
+            released = db.query(
+                Set.tcg_set_id.label("set_id"), Set.lang.label("lang"),
+                func.max(func.nullif(Set.release_date, "")).label("released"),
+            ).group_by(Set.tcg_set_id, Set.lang).subquery()
+            col = released.c.released
+            # Many cards share a date, so the rest of the order is fixed: set by
+            # set, in card-number order. Undated sets always come last.
+            query = query.outerjoin(
+                released, and_(released.c.set_id == Card.set_id, released.c.lang == Card.lang),
+            ).order_by(
+                col.is_(None), col.desc() if sort_order == "desc" else col.asc(),
+                Card.set_id, Card.lang, func.length(Card.number), Card.number, Card.id,
+            )
+        elif sort_order == "desc":
             query = query.order_by(col.desc())
         else:
             query = query.order_by(col.asc())

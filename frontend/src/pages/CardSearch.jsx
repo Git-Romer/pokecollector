@@ -248,7 +248,7 @@ export default function CardSearch() {
         rule_text: read('rule_text'),
         hp_min: hpValue('hp_min'),
         hp_max: hpValue('hp_max'),
-        sort_by: enumValue('sort_by', ['name', 'number', 'rarity']),
+        sort_by: enumValue('sort_by', ['name', 'number', 'rarity', 'release_date']),
         sort_order: read('sort_order') === 'desc' ? 'desc' : 'asc',
       },
       langFilter: language,
@@ -660,13 +660,17 @@ export default function CardSearch() {
             value={filters.sort_by}
             onChange={(event) => updateSearchParams({
               sort_by: event.target.value,
-              sort_order: event.target.value ? filters.sort_order : '',
+              // Newest first is what a release date sort is for; that direction
+              // is not carried over to the next sort.
+              sort_order: event.target.value === 'release_date' ? 'desc'
+                : event.target.value && filters.sort_by !== 'release_date' ? filters.sort_order : '',
             })}
           >
             <option value="">—</option>
             <option value="name">{t('cardSearch.sortName')}</option>
             <option value="number">{t('cardSearch.sortNumber')}</option>
             <option value="rarity">{t('cardSearch.sortRarity')}</option>
+            <option value="release_date">{t('sets.sortReleaseDate')}</option>
           </select>
           {filters.sort_by && (
             <button
