@@ -1693,6 +1693,9 @@
     "validationBasicPokemonPass": "Le paquet contient un Pokémon de base.",
     "validationBasicPokemonFail": "Le paquet a besoin d'au moins un Pokémon de base.",
     "validationCopyLimitPass": "Les limites de copie sont valides.",
-    "validationCopyLimitFail": "Une ou plusieurs cartes dépassent la limite de quatre exemplaires."
+    "validationCopyLimitFail": "Une ou plusieurs cartes dépassent la limite de quatre exemplaires.",
+    "validationOwnershipPass": "Tous les exemplaires requis se trouvent dans votre collection.",
+    "validationOwnershipFail": "Il manque {count} exemplaires dans votre collection.",
+    "validationFormatLegalityPass": "Les cartes satisfont au contrôle de format {format}."
   }
 }
