@@ -46,6 +46,31 @@ test('new release notes can be dismissed, stay dismissed after reload, and reope
   expectNoCardPageErrors(page)
 })
 
+test('a control focused as a modal opens keeps focus, and closing returns it to the opener', async ({ page }) => {
+  await collectionFixture(page, { routePath: '/settings', readySelector: 'main', extraResponses: () => ({ '/api/releases/': { ...releases, current_release_available: false }, '/api/settings/scanner': { provider: 'none', providers: [], request_timeout_seconds: 60 } }) })
+  const versionButton = page.getByRole('button', { name: `v${version}`, exact: true })
+  await versionButton.scrollIntoViewIfNeeded()
+  // Focus the close button in the task that mounts the modal, before its opening frame.
+  await page.evaluate(() => {
+    const observer = new MutationObserver(() => {
+      const close = document.querySelector('[role="dialog"] button[aria-label="Close"]')
+      if (!close) return
+      observer.disconnect()
+      close.focus()
+    })
+    observer.observe(document, { childList: true, subtree: true })
+  })
+  await versionButton.click()
+  const dialog = page.getByRole('dialog', { name: 'Version history', exact: true })
+  await expect(dialog).toBeVisible()
+  await page.waitForTimeout(200)
+  await expect(dialog.getByRole('button', { name: 'Close', exact: true })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(versionButton).toBeFocused()
+  expectNoCardPageErrors(page)
+})
+
 test('automatic dialogs have no outer focus outline while keyboard controls remain visible', async ({ page }, testInfo) => {
   await collectionFixture(page, { routePath: '/dashboard', readySelector: 'main', extraResponses: () => ({ '/api/releases/': releases }) })
   const dialog = page.getByRole('dialog', { name: 'What’s new', exact: true })

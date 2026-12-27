@@ -33,6 +33,7 @@ export default function Modal({
 }) {
   const { t } = useSettings()
   const returnFocusRef = useRef(null)
+  const restoreFrameRef = useRef(null)
   const wasOpenRef = useRef(false)
   const [isDesktop, setIsDesktop] = useState(() => (
     typeof window !== 'undefined'
@@ -66,9 +67,11 @@ export default function Modal({
   // between Sheet and DesktopModal does not lose the original trigger.
   useLayoutEffect(() => {
     if (!isOpen) return undefined
+    // Drop a restore left by StrictMode replaying this effect (see dialogBehavior).
+    cancelAnimationFrame(restoreFrameRef.current)
     return () => {
       const returnFocus = returnFocusRef.current
-      requestAnimationFrame(() => {
+      restoreFrameRef.current = requestAnimationFrame(() => {
         if (returnFocus instanceof HTMLElement && returnFocus.isConnected) returnFocus.focus()
       })
     }

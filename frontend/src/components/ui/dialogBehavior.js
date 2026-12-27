@@ -11,9 +11,13 @@ const FOCUSABLE_SELECTOR = [
 
 export function useDialogBehavior(isOpen, onClose, { restoreFocus = true } = {}) {
   const dialogRef = useRef(null)
+  const restoreFrameRef = useRef(null)
 
   useEffect(() => {
     if (!isOpen) return undefined
+    // StrictMode replays this effect. Drop the replayed cleanup's restore, or it
+    // takes focus from an input the user has already reached in the open dialog.
+    cancelAnimationFrame(restoreFrameRef.current)
     const returnFocus = document.activeElement
     const focusFrame = requestAnimationFrame(() => {
       const dialog = dialogRef.current
@@ -25,7 +29,7 @@ export function useDialogBehavior(isOpen, onClose, { restoreFocus = true } = {})
     return () => {
       cancelAnimationFrame(focusFrame)
       if (restoreFocus) {
-        requestAnimationFrame(() => {
+        restoreFrameRef.current = requestAnimationFrame(() => {
           if (returnFocus instanceof HTMLElement && returnFocus.isConnected) returnFocus.focus()
         })
       }
