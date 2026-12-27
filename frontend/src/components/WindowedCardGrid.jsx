@@ -29,6 +29,18 @@ export function cardGridRowHeight(width, columns, gap, framePadding, captionHeig
   return Math.round(((cardWidth - framePadding * 2) * 1.4 + framePadding * 2 + captionHeight) * 64) / 64
 }
 
+// A grid's scroller may only overflow once its rows have reserved their height,
+// so the virtualizer can move from the window to that scroller after startup. It
+// keeps the offset of the scroller it left and writes it to the new one, undoing
+// any scroll made in between. Forgetting it here, just before that write, makes
+// the virtualizer read the new scroller's own position through `initialOffset`.
+const fromCurrentOffset = observe => (instance, callback) => {
+  instance.scrollOffset = null
+  return observe(instance, callback)
+}
+const observeCurrentElementOffset = fromCurrentOffset(observeElementOffset)
+const observeCurrentWindowOffset = fromCurrentOffset(observeWindowOffset)
+
 /** A buffered grid using its nearest vertical scroller, or the page window. */
 export default function WindowedCardGrid({ items, renderItem, label, listKey, className = GRID, measureRows = false, overscanItems = 40, deferOffscreen = false, rowHeightEstimate = null, getKey = defaultItemKey, ...gridProps }) {
   const ref = useRef(null)
@@ -169,7 +181,7 @@ export default function WindowedCardGrid({ items, renderItem, label, listKey, cl
     ...(measureRows ? { measureElement: element => parseFloat(getComputedStyle(element).height) } : {}),
     getScrollElement: () => metrics.scrollElement || (typeof window === 'undefined' ? null : window),
     observeElementRect: metrics.scrollElement ? observeElementRect : observeWindowRect,
-    observeElementOffset: metrics.scrollElement ? observeElementOffset : observeWindowOffset,
+    observeElementOffset: metrics.scrollElement ? observeCurrentElementOffset : observeCurrentWindowOffset,
     scrollToFn: metrics.scrollElement ? elementScroll : windowScroll,
     initialOffset: () => metrics.scrollElement?.scrollTop ?? (typeof window === 'undefined' ? 0 : window.scrollY),
     count: Math.ceil(items.length / metrics.columns),

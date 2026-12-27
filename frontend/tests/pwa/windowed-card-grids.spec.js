@@ -60,6 +60,34 @@ test('owned-card pickers window all filtered entries in their own scroll contain
 })
 
 
+test('a scroll made as a picker shows its first cards is kept', async ({ page }) => {
+  await collectionFixture(page, { routePath: '/binders/1', extraResponses: items => {
+    const response = binderResponses(items)
+    response['/api/binders/1/cards'].available_collection_item_quantities = Object.fromEntries(items.map(item => [item.id, 1]))
+    return response
+  } })
+  // The panel only overflows once the grid reserves its height, so the grid
+  // attaches to it late. Scroll in the same task that mounts the first cards.
+  await page.evaluate(() => {
+    const observer = new MutationObserver(() => {
+      const grid = document.querySelector('[data-testid="card-list-picker-grid"]')
+      if (!grid?.querySelector('[data-window-item]')) return
+      observer.disconnect()
+      grid.parentElement.scrollTop = 18000
+      window.__earlyScroll = grid.parentElement.scrollTop
+    })
+    observer.observe(document, { childList: true, subtree: true })
+  })
+  await page.getByRole('button', { name: 'Add cards', exact: true }).click()
+  await expect.poll(() => page.evaluate(() => window.__earlyScroll)).toBe(18000)
+  const grid = page.getByTestId('card-list-picker-grid')
+  // Let the grid finish attaching to the panel.
+  await page.waitForTimeout(300)
+  expect(await grid.evaluate(e => e.parentElement.scrollTop)).toBe(18000)
+  await expect.poll(() => grid.locator('[data-window-item]').first().getAttribute('aria-posinset').then(Number)).toBeGreaterThan(30)
+})
+
+
 const sharedResponses = items => {
   const cards = items.map(item => ({ ...item.card, image: '/cardback.jpg', quantity: 1 }))
   const entries = items.map(item => ({ ...item, required_quantity: 1, owned_quantity: 1 }))
