@@ -255,6 +255,32 @@ test('restores Card Search filters from direct links and reloads without overflo
   expect(overflow).toEqual([])
 })
 
+test('keeps focus in a Collection filter reached as the panel opens', async ({ page }) => {
+  await installApi(page)
+  await page.goto('/collection')
+  await expect(page.getByRole('button', { name: 'Rule Text Result', exact: true })).toBeVisible({ timeout: 20_000 })
+  // Focus the field in the task that mounts the panel, before its opening frame.
+  await page.evaluate(() => {
+    const observer = new MutationObserver(() => {
+      const input = document.querySelector('#collection-filter-rule-text')
+      if (!input) return
+      observer.disconnect()
+      input.focus()
+    })
+    observer.observe(document, { childList: true, subtree: true })
+  })
+  const trigger = page.getByRole('button', { name: 'Filters', exact: true })
+  await trigger.click()
+  const ruleText = page.locator('#collection-filter-rule-text')
+  await expect(ruleText).toBeVisible()
+  await page.waitForTimeout(200)
+  await expect(ruleText).toBeFocused()
+  // Closing still hands focus back to the button that opened the panel.
+  await page.keyboard.press('Escape')
+  await expect(ruleText).toHaveCount(0)
+  await expect(trigger).toBeFocused()
+})
+
 test('keeps Collection filter drafts isolated and applied rule searches debounced', async ({ page }) => {
   const requests = await installApi(page)
   await page.goto('/collection')
