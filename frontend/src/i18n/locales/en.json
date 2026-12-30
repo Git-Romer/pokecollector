@@ -1696,7 +1696,23 @@
     "min180": "Every 3 hours",
     "min360": "Every 6 hours",
     "min720": "Every 12 hours",
-    "min1440": "Every 24 hours"
+    "min1440": "Every 24 hours",
+    "sectionWhatTrack": "UK Prices",
+    "whattrackTitle": "WhatTrack",
+    "whattrackDesc": "Show UK prices in pounds when you open a card, using your own free WhatTrack API key. The set, number, name, and language of a card are sent only when you open it. Collection values do not change.",
+    "whattrackOn": "On",
+    "whattrackOff": "Off",
+    "whattrackKey": "API key",
+    "whattrackGetKey": "Get a free key",
+    "whattrackKeyPlaceholder": "Enter your WhatTrack API key",
+    "whattrackKeyConfigured": "A key is saved. Enter a new key only to replace it.",
+    "whattrackSave": "Test and save",
+    "whattrackRemove": "Remove key",
+    "whattrackSaved": "WhatTrack key saved",
+    "whattrackRemoved": "WhatTrack key removed",
+    "whattrackInvalidKey": "WhatTrack did not accept this key.",
+    "whattrackLimitReached": "This key has reached its request limit. Try again later.",
+    "whattrackUnavailable": "WhatTrack could not be reached. Try again later."
   },
   "publicProfiles": {
     "directory": "Public profiles",
@@ -1762,7 +1778,14 @@
     "avg30": "30-Day Avg",
     "history": "Price History",
     "sinceTracking": "since tracking",
-    "cardmarketTitle": "Cardmarket Prices"
+    "cardmarketTitle": "Cardmarket Prices",
+    "whattrackTitle": "UK prices, ungraded",
+    "whattrackSource": "Prices by WhatTrack",
+    "whattrackSales": "UK sales",
+    "whattrackEstimate": "Estimate",
+    "whattrackInvalidKey": "WhatTrack no longer accepts your key. Check it in Settings.",
+    "whattrackLimitReached": "Your WhatTrack request limit is reached. Prices return when it resets.",
+    "whattrackUnavailable": "WhatTrack could not be reached."
   },
   "setBulkAdd": {
     "select": "Select cards",

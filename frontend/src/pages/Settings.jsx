@@ -22,6 +22,7 @@ import Modal from '../components/ui/Modal'
 import AvatarPicker from '../components/AvatarPicker'
 import ScannerSettingsCard from '../components/ScannerSettingsCard'
 import NotificationsCard from '../components/pwa/NotificationsCard'
+import WhatTrackSettingsCard from '../components/WhatTrackSettingsCard'
 import { SectionHeader, SettingsCard, SettingsRow, Toggle, SelectControl } from '../components/ui/SettingsControls'
 import toast from 'react-hot-toast'
 import { APP_LANGUAGES } from '../utils/appLanguages'
@@ -1367,6 +1368,11 @@ export default function Settings() {
                 </div>
               </SettingsRow>
             </SettingsCard>
+          </section>
+
+          <section className="space-y-1">
+            <SectionHeader title={t('settings.sectionWhatTrack')} />
+            <WhatTrackSettingsCard t={t} />
           </section>
 
           {/* ── 7. EBAY API ── */}

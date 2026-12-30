@@ -83,6 +83,7 @@ never performs implicit admin bootstrap.
 | GET | `/api/cards/{card_id}/lang/{lang}` | Resolve equivalent card in another language |
 | GET | `/api/cards/{card_id}/price-history` | Price history |
 | GET | `/api/cards/{card_id}/valuation` | Matching-variant value with source and selected-currency conversion |
+| GET | `/api/cards/{card_id}/uk-prices` | Optional UK prices from WhatTrack, asked with the current user's own key |
 | PUT | `/api/cards/{card_id}/custom-image` | Set/clear the signed-in trainer's HTTPS fallback image for an API card with no TCGdex artwork; `scope="shared"` edits the installation-wide fallback and requires an administrator |
 | GET | `/api/cards/{card_id}` | Card detail |
 | POST | `/api/cards/recognize` | Card recognition through the user's configured vision provider |
@@ -197,6 +198,14 @@ The selected Cardmarket field and its existing market-price fallback take preced
 The response includes `amount`, `currency`, `amount_eur`, `source` (`cardmarket`, `tcgplayer`, or `null`), `source_amount`, and `source_currency`. A TCGplayer quote also includes `usd_to_eur`. For example, a USD 8 first-edition price with a saved USD/EUR rate of 0.9 has `amount_eur: 7.2`, independently of the requested display currency. Missing prices or a missing saved USD/EUR rate return zero with a null source, not dollars labelled as euros. A failed display-currency conversion returns HTTP 503 rather than an invented amount. Nonexistent or inaccessible private custom cards return HTTP 404.
 
 Valuation does not trigger a sync. Existing sync APIs refresh the raw provider prices and saved conversion; a provider outage can reuse the last saved exchange rate. Price-history records retain their existing Cardmarket meaning. Manual price overrides are separate from this fallback.
+
+#### Optional UK prices (WhatTrack)
+
+`GET /api/cards/{card_id}/uk-prices` returns ungraded prices in pounds from [WhatTrack](https://whattrack.io), looked up with the key the current user saved through `PUT /api/settings/whattrack`. Without a key it answers `not_configured` and nothing leaves the server. The response has `status` (`ok`, `not_configured`, `invalid_key`, `limit_reached`, or `unavailable`), `currency` (`GBP`), `as_of`, and `prices` with one entry per variant: `variant`, `amount`, and `basis` (`uk_sales` or `estimate`).
+
+These prices are for display only. They are not written to `cards` or the price history and do not affect valuations, totals, or alerts. `services/whattrack.py` keeps answers in memory for 12 hours per user and card, and stops asking after a 429 until the time WhatTrack names. A backend restart empties that cache.
+
+A card is matched by set, number, and name, and only when exactly one card fits; otherwise `prices` is empty. English, Japanese, Korean, and Chinese cards are supported. Custom cards and other languages return no prices.
 
 ### Set display metadata
 
@@ -445,6 +454,9 @@ included in these species statistics, but remain reachable in Collection.
 | GET | `/api/settings/scanner` | Typed provider/model readiness for the current user |
 | PUT | `/api/settings/scanner` | Save an already-verified scanner configuration or remove a key |
 | POST | `/api/settings/scanner/test` | Two-image capability test with optional atomic save |
+| GET | `/api/settings/whattrack` | Whether the current user has saved a WhatTrack key; never the key itself |
+| PUT | `/api/settings/whattrack` | Check a WhatTrack key and save it for the current user |
+| DELETE | `/api/settings/whattrack` | Remove the current user's WhatTrack key |
 | GET | `/api/settings/tcgdex-languages` | Supported TCGdex language metadata |
 | GET | `/api/settings/tcgdex-filter-languages` | Languages currently available for catalogue filtering |
 | GET | `/api/settings/currencies` | Authenticated Frankfurter currency metadata from the installation cache |
@@ -687,6 +699,7 @@ The API in `backend/api/settings.py` routes `ADMIN_ONLY_KEYS` to the global stor
   - `gemini_api_key`
   - `openai_api_key`
   - `anthropic_api_key`
+  - `whattrack_api_key` (dedicated endpoint only, never returned)
   - provider-specific scanner provider/model settings managed by the dedicated scanner endpoint
   - `scan_diagnostics_enabled`
   - `prefer_own_card_photos`

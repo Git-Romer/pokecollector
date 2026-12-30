@@ -47,6 +47,14 @@ from services.telegram_credentials import (
     resolve_telegram_credentials,
 )
 
+from services.whattrack import (
+    WHATTRACK_KEY_HELP_URL,
+    WHATTRACK_KEY_SETTING,
+    WhatTrackError,
+    forget_user as forget_whattrack_user,
+    is_plausible_key as is_plausible_whattrack_key,
+    verify_key as verify_whattrack_key,
+)
 from services.scan_providers import (
     ANTHROPIC,
     DEFAULT_OPENAI_BASE_URL,
@@ -116,6 +124,10 @@ class ScannerConfigurationUpdate(BaseModel):
     request_timeout_seconds: int | None = None
 
 
+class WhatTrackKeyUpdate(BaseModel):
+    api_key: str
+
+
 SCANNER_TEST_IMAGE_B64 = (
     "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAYElEQVR4nO3PQQ0AIBDAMMC/"
     "50MEj4ZkVbDtWbN+dnTAqwa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0"
@@ -135,6 +147,11 @@ DEDICATED_ENDPOINT_KEYS = {
     "multi_user_mode": {
         "label": "Multi-user mode",
         "endpoint": "/api/auth/mode",
+    },
+    # Checked before it is stored, and never returned.
+    WHATTRACK_KEY_SETTING: {
+        "label": "The WhatTrack key",
+        "endpoint": "/api/settings/whattrack",
     },
 }
 
@@ -266,6 +283,9 @@ def _get_user_settings(db: Session, user_id: int) -> dict:
     for row in db.query(UserSetting).filter(UserSetting.user_id == user_id).all():
         if row.key not in MANAGED_SCANNER_KEYS:
             result[row.key] = row.value
+
+    # Its own endpoint says whether a key is set; the key itself is never returned.
+    result.pop(WHATTRACK_KEY_SETTING, None)
 
     for key in (TOKEN_KEY, CHAT_ID_KEY, *INTERNAL_SETTING_KEYS):
         result.pop(key, None)
@@ -714,6 +734,51 @@ async def test_scanner_configuration(
         "saved": data.save_on_success,
         "visual_verification": capability_mode == SCANNER_CAPABILITY_FULL,
     }
+
+
+def _whattrack_configuration(db: Session, user_id: int) -> dict:
+    row = _user_setting(db, user_id, WHATTRACK_KEY_SETTING)
+    return {"configured": bool(row and row.value), "key_help_url": WHATTRACK_KEY_HELP_URL}
+
+
+@router.get("/whattrack")
+def get_whattrack_configuration(
+    db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
+):
+    return _whattrack_configuration(db, current_user.id)
+
+
+@router.put("/whattrack")
+def update_whattrack_key(
+    data: WhatTrackKeyUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Store the user's own key once WhatTrack has accepted it."""
+    api_key = data.api_key.strip()
+    if not is_plausible_whattrack_key(api_key):
+        raise HTTPException(status_code=422, detail="invalid_key")
+    try:
+        verify_whattrack_key(api_key)
+    except WhatTrackError as error:
+        status_code = {"invalid_key": 422, "limit_reached": 429}.get(error.reason, 503)
+        raise HTTPException(status_code=status_code, detail=error.reason) from None
+    _upsert_user_setting(db, current_user.id, WHATTRACK_KEY_SETTING, api_key)
+    db.commit()
+    forget_whattrack_user(current_user.id)
+    return _whattrack_configuration(db, current_user.id)
+
+
+@router.delete("/whattrack")
+def delete_whattrack_key(
+    db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
+):
+    db.query(UserSetting).filter(
+        UserSetting.user_id == current_user.id, UserSetting.key == WHATTRACK_KEY_SETTING
+    ).delete(synchronize_session=False)
+    db.commit()
+    forget_whattrack_user(current_user.id)
+    return _whattrack_configuration(db, current_user.id)
 
 
 @router.get("/tcgdex-languages")
