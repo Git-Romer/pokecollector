@@ -2063,6 +2063,7 @@
     "sort": {
       "recent": "Recently added",
       "number": "Collector number",
+      "pokedex": "Pokédex number",
       "name_asc": "Name: A-Z",
       "name_desc": "Name: Z-A",
       "price_desc": "Price: high to low",

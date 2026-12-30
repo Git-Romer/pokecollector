@@ -15,6 +15,9 @@ const cardPrice = (card) => {
   return Number.isFinite(price) && price > 0 ? price : null
 }
 
+// Cards showing several Pokémon sort under the lowest number; cards without one sort last.
+const pokedexNumber = (card) => Math.min(...(card?.dex_ids || []).map(Number).filter(id => id > 0))
+
 const collectorOrder = (left, right) => (
   compareText(left?.set_name || left?.set_id, right?.set_name || right?.set_id)
   || compareText(left?.number, right?.number)
@@ -25,6 +28,7 @@ const collectorOrder = (left, right) => (
 export const BINDER_SORT_OPTIONS = [
   'recent',
   'number',
+  'pokedex',
   'name_asc',
   'name_desc',
   'price_desc',
@@ -39,6 +43,13 @@ export function sortBinderCards(cards, sortBy = 'recent', { isWishlist = false }
 
   sorted.sort((left, right) => {
     if (sortBy === 'number') return collectorOrder(left, right)
+
+    if (sortBy === 'pokedex') {
+      const leftNumber = pokedexNumber(left)
+      const rightNumber = pokedexNumber(right)
+      if (leftNumber === rightNumber) return collectorOrder(left, right)
+      return leftNumber < rightNumber ? -1 : 1
+    }
 
     if (sortBy === 'name_asc' || sortBy === 'name_desc') {
       const comparison = compareText(left?.name, right?.name)

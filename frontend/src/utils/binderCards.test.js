@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { sortBinderCards } from './binderCards'
+import { BINDER_SORT_OPTIONS, sortBinderCards } from './binderCards'
 
 const card = (overrides = {}) => ({
   binder_card_id: 1,
@@ -71,5 +71,28 @@ describe('sortBinderCards', () => {
 
     expect(sortBinderCards(cards, 'price_asc').map(item => item.binder_card_id)).toEqual([10, 11, 12])
     expect(sortBinderCards(cards, 'price_desc').map(item => item.binder_card_id)).toEqual([10, 11, 12])
+  })
+
+  it('sorts by lowest Pokédex number, then set and collector number, with unnumbered cards last', () => {
+    const cards = [
+      card({ name: 'Trainer', set_name: 'Set A', number: '1', dex_ids: null }),
+      card({ name: 'Mew', set_name: 'Set A', number: '3', dex_ids: [151] }),
+      card({ name: 'Energy', set_name: 'Set A', number: '2', dex_ids: [] }),
+      card({ name: 'Pikachu B', set_name: 'Set B', number: '1', dex_ids: [25] }),
+      card({ name: 'Pikachu A10', set_name: 'Set A', number: '10', dex_ids: [25] }),
+      card({ name: 'Pikachu A2', set_name: 'Set A', number: '2', dex_ids: [25] }),
+      card({ name: 'Mewtwo & Bulbasaur', set_name: 'Set C', number: '9', dex_ids: [150, 1] }),
+    ]
+
+    expect(BINDER_SORT_OPTIONS).toContain('pokedex')
+    expect(sortBinderCards(cards, 'pokedex').map(item => item.name)).toEqual([
+      'Mewtwo & Bulbasaur',
+      'Pikachu A2',
+      'Pikachu A10',
+      'Pikachu B',
+      'Mew',
+      'Trainer',
+      'Energy',
+    ])
   })
 })
