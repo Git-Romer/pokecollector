@@ -517,7 +517,7 @@ PokéCollector is self-hosted, but it can call these external sources depending 
 | Google Gemini | `generativelanguage.googleapis.com` | AI card scanner recognition | Only when scanner recognition is used and `GEMINI_API_KEY` is configured |
 | OpenAI-compatible endpoint | `OPENAI_BASE_URL`, by default `api.openai.com` | AI card scanner recognition | Only after an administrator enables the provider and a user selects it. Card photos are sent to the configured endpoint, which may be a server on your own network. |
 | Anthropic Claude | `api.anthropic.com` | AI card scanner recognition | Only after an administrator enables the provider and a user selects it and adds a key |
-| WhatTrack | `api.whattrack.io` | UK card prices in pounds | Only for a user who saved a personal WhatTrack key in Settings, when that user opens a card. The set code, number, and language of that card are sent. |
+| WhatTrack | `api.whattrack.io` | UK card prices in pounds | Only for a user who saved a personal WhatTrack key in Settings, when that user opens a card. The set code, number, language, and if needed name of that card are sent. |
 | Telegram Bot API | `api.telegram.org` | Telegram notifications and alerts | Only when Telegram settings are configured and an alert/notification is sent |
 | Frankfurter | `api.frankfurter.dev` | Currency exchange rates | Currency conversion and Telegram price formatting when non-EUR values are needed |
 | PokéCollector supporter registry | `pokecollector.romerg.de` | Strictly limited public supporter names, profile links, crowns, and aggregated support details | The self-hosted backend fetches the public registry when the Settings Community view is opened; there is no recurring polling |

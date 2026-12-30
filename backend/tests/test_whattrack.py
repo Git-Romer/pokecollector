@@ -145,11 +145,13 @@ class WhatTrackApiTests(unittest.TestCase):
             return httpx.Response(401, json={"error": "invalid key"})
         if self.limited:
             return httpx.Response(429, headers={"Retry-After": "120"}, json={"error": "limit"})
-        offset = int(request.url.params.get("offset", 0))
+        # Further words narrow the real search as well.
+        name = request.url.params.get("q", "").partition(" ")[2]
+        cards = [item for item in [*self.others, _item()] if not name or item["name"] == name]
         return httpx.Response(200, json={
             "/v2/usage": {},
             "/v2/sets": {"sets": SETS},
-            "/v2/cards": {"as_of": "2026-01-02T00:00:00Z", "cards": [*self.others, _item()][offset:offset + 50]},
+            "/v2/cards": {"as_of": "2026-01-02T00:00:00Z", "cards": cards[:50]},
         }[request.url.path])
 
     def _user(self, user_id=None):
@@ -199,14 +201,14 @@ class WhatTrackApiTests(unittest.TestCase):
         self.assertIsNone(card.price_market)
         self.assertIsNone(card.price_trend)
 
-    def test_search_reads_every_page_and_drops_leading_zeros(self):
+    def test_large_search_is_narrowed_by_name_and_drops_leading_zeros(self):
         self._save()
         self.db.get(Card, CARD_ID).number = "0138"
         self.db.commit()
-        self.others = [_item(number=str(number)) for number in range(1, 51)]
+        self.others = [_item(number=str(number), name=f"Card {number}") for number in range(1, 60)]
         self.assertEqual(len(self._prices()["prices"]), 1)
         searches = [request.url.params for request in self.requests if request.url.path == "/v2/cards"]
-        self.assertEqual([(query["q"], query["offset"]) for query in searches], [("138", "0"), ("138", "50")])
+        self.assertEqual([query["q"] for query in searches], ["138", "138 Lugia V"])
 
     def test_lettered_numbers_are_searched_in_both_spellings(self):
         self.assertEqual(whattrack._search_numbers("BW04"), ["BW04", "bw4"])

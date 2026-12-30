@@ -1699,7 +1699,7 @@
     "min1440": "Every 24 hours",
     "sectionWhatTrack": "UK Prices",
     "whattrackTitle": "WhatTrack",
-    "whattrackDesc": "Show UK prices in pounds when you open a card, using your own free WhatTrack API key. The set, number, and language of a card are sent only when you open it. Collection values do not change.",
+    "whattrackDesc": "Show UK prices in pounds when you open a card, using your own free WhatTrack API key. The set, number, name, and language of a card are sent only when you open it. Collection values do not change.",
     "whattrackOn": "On",
     "whattrackOff": "Off",
     "whattrackKey": "API key",

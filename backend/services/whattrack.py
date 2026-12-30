@@ -41,7 +41,6 @@ PRICE_TTL_SECONDS = 12 * 60 * 60
 SETS_TTL_SECONDS = 24 * 60 * 60
 MAX_CACHED_PRICES = 5000
 PAGE_SIZE = 50
-MAX_CARDS_PER_LOOKUP = 500
 MAX_PAUSE_SECONDS = 24 * 60 * 60
 
 _lock = threading.Lock()
@@ -218,7 +217,7 @@ def _look_up(card, card_set, api_key: str) -> dict:
     if known_set is None:
         return result
     for number in _search_numbers(card.number):
-        cards, as_of = _search(api_key, known_set, number, LANGUAGES[normalize_tcgdex_language(card.lang)])
+        cards, as_of = _search(api_key, known_set, number, card.name, LANGUAGES[normalize_tcgdex_language(card.lang)])
         match = find_card(card, cards)
         if match is not None:
             result.update(as_of=as_of, prices=ungraded_prices(match))
@@ -226,29 +225,28 @@ def _look_up(card, card_set, api_key: str) -> dict:
     return result
 
 
-def _search(api_key: str, known_set: dict, number: str, language: str) -> tuple[list[dict], str | None]:
-    """Return every card of the set that WhatTrack's search finds for this number."""
+def _search(api_key: str, known_set: dict, number: str, name: str, language: str) -> tuple[list[dict], str | None]:
+    """Return the cards of the set that WhatTrack's search finds for this number."""
     cards: list[dict] = []
     as_of = None
-    for offset in range(0, MAX_CARDS_PER_LOOKUP, PAGE_SIZE):
+    # The search also reads set names: "151" finds the whole set "151". When the result
+    # does not fit on one page, the card's name narrows it down.
+    for query in (number, f"{number} {name}"):
         payload = _get(api_key, "/cards", {
-            "q": number,
+            "q": query,
             "set": known_set["code"],
             "lang": language,
             "game": "pokemon",
             "limit": PAGE_SIZE,
-            "offset": offset,
         })
         as_of = payload.get("as_of")
-        page = payload.get("cards") or []
-        cards += [
-            item for item in page
-            if known_set["name"] is None or (item.get("set") or {}).get("name") == known_set["name"]
-        ]
-        # More than one page is rare: the search also reads set names, such as "151".
-        if len(page) < PAGE_SIZE:
+        cards = payload.get("cards") or []
+        if len(cards) < PAGE_SIZE:
             break
-    return cards, as_of
+    return [
+        item for item in cards
+        if known_set["name"] is None or (item.get("set") or {}).get("name") == known_set["name"]
+    ], as_of
 
 
 def prices_for_card(card, card_set, user_id: int, api_key: str) -> dict:
