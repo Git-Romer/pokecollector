@@ -146,6 +146,7 @@ export const getArtistsIndex = (params) => api.get('/cards/artists', { params })
 export const getPricingWarnings = (cardIds) => api.post('/cards/pricing-warnings', { card_ids: cardIds }).then(r => r.data)
 export const getCard = (id) => api.get(`/cards/${id}`)
 export const getPriceHistory = (id) => api.get(`/cards/${id}/price-history`)
+export const getUkPrices = (id) => api.get(`/cards/${id}/uk-prices`).then(r => r.data)
 export const createCustomCard = (data) => api.post('/cards/custom', data)
 export const updateCustomCard = (cardId, data) => api.put(`/cards/custom/${cardId}`, data).then(r => r.data)
 export const updateCardCustomImage = (cardId, data) => api.put(`/cards/${cardId}/custom-image`, data).then(r => r.data)
@@ -459,6 +460,9 @@ export const updateScannerConfiguration = (data) => api.put('/settings/scanner',
 export const testScannerConfiguration = (data) => api.post('/settings/scanner/test', data, {
   timeout: scannerTestRequestTimeoutMs(data?.request_timeout_seconds),
 }).then(r => r.data)
+export const getWhatTrackConfiguration = () => api.get('/settings/whattrack').then(r => r.data)
+export const saveWhatTrackKey = (apiKey) => api.put('/settings/whattrack', { api_key: apiKey }).then(r => r.data)
+export const deleteWhatTrackKey = () => api.delete('/settings/whattrack').then(r => r.data)
 export const getTelegramStatus = () => api.get('/settings/telegram_status').then(r => r.data)
 export const deleteScanDiagnostics = () => api.delete('/settings/scan-diagnostics').then(r => r.data)
 

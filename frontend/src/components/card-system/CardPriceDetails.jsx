@@ -4,6 +4,7 @@ import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'rec
 import { ExternalLink } from 'lucide-react'
 import { getPriceHistory } from '../../api/client'
 import { useSettings } from '../../contexts/SettingsContext'
+import WhatTrackPrices from './WhatTrackPrices'
 import { cardmarketLinks } from '../../utils/cardmarket'
 import { getCardPriceValue, getPrimaryCardPrice, getEffectiveCardPriceDetails } from '../../utils/prices'
 
@@ -140,6 +141,8 @@ export default function CardPriceDetails({ card, variant = 'Normal', summary = n
           </div>
         </div>
       )}
+
+      <WhatTrackPrices card={card} />
 
       {safePriceHistory.length > 0 && (
         <div className="bg-bg-card rounded-xl p-3 space-y-2">

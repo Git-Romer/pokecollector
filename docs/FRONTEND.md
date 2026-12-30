@@ -237,6 +237,7 @@ Defined in `frontend/src/components/TabNav.jsx`.
   - Telegram configuration and guided Gemini/OpenAI-compatible scanner setup
   - administrator-only tested custom scanner models and server setup summary
   - per-user scanner diagnostics consent and explicit stored-data deletion
+  - optional WhatTrack key for UK prices, which `card-system/WhatTrackPrices.jsx` shows below the other prices of an opened card
   - sync controls
   - auth mode toggle
   - backup and restore

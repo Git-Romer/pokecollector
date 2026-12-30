@@ -5,7 +5,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.dialects.postgresql import JSONB
 from typing import Optional, List
 from api.auth import get_current_user
-from database import get_db
+from database import get_db, release_idle_connection
 from models import Binder, BinderCard, Card, CardImageOverride, Set, PriceHistory, CustomCardMatch, CollectionCardPhoto, CollectionItem, WishlistItem, User, ImageCache, ProductCard, ProductLedgerEntry, TradeItem
 from schemas import CardBase, PriceHistoryResponse, CardCustomCreate, CustomCardUpdate, CardCustomImageUpdate
 from services.collection_variants import CollectionVariant
@@ -47,7 +47,7 @@ from services.card_image_overrides import (
 )
 from services.artist_gallery import select_artist_previews
 from services.card_values import effective_market_price, cross_language_tcgplayer_fallback_enabled
-from models import Setting
+from models import Setting, UserSetting
 from services.product_sources import annotate_product_sources
 import re
 from uuid import uuid4
@@ -1942,6 +1942,43 @@ def _set_shared_custom_image(card: Card, image_url: str, db: Session) -> Card:
     db.commit()
     db.refresh(card)
     return card
+
+
+@router.get("/{card_id}/uk-prices")
+def get_uk_prices(
+    card_id: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Return UK prices from WhatTrack, asked with the current user's own key.
+
+    Read-only: nothing is stored on the card, so other users and collection values
+    are unaffected. Without a key no request leaves the server.
+    """
+    from services.whattrack import WHATTRACK_KEY_SETTING, WhatTrackError, prices_for_card
+
+    card = db.query(Card).filter(
+        Card.id == card_id,
+        visible_any_card_filter(db, current_user.id, "all"),
+    ).first()
+    if not card:
+        raise HTTPException(status_code=404, detail="Card not found")
+    setting = db.query(UserSetting).filter(
+        UserSetting.user_id == current_user.id, UserSetting.key == WHATTRACK_KEY_SETTING
+    ).first()
+    if not setting or not setting.value:
+        return {"status": "not_configured", "currency": "GBP", "as_of": None, "prices": []}
+    card_set = db.query(Set).filter(
+        Set.tcg_set_id == card.set_id, Set.lang == card.lang
+    ).first()
+    user_id, api_key = current_user.id, setting.value
+    # Give the connection back before waiting for another server.
+    db.expunge_all()
+    release_idle_connection(db)
+    try:
+        return {"status": "ok", **prices_for_card(card, card_set, user_id, api_key)}
+    except WhatTrackError as error:
+        return {"status": error.reason, "currency": "GBP", "as_of": None, "prices": []}
 
 
 @router.get("/{card_id}/valuation")
