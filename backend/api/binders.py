@@ -1096,6 +1096,7 @@ def get_binder_cards(
             "name": bc.card.name,
             "set_id": bc.card.set_id,
             "number": bc.card.number,
+            "dex_ids": bc.card.dex_ids,
             "rarity": bc.card.rarity,
             "images_small": bc.card.images_small,
             "images_large": bc.card.images_large,

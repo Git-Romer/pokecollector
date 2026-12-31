@@ -131,6 +131,23 @@ class BinderAllocatedQuantityTests(unittest.TestCase):
             4,
         )
 
+    def test_binder_cards_include_dex_ids(self):
+        self.card.dex_ids = [25]
+        self.db.add_all([
+            BinderCard(binder_id=self.first.id, card_id=self.card.id, collection_item_id=self.item.id),
+            BinderCard(binder_id=self.first.id, card_id=self.alt_card.id, collection_item_id=self.alt_item.id),
+        ])
+        self.db.commit()
+
+        result = get_binder_cards(
+            self.first.id, price_field="price_trend", current_user=self.user, db=self.db
+        )
+
+        self.assertEqual(
+            {card["id"]: card["dex_ids"] for card in result["cards"]},
+            {self.card.id: [25], self.alt_card.id: None},
+        )
+
     def test_wishlist_does_not_reserve_and_progress_uses_unallocated_copies(self):
         wishlist = Binder(name="Wishlist", user_id=self.user.id, binder_type="wishlist")
         self.db.add(wishlist)
