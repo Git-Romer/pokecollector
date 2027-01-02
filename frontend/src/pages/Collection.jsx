@@ -323,6 +323,7 @@ export function CollectionEditModal({ item, onClose }) {
   const productSourceSummary = getProductSourceSummary(item)
 
   const [quantity, setQuantity] = useState(item.quantity)
+  const validQuantity = Number.isInteger(quantity) && quantity >= 1 && quantity <= 999
   const [condition, setCondition] = useState(item.condition || 'NM')
   const [variant, setVariant] = useState(item.variant || 'Normal')
   const [printingDetails, setPrintingDetails] = useState(() => printingDetailValues(item.printing_details))
@@ -330,6 +331,7 @@ export function CollectionEditModal({ item, onClose }) {
   const [price, setPrice] = useState(itemPriceInput)
   const [showAddVersionForm, setShowAddVersionForm] = useState(false)
   const [newVersionQuantity, setNewVersionQuantity] = useState(1)
+  const validNewVersionQuantity = Number.isInteger(newVersionQuantity) && newVersionQuantity >= 1 && newVersionQuantity <= 999
   const [newVersionCondition, setNewVersionCondition] = useState(item.condition || 'NM')
   const [newVersionVariant, setNewVersionVariant] = useState(item.variant || 'Normal')
   const [newVersionPrintingDetails, setNewVersionPrintingDetails] = useState([])
@@ -522,7 +524,7 @@ export function CollectionEditModal({ item, onClose }) {
   const cloneMutation = useMutation({
     mutationFn: () => addToCollection({
       card_id: item.card_id,
-      quantity: Math.max(1, parseInt(newVersionQuantity, 10) || 1),
+      quantity: newVersionQuantity,
       condition: newVersionCondition,
       variant: newVersionVariant,
       printing_details: newVersionPrintingDetails,
@@ -846,8 +848,8 @@ export function CollectionEditModal({ item, onClose }) {
                 <div>
                   <label className="text-xs text-text-muted mb-1 block">{t('card.quantity')}</label>
                   <input
-                    type="number" min="1" value={quantity}
-                    onChange={e => setQuantity(parseInt(e.target.value) || 1)}
+                    type="number" min="1" max="999" step="1" value={quantity}
+                    onChange={e => setQuantity(e.target.value === '' ? '' : Number(e.target.value))}
                     className="input"
                   />
                 </div>
@@ -968,7 +970,7 @@ export function CollectionEditModal({ item, onClose }) {
             <div className="flex gap-2 mt-5">
               <button
                 onClick={() => updateMutation.mutate()}
-                disabled={updateMutation.isPending || !exchangeRateReady}
+                disabled={updateMutation.isPending || !exchangeRateReady || !validQuantity}
                 className="btn-primary flex-1"
               >
                 <Check size={16} /> {updateMutation.isPending ? t('common.saving') : t('common.save')}
@@ -1009,8 +1011,8 @@ export function CollectionEditModal({ item, onClose }) {
                 <div>
                   <label className="text-xs text-text-muted mb-1 block">{t('card.quantity')}</label>
                   <input
-                    type="number" min="1" value={newVersionQuantity}
-                    onChange={e => setNewVersionQuantity(parseInt(e.target.value, 10) || 1)}
+                    type="number" min="1" max="999" step="1" value={newVersionQuantity}
+                    onChange={e => setNewVersionQuantity(e.target.value === '' ? '' : Number(e.target.value))}
                     className="input"
                   />
                 </div>
@@ -1056,7 +1058,7 @@ export function CollectionEditModal({ item, onClose }) {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
                 <button
                   type="submit"
-                  disabled={cloneMutation.isPending || !exchangeRateReady}
+                  disabled={cloneMutation.isPending || !exchangeRateReady || !validNewVersionQuantity}
                   className="btn-primary justify-center"
                 >
                   <Copy size={14} /> {cloneMutation.isPending ? t('card.adding') : t('collection.addVersionToCollection')}
